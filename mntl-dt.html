@@ -883,6 +883,8 @@
     line-height: 1.5;
     color: var(--ink-3);
   }
+  .serv-out { font-size: 13px; margin-top: -4px; }
+  .serv-out.is-bad { color: var(--miss); }
 
   .working {
     display: flex;
@@ -5051,7 +5053,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-11-21.109";
+  var BUILD = "2026-12-04.110";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6186,6 +6188,9 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-04.110", t: "Servings, worked out for you", items: [
+      "Log numbers has Servings eaten. Type one serving\u2019s calories and protein from the label, then how many you had, like 3.5 or 3 1/2, and it logs the total: 40 calories and 6 g a slice, 3.5 slices, goes in as 140 and 21.",
+      "A line under the box shows the sum before you add it, and the count stays in the food\u2019s name, so Bacon reads Bacon \u00b7 3.5 servings." ] },
     { b: "2026-11-21.109", t: "Weigh-ins from Apple Health", items: [
       "In the iPhone app, your weight can fill in by itself from Apple Health: step on a smart scale, or log it in the Health app. Connect it on the Log tab\u2019s body weight card.",
       "It reads your weight and nothing else, never writes to Health, and a weight you type always stays as you typed it." ] },
@@ -8491,6 +8496,44 @@
   // ---------- rendering ----------
   var view = document.getElementById("view");
 
+  // ---------- servings eaten, on Log numbers ----------
+  // "3.5", "3,5", "3 1/2", "1/2", "½" — how many servings. Blank is one; a
+  // count that can't be read, or zero, is null and the box says so.
+  var SERV_HINT = "Leave blank for one. Type a count and the numbers above are for one serving.";
+  function servings(v) {
+    var t = String(v == null ? "" : v).trim().replace(/,/g, ".")
+      .replace(/\u00bd/g, " 1/2").replace(/\u00bc/g, " 1/4").replace(/\u00be/g, " 3/4")
+      .replace(/\s*(servings?|x|\u00d7)$/i, "").trim();
+    if (!t) return 1;
+    var m = /^(\d+(?:\.\d+)?)?(?:\s*(\d+)\s*\/\s*(\d+))?$/.exec(t);
+    if (!m || (!m[1] && !m[2])) return null;
+    var n = (m[1] ? parseFloat(m[1]) : 0) + (m[2] ? Number(m[2]) / Number(m[3] || 0) : 0);
+    return isFinite(n) && n > 0 ? Math.round(n * 1000) / 1000 : null;
+  }
+  // A product to a tenth, so 3 × 0.1 never stores as 0.30000000000000004.
+  function byServ(x, n) { return Math.round(x * n * 10) / 10; }
+  function servWords(n) { return fmtServ(n) + (n === 1 ? " serving" : " servings"); }
+  function fmtServ(n) { return String(Math.round(n * 100) / 100); }
+  // The line under the field says what will go in before Add is pressed, and
+  // the two labels say the numbers are each — drawn without a redraw, since a
+  // redraw would take a half-typed number out of the box.
+  function servDraw() {
+    var out = document.getElementById("fServOut"), el = document.getElementById("fServ");
+    if (!out || !el) return;
+    var sv = servings(el.value), each = sv !== null && sv !== 1;
+    var lc = document.querySelector('label[for="fCal"]'), lp = document.querySelector('label[for="fPro"]');
+    if (lc) lc.textContent = each ? "Calories · each" : "Calories";
+    if (lp) lp.textContent = each ? "Protein · g each" : "Protein · g";
+    out.classList.toggle("is-bad", sv === null);
+    if (sv === null) { out.textContent = "That count can\u2019t be read. Try 3.5 or 3 1/2."; return; }
+    if (!each) { out.textContent = SERV_HINT; return; }
+    var c = num((document.getElementById("fCal") || {}).value), p = num((document.getElementById("fPro") || {}).value);
+    out.textContent = (c || p)
+      ? fmtServ(sv) + " \u00d7 " + fmt(c) + " kcal \u00b7 " + fmtServ(p) + " g = " +
+        fmt(byServ(c, sv)) + " kcal \u00b7 " + fmtServ(byServ(p, sv)) + " g"
+      : fmtServ(sv) + " servings \u2014 type one serving\u2019s numbers above.";
+  }
+
   // Logging food must survive anything. It reads the form itself, is wired once
   // by delegation, and never depends on the rest of a render having succeeded.
   function addFoodFromForm() {
@@ -8501,14 +8544,22 @@
     var noteEl = document.getElementById("fNote");
     if (!calEl || !proEl) return;
 
-    var c = num(calEl.value), p = num(proEl.value);
+    // Servings eaten: the numbers typed are one serving's, and the row gets
+    // them times the count, with the count kept in its name (docs/food.md,
+    // *One serving's numbers, times how many*).
+    var servEl = document.getElementById("fServ");
+    var sv = servEl ? servings(servEl.value) : 1;
+    if (sv === null) { servDraw(); servEl.focus(); return; }
+    var c = byServ(num(calEl.value), sv), p = byServ(num(proEl.value), sv);
     if (!c && !p) { calEl.focus(); return; }
 
-    var label = noteEl && noteEl.value.trim() ? noteEl.value.trim() : "Entry";
-    var row = { id: uid(), cal: c, pro: p, note: noteEl ? noteEl.value.trim() : "" };
+    var typed = noteEl ? noteEl.value.trim() : "";
+    var note = sv === 1 ? typed : (typed ? typed + " · " : "") + servWords(sv);
+    var label = note || "Entry";
+    var row = { id: uid(), cal: c, pro: p, note: note };
     var cbEl = document.getElementById("fCarb"), ftEl = document.getElementById("fFat");
     if (cbEl && ftEl && cbEl.value.trim() !== "" && ftEl.value.trim() !== "") {
-      row.carb = Math.max(0, num(cbEl.value)); row.fat = Math.max(0, num(ftEl.value));
+      row.carb = byServ(Math.max(0, num(cbEl.value)), sv); row.fat = byServ(Math.max(0, num(ftEl.value)), sv);
     }
     d.food.push(row);
     stampGoal(key);
@@ -11330,6 +11381,9 @@
                 '<input id="fFat" inputmode="numeric" placeholder="optional"></div>' +
             '</div>'
           : '') +
+        '<div class="field"><label for="fServ">Servings eaten · optional</label>' +
+          '<input id="fServ" inputmode="decimal" placeholder="1" aria-describedby="fServOut"></div>' +
+        '<p class="est-note serv-out" id="fServOut" aria-live="polite">' + SERV_HINT + '</p>' +
         '<div class="field"><label for="fNote">What was it (optional)</label>' +
           '<input id="fNote" class="text"></div>' +
         '<button class="btn" id="addFood">Add to ledger</button>' +
@@ -11472,6 +11526,12 @@
 
     // Adding food is wired once, by delegation, outside this function — so a
     // failure anywhere else in the render can never leave the button dead.
+
+    // Servings eaten: the line under it follows every keystroke in the box.
+    ["fServ", "fCal", "fPro"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("input", servDraw);
+    });
 
     // --- estimator wiring ---
     var estText = document.getElementById("estText");
@@ -17261,7 +17321,7 @@
   view.addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
     var id = e.target && e.target.id;
-    if (id === "fCal" || id === "fPro" || id === "fNote") { e.preventDefault(); addFoodFromForm(); }
+    if (id === "fCal" || id === "fPro" || id === "fNote" || id === "fServ") { e.preventDefault(); addFoodFromForm(); }
     else if (id === "reName" || id === "reCal" || id === "rePro" || id === "reCarb" || id === "reFat") {
       e.preventDefault(); commitRowEdit();
     }
