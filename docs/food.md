@@ -569,6 +569,22 @@ whey*, short enough for a phone's bar), rule 3, and Undo takes it back out. Toda
 ahead keep *Log again*. `meals` checks both, and *Log again* itself, which
 had no check until then.
 
+**One serving's numbers, times how many (b110).** The owner's idea, for food
+not in the pantry: bacon is 40 calories and 6 g of protein a slice, he ate 3.5
+slices, and he wanted to type the label's numbers and the count rather than do
+the sum. *Log numbers* has *Servings eaten · optional* (`#fServ`) between the
+numbers and the name. Blank is one, and the box behaves exactly as before. Any
+other count makes the numbers above one serving's: the labels read *Calories ·
+each* and *Protein · g each*, and the line under the field (`#fServOut`,
+`servDraw()`) shows the sum as it is typed — *3.5 × 40 kcal · 6 g = 140 kcal ·
+21 g* — drawn without a redraw so nothing half-typed is lost. `servings()`
+reads 3.5, 3,5, 3 1/2, 1/2 and ½; a count it can't read is said in red on
+that line and Add does nothing else, rather than logging one serving. The row
+stores the totals (`byServ()`, to a tenth), carbs and fat multiplied too, and
+the count goes in its name as *Bacon · 3.5 servings*, the *food · amount*
+shape a finder row has. Nothing per serving is kept on the row, so it edits,
+combines and logs again like any other. `tests/serving.py` checks it.
+
 **Grams are the basis; the unit is only how it is shown.** The whole food
 table is keyed per 100 g and every macro is derived from `it.grams`, so that
 is what gets stored and nothing downstream has to know what unit you like.
