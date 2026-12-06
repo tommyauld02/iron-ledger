@@ -169,14 +169,15 @@ or `ft` and `inch`), `act`, `aim`, `setup`. The goals are not copied into it:
 they stay where the tabs already read them (`store.goal`, `waterOn` and
 `waterGoalMl`, `cardioGoal`), with two new ones beside them, `gymGoal`
 (workouts a week, under the week board on Gym) and `bwGoal` (a goal weight in
-pounds, beside the trend on Log). So the target editor, Settings and the
+pounds, beside the trend on Log). From b111 `bwPlan` sits beside `bwGoal`: a plan
+to reach it by a date (`docs/food.md`, *Get there by a date*). So the target editor, Settings and the
 Cardio tab change the same goals, and the profile always opens on the ones in
 force. Calories and protein apply from today on, as *Save target* does; the
 weight box is the body weight card's number, so a changed one is today's
 weigh-in. The goal calculator's arithmetic is `calcNumbers()`, shared by both,
 and its *Use these numbers* writes into the profile, never over it. One Save is
 one Undo. A birth date changed to under 18 goes to the age check, said back
-first. `mergeInto()` brings the profile and the two new goals back, but keeps
+first. `mergeInto()` brings the profile, the two new goals and a plan back, but keeps
 this phone's birth date: it came with this phone's age check. Settings → You
 sums the person up in one line, and from b106 the height is in it, beside the
 weight: it was asked from b81 but showed only inside the edit screen, so the

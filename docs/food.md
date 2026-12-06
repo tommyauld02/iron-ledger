@@ -444,6 +444,52 @@ line, to eat a little more. It is a daily line on Macros (`docs/ui.md`) with
 without the tap. Put away or used, it waits three weeks. `tests/calc.py`
 covers all of this.
 
+**Get there by a date (b111).** The owner (2026-12-06): a friend asked him how
+much he could eat to lose 2 lb a week for 3 weeks, and he wanted the same for
+himself, 10 lb in 4 weeks: *"given that the app knows me, I'd like it to help
+me find what I'd need to stay under in order to accomplish the goal"*. Shown as
+mock-ups first, then built as shown. *Plan it* on the Log's body weight card
+(once there is a weigh-in) opens a sheet (`#planSheet`, `drawPlan()`):
+- **How much and by when.** *Lose* and *Down to* follow each other, starting
+  from the goal weight and the trend; *By* is a number of weeks or a date
+  (`type="date"`), and *That's* says the other. A week at least, a year at
+  most.
+- **What to stay under** (`planNumbers()`): what you burn from
+  `calcNumbers()`, the same equations, body fat and real burn as the
+  calculator, less the pounds × 3,500 spread over the days. The working is
+  shown. Protein is `calcNumbers()`'s, of the goal weight, never lower than an
+  *at least* goal already set.
+- **Faster than 1% of the weight a week** says it is hard to keep muscle (the
+  calculator's own warning) and offers *Kinder on muscle*, 1% a week.
+- **Under the floor** (1,500 men, 1,200 women, as everywhere): it shows what it
+  would need, has no Use, and offers the soonest date at the floor and the
+  1% one. Each offer is worked out from whole days, so the number on the
+  button is the number tapping it shows.
+- **Use** sets the calorie target (at most) and protein (at least) from today,
+  carbs and fat re-split by the profile's style if there are any, the goal
+  weight, and `store.bwPlan = {from, by, start, goal, cal}`: one step, one
+  Undo. *Stop the plan* (on the sheet when one runs) keeps the target.
+- **Someone else**: gender, age, weight, height, how active, how much and how
+  many weeks, and their number, with *Share these numbers* (the share sheet,
+  or the clipboard). Their boxes live only while the app is open; nothing is
+  saved.
+
+**A plan is judged by the weigh-ins, not the trend (b111).** The trend moves a
+tenth of the way a day, so it runs about a week behind the scale: a four-week
+plan judged on it reads as behind for half its length. `planState()` instead
+fits a straight line through the weigh-ins since the plan began, from the
+weight it began at, as the real burn does. The card says where that puts you
+against the pace (*On pace you'd be at 192.0 today. Your weigh-ins since Dec 6
+put you at 192.4*), then what keeps the date: the target as it is, the
+number that keeps it, or, when even the floor won't, the date the floor
+makes. Until a few weigh-ins are in, it says only the target; reaching the goal
+is gold (*You got there*), and an ended plan shows for two weeks, then
+*Plan it* again. When keeping the target would miss the date, Macros gets the
+plan's daily line (`planLine()`, `docs/ui.md`), a week in at the earliest
+with four weigh-ins. While a plan runs, the real burn's line
+(`burnAdvice()`) stays quiet, so the goal weight has one voice.
+`tests/goalplan.py` covers all of it.
+
 **Meals read through, never store.** A meal is `{id, note, items:[...]}`. Its
 calories and protein come from `rowCal()`/`rowPro()` summing the items on every
 draw — never written onto the meal — so the day total cannot drift from its
