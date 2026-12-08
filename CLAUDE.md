@@ -31,7 +31,7 @@ without a migration and Tommy's say-so.
 
 ## The rules, in order of how much damage breaking them does
 
-**1. Nothing ships without `./verify.sh` passing.** 37 suites, ~2,570 checks, 30
+**1. Nothing ships without `./verify.sh` passing.** 38 suites, ~2,640 checks, 31
 of which can fail the build (see Testing — the rest are diagnostics). Run
 it after every change, including cosmetic ones — a colour token change once
 broke WCAG contrast on every muted label in the app, in both themes.
@@ -93,7 +93,7 @@ tools/make-screenshots.py   the App Store screenshots, from the app itself on a
 tools/make-icons.py renders the icons from the app's own colour tokens
 build.sh            generates dist/ for publishing (never hand-edit dist/)
 verify.sh           runs every suite
-tests/              35 Playwright suites, and relay.py, which runs the relay in Node
+tests/              36 Playwright suites, and relay.py, which runs the relay in Node
 .github/workflows/  verifies, then deploys to GitHub Pages on push to main
 ```
 
@@ -182,6 +182,11 @@ Everything else:
   and the Macros line that suggests a target when the weight isn't moving →
   `docs/food.md` (*The calculator, reviewed*, *Body fat %*, *Your real burn*,
   *When the weight isn't moving*)
+- **Get there by a date** (b111) — lose so much by a date, the calories to
+  stay under, someone else's numbers, the plan followed by the weigh-ins (not
+  the trend) on the Log and a Macros line with Use and Move →
+  `docs/food.md` (*Get there by a date*, *A plan is judged by the weigh-ins*),
+  `docs/ui.md` (*A plan's line*)
 - **Pantry** — a section of the Macros tab (b99), part-name matching, the `+` sheet, counts, saved and combined
   meals, sections → `docs/pantry.md`
 - **Daily checklist** (supplements) → `docs/pantry.md`
@@ -264,7 +269,7 @@ is fixed, and it is worth keeping straight:
   `days`, `week`, `coach`, `meals`, `estmeal`, `touch`, `mobile`, `darkcheck`, `pwa`,
   `handoff`, `finder`, `relay`, `label`, `hittest`, `share`, `native`, `live`,
   `agecheck`, `profile`, `legal`, `keys`, `muscles`, `progress`, `weekwrap`,
-  `burn`, `calc`, `history`, `remind`, `serving`.
+  `burn`, `calc`, `history`, `remind`, `serving`, `goalplan`.
 - **Diagnostics** (print only, always exit 0): `probe`, `commit`, `noclaude`,
   `yourwords`, `firstrun`, `photo2`, `taborder`. These are read by a human.
   Converting them needs judgement about what counts as a failure — `probe`'s

@@ -288,6 +288,27 @@ def walk(p, label):
             found.append("log: the cardio tracker is not on screen")
         if tab == "log" and not p.locator("#bwCard svg polyline").count():
             found.append("log: the body weight trend is not on screen")
+        # Get there by a date (b111): a sheet, open only after a press. Someone
+        # else's side paints the big number and the answer with any profile.
+        if tab == "log":
+            if not p.locator("#planOpen").count():
+                found.append("plan: the card's Plan it is not on screen")
+            else:
+                p.click("#planOpen"); p.wait_for_timeout(250)
+                low = p.evaluate(LOW)
+                if low: found.append("plan (sheet): %s" % low)
+                p.click("#planOther"); p.wait_for_timeout(200)
+                for sel, v in [("#plAge", "30"), ("#plWt", "200"), ("#plFt", "6"), ("#plIn", "0"), ("#plLose", "6"), ("#plWeeks", "3")]:
+                    if p.locator(sel).count(): p.fill(sel, v)
+                p.wait_for_timeout(150)
+                if not p.locator("#planBig").count(): found.append("plan: the big number is not on screen")
+                low = p.evaluate(LOW)
+                if low: found.append("plan (someone else): %s" % low)
+                p.fill("#plWeeks", "1"); p.wait_for_timeout(150)
+                if not p.locator("#planBig.is-low").count(): found.append("plan: the too-fast box is not on screen")
+                low = p.evaluate(LOW)
+                if low: found.append("plan (too fast): %s" % low)
+                p.click("#planBack"); p.wait_for_timeout(150); p.click("#planClose"); p.wait_for_timeout(200)
         if tab == "gym":
             # the set to beat has three looks, and a state the fixture stops
             # painting is a state this suite stops measuring — so say so

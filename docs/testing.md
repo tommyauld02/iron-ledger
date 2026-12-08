@@ -109,6 +109,19 @@ has a daily line of its own, so the suite looks for the burn line by what it
 says rather than for any line. `darkcheck` measures the profile and each of
 body fat's ways in both themes and every accent.
 
+**`goalplan` covers get there by a date (b111).** Pinned to Sunday
+2026-12-06, so the dates in the words are exact, with every number worked out
+in Python: the owner's 10 lb in 4 weeks (1,690), the working and the 1%
+warning, the kinder offer's number being what tapping it shows, too fast with
+no Use and the soonest date, Lose and Down to following each other, weeks and
+a date, Use with Undo (target, goal weight, plan), Change and Stop, someone
+else (both equations, nothing saved), what it needs first, kg; two weeks in on
+2026-12-20 against a straight line through the weigh-ins: the card, the Macros
+line with Use, Move and Got it and their Undos, ahead, there (gold), too few
+weigh-ins, far behind (Move only), an ended plan; 44px, 16px and 320px.
+`darkcheck` opens the sheet, someone else's answer and the too-fast box in
+both themes.
+
 **`burn` covers calories burned (b106).** Day complete's line and what it
 stands on (the weight, in lb and in kg), and nothing without a weight or a
 clock; each kind of cardio estimate (a name's MET, a walk and a run by their
@@ -142,7 +155,8 @@ one machine, and a suite whose exit code is discarded is not a test.
 
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
-(b106) · `calc` the calculator, body fat and the real burn (b107) · `week` the
+(b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
+by a date (b111) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine

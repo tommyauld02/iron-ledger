@@ -4170,6 +4170,33 @@
   .bw .hw-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .bw .hw-link { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0;
     color: var(--accent); font-weight: 600; font-size: 14px; text-align: left; }
+  /* Get there by a date (b111): the plan on the body weight card, and its sheet */
+  .bw .bw-plan { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--accent);
+    font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+  .bw .bw-plan b { color: var(--accent); }
+  .bw .bw-plan.is-met { border-color: var(--gold); }
+  .bw .bw-plan.is-met b { color: var(--gold-ink); }
+  /* the answer redraws on its own (drawPlanOut()), so it spaces itself as the sheet does */
+  #planOut { display: flex; flex-direction: column; gap: 12px; }
+  .gp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .gp-that { display: flex; flex-direction: column; gap: 4px; }
+  .gp-that span { font-family: var(--font-num); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .gp-that b { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 12px;
+    background: var(--surface-2); font-family: var(--font-num); font-size: 16px; font-weight: 400; color: var(--ink); }
+  .gp-big { display: flex; flex-direction: column; gap: 2px; padding: 14px 14px 12px; border: 1px solid var(--rule);
+    border-radius: 14px; background: var(--surface-2); }
+  .gp-big .gp-k { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .gp-big .gp-n { font-family: var(--font-num); font-size: 40px; line-height: 1.05; color: var(--ink); }
+  .gp-big .gp-n small { font-size: 16px; color: var(--ink-2); }
+  .gp-big .gp-s { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .gp-big.is-low { border-color: var(--miss); }
+  .gp-opt { display: block; width: 100%; text-align: left; min-height: 52px; padding: 10px 12px; border: 1px solid var(--rule);
+    border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .gp-opt b { color: var(--accent); }
+  .gp-opt span { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+  .gp-alts { display: flex; flex-direction: column; gap: 8px; }
+  .gp-link { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer;
+    color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; text-align: left; text-decoration: underline; }
   .log-page .ct-bar { background: var(--bar); border-radius: 4px 4px 0 0; }
   .log-page .ct-bar.is-met { background: var(--hit); }
   .log-page .cardio-track .yearstats { gap: 8px; background: none; border: 0; }
@@ -5019,6 +5046,12 @@
   </div>
 </div>
 
+<!-- Get there by a date (b111): how much to lose and by when, and the
+     calories to stay under. Drawn by planSheetHtml(). -->
+<div class="sheet" id="planSheet" role="dialog" aria-modal="true" aria-labelledby="planTitle" hidden>
+  <div class="sheet-inner" id="planBody"></div>
+</div>
+
 <div class="sheet" id="panSheet" hidden>
   <div class="sheet-inner">
     <h2 id="panSheetName">Add from pantry</h2>
@@ -5053,7 +5086,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-04.110";
+  var BUILD = "2026-12-06.111";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6188,6 +6221,11 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-06.111", t: "Get there by a date", items: [
+      "On the Log tab\u2019s body weight card, Plan it: say how much to lose and by when, in weeks or by a date, and it works out the calories to stay under each day, from your profile, or from your real burn once the log shows it.",
+      "Faster than 1% of your weight a week, it says it\u2019s hard on muscle and offers a gentler date. If the date would need less than the lowest it\u2019s safe to go without a doctor (1,500 a day for men, 1,200 for women), it won\u2019t set it, and offers the soonest date that works.",
+      "Use sets your target from today, with Undo. The card then follows the plan by your weigh-ins, and if keeping your target would miss the date, a line on Macros offers the number that keeps it, or to move the date.",
+      "Work it out for someone else: a friend\u2019s gender, age, weight, height and how active, and their number, to share. Nothing of theirs is saved." ] },
     { b: "2026-12-04.110", t: "Servings, worked out for you", items: [
       "Log numbers has Servings eaten. Type one serving\u2019s calories and protein from the label, then how many you had, like 3.5 or 3 1/2, and it logs the total: 40 calories and 6 g a slice, 3.5 slices, goes in as 140 and 21.",
       "A line under the box shows the sum before you add it, and the count stays in the food\u2019s name, so Bacon reads Bacon \u00b7 3.5 servings." ] },
@@ -8713,8 +8751,12 @@
         for (;;) { c.setDate(c.getDate() - 1); if (hasFood(ymd(c)) || gap > 60) break; gap++; }
         if (gap >= 3 && gap <= 60) miss("gap:" + today, "Nothing logged for " + gap + " days.", "Log today and pick it back up.");
       }
+      // A plan to a date (b111) that keeping the target would miss; while a
+      // plan runs, it speaks for the goal weight in place of the real burn's line.
+      var pl = planLine(today);
+      if (pl) misses.push(pl);
       // Not getting closer to the goal weight (b107): a target from what was eaten.
-      var ba = burnAdvice(today);
+      var ba = planActive() ? null : burnAdvice(today);
       if (ba) misses.push(ba);
       // protein missed several days running, counted back from yesterday
       c = parseYmd(today);
@@ -8967,8 +9009,12 @@
     touch(TODAY);
     if (!store.lineGot || typeof store.lineGot !== "object") store.lineGot = {};
     store.lineGot[id] = TODAY;
+    // A plan's line (b111): the plan now runs on the new target.
+    var pl = id.indexOf("macros/plan:") === 0 && store.bwPlan ? store.bwPlan : null, plWas = pl ? pl.cal : 0;
+    if (pl) pl.cal = cal;
     save(); render();
     offerUndo("Calorie target " + fmt(cal) + " from today", function () {
+      if (pl && store.bwPlan === pl) pl.cal = plWas;
       if (was === undefined) delete store.goal; else store.goal = was;
       var dd = day(TODAY);
       if (dayWas === undefined) delete dd.goal; else dd.goal = dayWas;
@@ -9014,8 +9060,11 @@
         '<i class="dl-mark" aria-hidden="true">' + (ln.kind === "win"
           ? '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>' : '') + '</i>' +
         '<span class="dl-text"><b>' + esc(ln.head) + '</b><span>' + esc(ln.sub) + '</span></span>' +
-        (ln.use
-          ? '<span class="dl-acts"><button class="dl-got" data-useline="' + esc(ln.id) + '" data-cal="' + ln.use + '">Use ' + fmt(ln.use) + '</button>' +
+        (ln.use || ln.move
+          ? '<span class="dl-acts">' +
+              (ln.use ? '<button class="dl-got" data-useline="' + esc(ln.id) + '" data-cal="' + ln.use + '">Use ' + fmt(ln.use) + '</button>' : '') +
+              // b111: a plan's line can move the date instead
+              (ln.move ? '<button class="dl-got" data-moveplan="' + esc(ln.id) + '" data-by="' + ln.move + '">Move to ' + esc(shortDate(ln.move)) + '</button>' : '') +
               '<button class="dl-got" data-gotline="' + esc(ln.id) + '">Got it</button></span>'
           : '<button class="dl-got" data-gotline="' + esc(ln.id) + '">Got it</button>') +
       '</section>');
@@ -10024,7 +10073,7 @@
           esc(last.k === TODAY ? 'today' : shortDate(last.k)) + '</span>' : '') + '</div>' +
       chart +
       '<p class="bw-note">' + note + '</p>' +
-      bwGoalHtml(last) + bwRealHtml() + healthWeightHtml() +
+      bwGoalHtml(last) + planCardHtml() + bwRealHtml() + healthWeightHtml() +
       '<div class="bw-entry">' +
         '<input id="bwIn" inputmode="decimal" placeholder="' + (today != null ? bwShow(today) : (bwUnit() === "kg" ? "82.5" : "182.4")) +
           '" aria-label="Today\u2019s weight in ' + bwUnit() + '">' +
@@ -10048,6 +10097,479 @@
     var r = realBurn();
     return r && !r.wait ? '<p class="bw-goal" id="bwReal">Your real burn: about ' + fmt(r.burn) + ' kcal a day, from 3 weeks of food and weigh-ins.</p>' : '';
   }
+
+  // ---------- get there by a date (b111) ----------
+  // Asked for by the owner (2026-12-06). A friend asked him how much he could
+  // eat to lose 2 lb a week for 3 weeks, and he wanted the same for himself,
+  // 10 lb in 4 weeks: "given that the app knows me, I'd like it to help me
+  // find what I'd need to stay under". A sheet off the body weight card: how
+  // much to lose and by when, and the calories to stay under, worked out from
+  // the profile by calcNumbers() (the real burn in place of the formula once
+  // the log has one). A pound is about 3,500 kcal, the figure the aims and the
+  // real burn already use. Faster than 1% of the weight a week says it is hard
+  // on muscle and offers 1% instead; under 1,500 (men) or 1,200 (women) it
+  // will not go, and offers the soonest date at that floor. Use sets the
+  // target from today and keeps the plan, which the card and a line on Macros
+  // then follow. Someone else's numbers can be worked out too, and are never
+  // kept.
+  //
+  // store.bwPlan = { from, by, start, goal, cal }: the day it was set and the
+  // day to get there by, the trend on the day it was set and the goal weight
+  // (both pounds), and the calorie target it set.
+  var planSheet = document.getElementById("planSheet");
+  var plan = null;          // the sheet, while it is open: see openPlan()
+  var PLAN_MAX_DAYS = 365, PLAN_ENDED_SHOWN = 14;
+  function addDays(k, n) { var d = parseYmd(k); d.setDate(d.getDate() + n); return ymd(d); }
+  function daysFrom(a, b) { return Math.round((parseYmd(b) - parseYmd(a)) / 864e5); }
+  function planDay(k) { return parseYmd(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+  function planSpan(n) {
+    return n % 7 === 0 ? (n / 7) + (n === 7 ? " week" : " weeks") : n + (n === 1 ? " day" : " days");
+  }
+  // A weight in the unit chosen, without a needless ".0".
+  function bwPlain(lb) { return String(Number(bwShow(lb))); }
+  function lbsSay(lb) { return bwPlain(lb) + " " + bwUnit(); }
+  // Pounds a week, in words a person would say.
+  function paceSay(lbWk) {
+    if (bwUnit() === "kg") return (Math.round(lbWk * LB_KG * 10) / 10) + " kg a week";
+    var h = Math.round(lbWk * 2) / 2, w = Math.floor(h), half = h - w > 0;
+    return (w ? w : "") + (half ? "½" : "") + (h ? "" : "0") + " lb a week";
+  }
+  function planNum(v) { var n = Number(String(v == null ? "" : v).trim().replace(",", ".")); return String(v == null ? "" : v).trim() === "" ? null : n; }
+
+  // The owner, from the profile and the log: null fields are what is missing.
+  function planMe() {
+    var pr = store.profile || {}, sx = calcSexOf(pr);
+    var age = pr.dob ? ageOn(pr.dob, TODAY) : Number(pr.age) || null;
+    var cmM = Number(pr.cm) || 0, cmI = Number(pr.ft) ? (Number(pr.ft) * 12 + (Number(pr.inch) || 0)) * 2.54 : 0;
+    var cm = bwUnit() === "kg" ? (cmM || cmI) : (cmI || cmM);
+    var tr = trendAt(TODAY), bf = latestBf(), rb = realBurn();
+    return { male: sx === "m", sexKnown: sx === "m" || sx === "f", age: age, cm: cm || null, lb: tr ? tr.t : null,
+             act: Number(pr.act) || 1.55, actKnown: !!pr.act, bf: bf ? bf.v : 0, real: rb && !rb.wait ? rb.burn : 0,
+             proPer: proPerOf(pr) };
+  }
+  function planMeReady(w) { return w.sexKnown && w.age && w.cm && w.lb; }
+  // What someone burns in a day, by calcNumbers(): the real burn when the log
+  // has one, the formula's guess when not.
+  function planBurnOf(w, lb) {
+    var r = calcNumbers(w.male, w.age, lb * LB_KG, w.cm, w.act, 0, { bf: w.bf, real: w.real });
+    return r ? r.tdee : 0;
+  }
+  // The arithmetic, for the owner or anyone: w as planMe() gives it, starting
+  // at startLb and losing loseLb in days. Null until the numbers are whole.
+  function planNumbers(w, startLb, loseLb, days) {
+    if (!(loseLb > 0) || !(days >= 7) || days > PLAN_MAX_DAYS || !(startLb - loseLb >= 66)) return null;
+    var deficit = loseLb * 3500 / days;
+    var r = calcNumbers(w.male, w.age, startLb * LB_KG, w.cm, w.act, -deficit,
+      { bf: w.bf, real: w.real, proPer: w.proPer, goalLb: startLb - loseLb });
+    if (!r) return null;
+    var floor = w.male ? 1500 : 1200, need = Math.round((r.tdee - deficit) / 10) * 10, perWeek = loseLb / days * 7;
+    var out = { tdee: r.tdee, real: r.real, need: need, floor: floor, cal: Math.max(need, floor), pro: r.pro,
+                days: days, lose: loseLb, start: startLb, perWeek: perWeek, low: need < floor,
+                fast: perWeek > 0.01 * startLb + 1e-9 };
+    if (out.low) {
+      var room = r.tdee - floor;
+      out.soonest = room > 0 && Math.ceil(loseLb * 3500 / room) <= PLAN_MAX_DAYS ? Math.ceil(loseLb * 3500 / room) : 0;
+      if (out.soonest) out.soonestCal = Math.round((r.tdee - loseLb * 3500 / out.soonest) / 10) * 10;
+    }
+    // 1% of the weight a week: the pace the calculator already warns past.
+    if (out.fast || out.low) {
+      // Worked out from whole days, so the button says what tapping it shows.
+      var kp = 0.01 * startLb, kd = Math.ceil(loseLb / kp * 7), kc = Math.round((r.tdee - loseLb * 3500 / kd) / 10) * 10;
+      if (kc >= floor && kd <= PLAN_MAX_DAYS) out.kind = { cal: kc, pace: loseLb / kd * 7, days: kd };
+    }
+    return out;
+  }
+
+  // ----- the sheet -----
+  // plan = { who: "me" | "other", lose, to, mode: "weeks" | "date", weeks, date, o: someone else's boxes }.
+  // Someone else's boxes stay while the app is open, so going back to them
+  // after a look at your own finds them filled; they are never saved.
+  var planOther = { sex: "m", age: "", wt: "", ft: "", inch: "", cm: "", act: "1.55", lose: "", weeks: "" };
+  function openPlan() {
+    var me = planMe(), p = planActive(), goal = Number(store.bwGoal) || 0;
+    var lose = p ? Math.max(0, me.lb - p.goal) : me.lb && goal && goal < me.lb ? me.lb - goal : 0;
+    plan = { who: "me", lose: lose ? bwPlain(lose) : "", mode: p ? "date" : "weeks", weeks: "", date: p ? p.by : "" };
+    plan.to = lose && me.lb ? bwPlain(me.lb - lose) : "";
+    drawPlan();
+    planSheet.hidden = false;
+    planSheet.querySelector(".sheet-inner").scrollTop = 0;
+  }
+  function closePlan() { planSheet.hidden = true; plan = null; }
+  // The days a plan on the sheet runs for, or null.
+  function planDays() {
+    if (plan.who === "other") { var wo = planNum(planOther.weeks); return wo > 0 ? Math.round(wo * 7) : null; }
+    if (plan.mode === "date") return /^\d{4}-\d{2}-\d{2}$/.test(plan.date) ? daysFrom(TODAY, plan.date) : null;
+    var wk = planNum(plan.weeks);
+    return wk > 0 ? Math.round(wk * 7) : null;
+  }
+  function planFromUnit(v) { return bwUnit() === "kg" ? v / LB_KG : v; }
+  function planOtherWho() {
+    var o = planOther, kgMode = bwUnit() === "kg", wt = planNum(o.wt);
+    var cm = kgMode ? planNum(o.cm) : (planNum(o.ft) || 0) * 12 * 2.54 + (planNum(o.inch) || 0) * 2.54;
+    return { male: o.sex === "m", age: planNum(o.age), cm: cm, lb: wt > 0 ? planFromUnit(wt) : null,
+             act: Number(o.act) || 1.55, bf: 0, real: 0, proPer: "0.85" };
+  }
+  function planField(id, key, label, val, attrs) {
+    return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" data-pl="' + key + '" value="' +
+      esc(val == null ? "" : String(val)) + '" ' + (attrs || 'inputmode="decimal"') + '></div>';
+  }
+  function drawPlan() {
+    var body = document.getElementById("planBody"), u = bwUnit(), h;
+    if (plan.who === "other") {
+      var o = planOther;
+      h = '<span class="eyebrow">Someone else</span><h2 id="planTitle">Get there by a date</h2>' +
+        '<p>Nothing here is saved or added to your log.</p>' +
+        '<span class="sec-k" id="plSexK">Gender</span>' +
+        '<div class="seg two" role="group" aria-labelledby="plSexK">' + [["m", "Male"], ["f", "Female"]].map(function (x) {
+          return '<button data-plsex="' + x[0] + '" aria-pressed="' + (o.sex === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+        '<div class="gp-row">' + planField("plAge", "age", "Age", o.age, 'inputmode="numeric" maxlength="3"') +
+          planField("plWt", "wt", "Weight · " + u, o.wt) + '</div>' +
+        (u === "kg"
+          ? '<div class="gp-row">' + planField("plCm", "cm", "Height · cm", o.cm, 'inputmode="numeric" maxlength="3"') + '<div></div></div>'
+          : '<div class="gp-row">' + planField("plFt", "ft", "Height · ft", o.ft, 'inputmode="numeric" maxlength="1"') +
+              planField("plIn", "inch", "in", o.inch, 'inputmode="numeric" maxlength="2"') + '</div>') +
+        '<div class="field"><label for="plAct">How active</label><select id="plAct" data-pl="act">' + calcOpts(ACTIVITY, o.act) + '</select></div>' +
+        '<div class="gp-row">' + planField("plLose", "lose", "Lose · " + u, o.lose) +
+          planField("plWeeks", "weeks", "Weeks", o.weeks, 'inputmode="decimal" maxlength="4"') + '</div>' +
+        '<div id="planOut"></div>' +
+        '<button class="btn ghost" id="planBack">Back to me</button>';
+      body.innerHTML = h;
+      drawPlanOut();
+      return;
+    }
+    var me = planMe(), act = (ACTIVITY.filter(function (a) { return Number(a.id) === me.act; })[0] || ACTIVITY[2]).name;
+    var height = !me.cm ? "" : u === "kg" ? Math.round(me.cm) + " cm" :
+      (function () { var ti = Math.round(me.cm / 2.54); return Math.floor(ti / 12) + "′" + (ti % 12) + "″"; })();
+    h = '<span class="eyebrow">Body weight</span><h2 id="planTitle">Get there by a date</h2>';
+    if (!planMeReady(me)) {
+      h += '<p>' + (!me.lb ? "Log a weigh-in on the Log tab first: the plan starts from your weight."
+                           : "To work this out for you, the app needs your gender, birth date and height.") + '</p>' +
+        (me.lb ? '<button class="btn" id="planProfile">Fill them in under Settings → You</button>' : '') +
+        '<button class="gp-link" id="planOther">Work it out for someone else</button>' +
+        '<button class="btn ghost" id="planClose">Close</button>';
+      body.innerHTML = h;
+      return;
+    }
+    h += '<p id="planWho">From you: ' + me.age + ', ' + bwShow(me.lb) + ' ' + u + ' on the trend, ' + height + ', ' +
+        act.charAt(0).toLowerCase() + act.slice(1) + '.' +
+        (me.real ? ' Your real burn, from the log: ' + fmt(me.real) + ' kcal a day.' : '') + '</p>' +
+      '<div class="gp-row">' + planField("plLose", "lose", "Lose · " + u, plan.lose) +
+        planField("plTo", "to", "Down to · " + u, plan.to) + '</div>' +
+      '<span class="sec-k" id="plByK">By</span>' +
+      '<div class="seg two" role="group" aria-labelledby="plByK">' +
+        '<button data-plmode="weeks" aria-pressed="' + (plan.mode === "weeks") + '">In weeks</button>' +
+        '<button data-plmode="date" aria-pressed="' + (plan.mode === "date") + '">A date</button></div>' +
+      '<div class="gp-row">' + (plan.mode === "weeks"
+        ? planField("plWeeks", "weeks", "Weeks", plan.weeks, 'inputmode="decimal" maxlength="4" placeholder="4"')
+        : planField("plDate", "date", "Date", plan.date, 'type="date" min="' + addDays(TODAY, 7) + '" max="' + addDays(TODAY, PLAN_MAX_DAYS) + '"')) +
+        '<div class="gp-that"><span>That’s</span><b id="planThat">–</b></div></div>' +
+      '<div id="planOut"></div>' +
+      (planActive() ? '<button class="btn ghost" id="planStop">Stop the plan</button>' : '') +
+      '<button class="gp-link" id="planOther">Work it out for someone else</button>' +
+      '<button class="btn ghost" id="planClose">Close</button>';
+    body.innerHTML = h;
+    drawPlanOut();
+  }
+  // Only the answer redraws as the boxes change, so the box being typed in
+  // keeps its keyboard.
+  function drawPlanOut() {
+    var out = document.getElementById("planOut");
+    if (!out || !plan) return;
+    var days = planDays(), u = bwUnit(), h = "";
+    var est = '<p class="est-note">Estimates only, not medical advice.' +
+      (plan.who === "me" && !planMe().real ? ' Once 3 weeks of food and weigh-ins show your real burn, that’s used in place of the formula.' : '') + '</p>';
+    if (plan.who === "other") {
+      var w = planOtherWho(), lo = planNum(planOther.lose), n = null;
+      if (w.age && w.cm && w.lb && lo > 0) n = planNumbers(w, w.lb, planFromUnit(lo), days);
+      if (!n) {
+        out.innerHTML = '<p class="calc-out is-empty" id="planSay">' + (days !== null && days < 7 ? "Give it at least a week." :
+          "Fill in all of it to see the numbers.") + '</p>';
+        return;
+      }
+      planShared = n;
+      h = planBigHtml(n, w.lb - n.lose) + '<p class="calc-out" id="planSay">Burns about ' + fmt(Math.round(n.tdee / 10) * 10) + ' kcal a day. ' +
+        paceSay(n.perWeek).replace(/^./, function (c) { return c.toUpperCase(); }) + ' for ' + planSpan(days) + ' is ' +
+        fmt(Math.round(n.lose * 3500 / days / 10) * 10) + ' a day under that.' +
+        (n.fast ? ' That’s faster than 1% of their weight a week, which makes it hard to keep muscle.' : '') + '</p>' +
+        (n.low && n.soonest ? '<p class="calc-out">At ' + fmt(n.soonestCal) + ' a day, it takes about ' + planSpan(n.soonest) + '.</p>' : '') +
+        (n.kind ? '<p class="calc-out">At 1% of their weight a week, ' + fmt(n.kind.cal) + ' a day, it takes about ' + planSpan(n.kind.days) + '.</p>' : '') +
+        est + (n.low ? '' : '<button class="btn" id="planShare">Share these numbers</button>');
+      out.innerHTML = h;
+      return;
+    }
+    var me = planMe(), lose = planNum(plan.lose), that = document.getElementById("planThat");
+    if (that) that.textContent = days === null ? "–" : plan.mode === "weeks" ? planDay(addDays(TODAY, days)) : planSpan(days);
+    var m = lose > 0 ? planNumbers(me, me.lb, planFromUnit(lose), days) : null;
+    planShown = m;
+    if (!m) {
+      out.innerHTML = '<p class="calc-out is-empty" id="planSay">' +
+        (lose !== null && !(lose > 0) ? "This works out losing weight. To gain, use the aims in Settings → You." :
+         days !== null && days < 7 ? "Give it at least a week." :
+         days !== null && days > PLAN_MAX_DAYS ? "Pick a date within a year." :
+         lose > 0 && days !== null ? "That goes below any believable weight." :
+         "Type how much to lose and by when, and this works out what to stay under.") + '</p>';
+      return;
+    }
+    var by = addDays(TODAY, days), alts = [];
+    if (m.low && m.soonest) alts.push('<button class="gp-opt" data-plpick="' + m.soonest + '"><b>Soonest: ' + fmt(m.soonestCal) + ' a day</b>' +
+      '<span>there about ' + planDay(addDays(TODAY, m.soonest)) + (m.soonest / 7 * 0.01 * m.start < m.lose ? ' · still hard on muscle' : '') + '</span></button>');
+    if (m.kind && m.kind.days !== days) alts.push('<button class="gp-opt" data-plpick="' + m.kind.days + '"><b>Kinder on muscle: ' + fmt(m.kind.cal) + ' a day</b>' +
+      '<span>' + paceSay(m.kind.pace) + ', 1% of your weight · there by ' + planDay(addDays(TODAY, m.kind.days)) + '</span></button>');
+    h = planBigHtml(m, me.lb - m.lose);
+    if (!m.low) {
+      h += '<p class="calc-out" id="planSay">' + (m.real ? "From your log, you burn about " : "You burn about ") +
+        fmt(Math.round(m.tdee / 10) * 10) + ' kcal a day. ' + lbsSay(m.lose) + ' is about ' + fmt(Math.round(m.lose * 3500 / 1000) * 1000) +
+        ' kcal, so ' + fmt(Math.round(m.lose * 3500 / days / 10) * 10) + ' a day under that for ' + days + ' days.' +
+        (m.fast ? ' That’s faster than 1% of your weight a week, which makes it hard to keep muscle.' : '') + '</p>';
+    } else {
+      h += '<p class="calc-out" id="planSay">' + (alts.length ? (alts.length > 1 ? "Two dates that work instead:" : "A date that works instead:") :
+        "Even " + fmt(m.floor) + " a day wouldn’t get there: give it longer.") + '</p>';
+    }
+    if (alts.length) h += '<div class="gp-alts">' + alts.join("") + '</div>';
+    h += est;
+    if (!m.low) h += '<button class="btn" id="planUse" data-by="' + by + '">Use ' + fmt(m.cal) + ' from today</button>';
+    out.innerHTML = h;
+  }
+  var planShown = null, planShared = null;
+  // The protein that goes with it: never lower than an "at least" goal already set.
+  function planPro(n) { var g = normGoal(store.goal); return g.pro.dir === "+" && g.pro.v > n.pro ? g.pro.v : n.pro; }
+  function planBigHtml(n, goalLb) {
+    if (n.low) return '<div class="gp-big is-low" id="planBig"><span class="gp-k">That would need</span>' +
+      '<span class="gp-n">' + fmt(Math.max(0, n.need)) + ' <small>kcal a day</small></span>' +
+      '<span class="gp-s">' + paceSay(n.perWeek) + ' — under ' + fmt(n.floor) + ', the lowest the app goes without a doctor</span></div>';
+    var mine = plan && plan.who === "me";
+    return '<div class="gp-big" id="planBig"><span class="gp-k">Stay under</span>' +
+      '<span class="gp-n">' + fmt(n.cal) + ' <small>kcal a day</small></span>' +
+      '<span class="gp-s">' + (mine ? 'and at least ' + planPro(n) + ' g protein · ' + n.days + ' days, ' + paceSay(n.perWeek)
+                                    : paceSay(n.perWeek) + ' for ' + planSpan(n.days) + ', down to ' + lbsSay(goalLb)) + '</span></div>';
+  }
+  planSheet.addEventListener("input", function (e) {
+    var key = e.target.getAttribute && e.target.getAttribute("data-pl");
+    if (!key || !plan) return;
+    var v = e.target.value;
+    if (plan.who === "other") { planOther[key] = v; drawPlanOut(); return; }
+    plan[key] = v;
+    var me = planMe(), n = planNum(v), other;
+    if (key === "lose" || key === "to") {
+      var otherKey = key === "lose" ? "to" : "lose", nowU = Number(bwShow(me.lb));
+      plan[otherKey] = n > 0 ? String(Math.round((nowU - n) * 10) / 10) : "";
+      other = document.querySelector('#planBody [data-pl="' + otherKey + '"]');
+      if (other) other.value = plan[otherKey];
+    }
+    drawPlanOut();
+  });
+  planSheet.addEventListener("change", function (e) {
+    if (e.target.getAttribute && e.target.getAttribute("data-pl") === "act" && plan) { planOther.act = e.target.value; drawPlanOut(); }
+  });
+  planSheet.addEventListener("click", function (e) {
+    if (!plan) return;
+    if (e.target === planSheet) { closePlan(); return; }
+    var t = e.target.closest ? e.target.closest("button") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-plmode")) {
+      var days = planDays();
+      plan.mode = t.getAttribute("data-plmode");
+      // the same plan, said the other way
+      if (days !== null && days > 0) { if (plan.mode === "date") plan.date = addDays(TODAY, days); else plan.weeks = String(Math.round(days / 7 * 10) / 10); }
+      drawPlan();
+    } else if (t.hasAttribute("data-plsex")) {
+      planOther.sex = t.getAttribute("data-plsex"); drawPlan();
+    } else if (t.hasAttribute("data-plpick")) {
+      plan.mode = "date"; plan.date = addDays(TODAY, Number(t.getAttribute("data-plpick")));
+      drawPlan();
+      var big = document.getElementById("planBig");
+      if (big && big.scrollIntoView) big.scrollIntoView({ block: "center" });
+      notify("Date moved to " + planDay(plan.date));
+    } else if (t.id === "planUse") usePlan(t.getAttribute("data-by"));
+    else if (t.id === "planStop") stopPlan();
+    else if (t.id === "planOther") { plan.who = "other"; drawPlan(); planSheet.querySelector(".sheet-inner").scrollTop = 0; }
+    else if (t.id === "planBack") { plan.who = "me"; drawPlan(); planSheet.querySelector(".sheet-inner").scrollTop = 0; }
+    else if (t.id === "planShare") sharePlan();
+    else if (t.id === "planProfile") { closePlan(); showProfile("edit"); }
+    else if (t.id === "planClose") closePlan();
+  });
+  // Someone else's numbers, as words to send them.
+  function sharePlan() {
+    var n = planShared, w = planOtherWho();
+    if (!n) return;
+    var text = "To lose " + lbsSay(n.lose) + " in " + planSpan(n.days) + " (" + paceSay(n.perWeek) + "): stay under " + fmt(n.cal) +
+      " kcal a day. You burn about " + fmt(Math.round(n.tdee / 10) * 10) + " a day at " + lbsSay(w.lb) + ". Estimates only, not medical advice. Worked out in MNTL D&T.";
+    var done = function () { notify("Shared the numbers"); };
+    var copy = function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { notify("Copied the numbers — paste them in a message"); },
+          function () { notify("Couldn’t copy them on this phone"); });
+      } else notify("Couldn’t copy them on this phone");
+    };
+    if (navigator.share) {
+      try { navigator.share({ text: text }).then(done, function (err) { if (!err || err.name !== "AbortError") copy(); }); }
+      catch (err) { copy(); }
+    } else copy();
+  }
+  // Use: the target from today, the goal weight, and the plan, as one step
+  // with one Undo. The days already logged keep the targets they had.
+  function usePlan(by) {
+    var m = planShown, me = planMe();
+    if (!m || m.low || !/^\d{4}-\d{2}-\d{2}$/.test(by || "")) return;
+    var clone = function (x) { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); };
+    var was = { goal: clone(store.goal), day: clone((store.days[TODAY] || {}).goal), bwGoal: store.bwGoal, plan: clone(store.bwPlan) };
+    var g = normGoal(store.goal), goalLb = Math.round((me.lb - m.lose) * 10) / 10;
+    g.cal = { dir: "-", v: m.cal };
+    g.pro = { dir: "+", v: planPro(m) };
+    // Carbs and fat kept, when there are any, share what is now a smaller day.
+    // Same split as calcNumbers(): protein first, fat its share, carbs the rest.
+    if (cfOn() && (g.carb || g.fat)) {
+      var fat = Math.round(m.cal * cfFatPct(cfStyleOf(store.profile || {})) / 100 / 9 / 5) * 5;
+      g.fat = fat;
+      g.carb = Math.max(0, Math.round((m.cal - g.pro.v * 4 - fat * 9) / 4 / 5) * 5);
+    }
+    store.goal = g;
+    day(TODAY).goal = clone(g);
+    store.bwGoal = goalLb;
+    store.bwPlan = { from: TODAY, by: by, start: Math.round(me.lb * 10) / 10, goal: goalLb, cal: m.cal };
+    touch(TODAY); save();
+    closePlan(); render();
+    offerUndo("Plan set: " + fmt(m.cal) + " a day until " + shortDate(by), function () {
+      if (was.goal === undefined) delete store.goal; else store.goal = was.goal;
+      var dd = day(TODAY);
+      if (was.day === undefined) delete dd.goal; else dd.goal = was.day;
+      if (was.bwGoal === undefined) delete store.bwGoal; else store.bwGoal = was.bwGoal;
+      if (was.plan === undefined) delete store.bwPlan; else store.bwPlan = was.plan;
+      touch(TODAY); save(); render();
+    });
+  }
+  // Stop: the plan goes; the target and goal weight stay as they are.
+  function stopPlan() {
+    var was = store.bwPlan;
+    if (!was) return;
+    delete store.bwPlan;
+    save(); closePlan(); render();
+    offerUndo("Stopped the plan — your target stays " + fmt(normGoal(store.goal).cal.v), function () { store.bwPlan = was; save(); render(); });
+  }
+
+  // ----- the plan, followed -----
+  function planActive() {
+    var p = store.bwPlan;
+    if (!p || typeof p !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(p.from || "") || !/^\d{4}-\d{2}-\d{2}$/.test(p.by || "")) return null;
+    if (!(Number(p.start) > 0) || !(Number(p.goal) > 0) || p.from > TODAY) return null;
+    return p;
+  }
+  // Where it stands on a day. Judged by a straight line through the weigh-ins
+  // since it started, from where it started, not by the trend: the trend
+  // moves a tenth of the way a day, so it runs about a week behind the scale,
+  // and a four-week plan judged on it would always read as behind.
+  function planState(today) {
+    var p = planActive();
+    if (!p) return null;
+    var total = Math.max(1, daysFrom(p.from, p.by)), gone = daysFrom(p.from, today), left = daysFrom(today, p.by);
+    var s = { p: p, total: total, gone: gone, left: left, ended: left < 0, weighIns: 0 };
+    var pts = [[0, Number(p.start)]];
+    Object.keys(store.days).forEach(function (k) {
+      if (k > p.from && k <= today && typeof store.days[k].bw === "number") pts.push([daysFrom(p.from, k), store.days[k].bw]);
+    });
+    s.weighIns = pts.length - 1;
+    if (s.weighIns >= 2 && gone >= 4) {
+      var mx = 0, my = 0, sxy = 0, sxx = 0;
+      pts.forEach(function (q) { mx += q[0]; my += q[1]; });
+      mx /= pts.length; my /= pts.length;
+      pts.forEach(function (q) { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) * (q[0] - mx); });
+      var at = Math.min(gone, total);
+      s.now = my + (sxx ? sxy / sxx : 0) * (at - mx);
+      s.pace = p.start - (p.start - p.goal) * Math.min(1, at / total);
+      s.behind = s.now - s.pace;
+      s.there = s.now <= p.goal + 0.05;
+      if (!s.ended && !s.there && left > 0) {
+        var me = planMe(), burn = me.age && me.cm && me.sexKnown ? planBurnOf(me, s.now) : 0;
+        if (burn) {
+          var togo = s.now - p.goal, room;
+          s.floor = me.male ? 1500 : 1200;
+          s.need = Math.round((burn - togo * 3500 / left) / 10) * 10;
+          room = burn - p.cal;
+          s.keepBy = room > 0 ? addDays(today, Math.ceil(togo * 3500 / room)) : null;
+          room = burn - s.floor;
+          s.floorBy = room > 0 ? addDays(today, Math.ceil(togo * 3500 / room)) : null;
+        }
+      }
+    }
+    return s;
+  }
+  function planCardHtml() {
+    var p = planActive(), s = p ? planState(TODAY) : null, tr = trendAt(TODAY);
+    if (s && s.ended && -s.left > PLAN_ENDED_SHOWN) s = null;
+    if (!s) {
+      if (!tr) return "";
+      var goal = Number(store.bwGoal) || 0;
+      return '<button class="btn ghost" id="planOpen" data-planopen>' + (goal && goal < tr.t - 0.5
+        ? 'Plan it: get to ' + lbsSay(goal) + ' by a date' : 'Plan it: lose weight by a date') + '</button>';
+    }
+    var head = '<b>Plan: ' + lbsSay(p.goal) + ' by ' + planDay(p.by) + '</b>', say;
+    if (s.there) {
+      head = '<b>★ You got there: ' + lbsSay(p.goal) + '</b>';
+      say = s.ended ? 'By your weigh-ins, on the plan that ran to ' + planDay(p.by) + '.'
+                    : 'By your weigh-ins, with ' + planSpan(s.left) + ' to spare.';
+    } else if (s.ended) {
+      head += ' · ended';
+      say = s.now !== undefined ? 'Your weigh-ins put you at ' + bwShow(s.now) + ', ' + lbsSay(s.now - p.goal) + ' short.' : 'Not enough weigh-ins to say how it went.';
+    } else if (s.now === undefined) {
+      head += ' · ' + planSpan(s.left) + ' left';
+      say = 'Under ' + fmt(p.cal) + ' a day. After a few weigh-ins, this says how it’s going.';
+    } else {
+      head += ' · ' + (s.left === 0 ? 'today' : planSpan(s.left) + ' left');
+      say = 'On pace you’d be at ' + bwShow(s.pace) + ' today. Your weigh-ins since ' + shortDate(p.from) + ' put you at ' + bwShow(s.now) +
+        ' (the trend line runs about a week behind). ';
+      if (s.need === undefined) say += 'Under ' + fmt(p.cal) + ' a day.';
+      else if (s.keepBy && s.keepBy <= p.by) say += 'Keep under ' + fmt(p.cal) + ' and you’ll be there ' + (s.keepBy < p.by ? 'early, about ' + planDay(s.keepBy) : 'by ' + planDay(p.by)) + '.';
+      else if (s.need >= s.floor) say += 'Under ' + fmt(s.need) + ' a day from here keeps the date.';
+      else say += 'Even ' + fmt(s.floor) + ' a day won’t make ' + planDay(p.by) + (s.floorBy ? ': about ' + planDay(s.floorBy) + ' at ' + fmt(s.floor) : '') + '.';
+    }
+    return '<p class="bw-plan' + (s.there ? ' is-met' : '') + '" id="bwPlan">' + head + '<br>' + esc(say) + '</p>' +
+      '<button class="btn ghost" id="planOpen" data-planopen>' + (s.ended || s.there ? 'Plan again' : 'Change the plan') + '</button>';
+  }
+  // The Macros line (b111), when keeping the target would miss the date: the
+  // target that keeps it, or the date the target makes. Like the real burn's
+  // line, it says and offers; nothing changes without a tap. A week in at
+  // the earliest (the first week's drop is mostly water), and put away, it
+  // waits for the next week.
+  function planLine(today) {
+    var s = planState(today);
+    if (!s || s.ended || s.there || s.need === undefined || s.gone < 7 || s.weighIns < 4 || s.left < 3) return null;
+    if (s.keepBy && s.keepBy <= s.p.by) return null;
+    var p = s.p, id = "macros/plan:" + p.from + ":" + weekStart(today);
+    var head = lbsSay(p.goal) + " by " + shortDate(p.by) + ": " + (s.behind >= 0.05 ? bwShow(s.behind) + " " + bwUnit() + " behind" : "slipping");
+    var sub = bwPlain(Math.max(0, p.start - s.now)) + " of " + lbsSay(p.start - p.goal) + " down by your weigh-ins, " + planSpan(s.left) + " left. ";
+    var ln = { id: id, kind: "miss", head: head };
+    if (s.need >= s.floor && s.need < p.cal - 20) {
+      sub += fmt(s.need) + " a day from here keeps the date" + (s.keepBy && daysFrom(p.by, s.keepBy) <= PLAN_MAX_DAYS ? ", or move it to " + shortDate(s.keepBy) + "." : ".");
+      ln.use = s.need;
+    } else if (s.need < s.floor) {
+      sub += "Even " + fmt(s.floor) + " a day won’t make it" + (s.floorBy ? ": move it to " + shortDate(s.floorBy) + "?" : ".");
+    } else return null;
+    var move = s.need < s.floor ? s.floorBy : s.keepBy;
+    if (move && daysFrom(today, move) <= PLAN_MAX_DAYS) ln.move = move;
+    if (!ln.use && !ln.move) return null;
+    ln.sub = sub;
+    return ln;
+  }
+  function movePlan(id, by) {
+    var p = store.bwPlan;
+    if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(by || "")) return;
+    var was = p.by;
+    p.by = by;
+    if (!store.lineGot || typeof store.lineGot !== "object") store.lineGot = {};
+    store.lineGot[id] = TODAY;
+    save(); render();
+    offerUndo("Plan moved to " + planDay(by), function () {
+      if (store.bwPlan) store.bwPlan.by = was;
+      if (store.lineGot) delete store.lineGot[id];
+      save(); render();
+    });
+  }
+  // Both ways in are buttons drawn into #view (the card's), so one listener serves.
+  view.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-planopen]")) openPlan();
+    var mv = e.target.closest && e.target.closest("[data-moveplan]");
+    if (mv) movePlan(mv.getAttribute("data-moveplan"), mv.getAttribute("data-by"));
+  });
   function wireBw() {
     var save1 = document.getElementById("bwSave"), inp = document.getElementById("bwIn");
     if (!save1) return;
@@ -19353,6 +19875,8 @@
     }
     if (Number(incoming.gymGoal) > 0) store.gymGoal = Number(incoming.gymGoal);
     if (Number(incoming.bwGoal) > 0) store.bwGoal = Number(incoming.bwGoal);
+    // A plan to a date (b111) travels with the goal weight it is for.
+    if (incoming.bwPlan && typeof incoming.bwPlan === "object" && incoming.bwPlan.by) store.bwPlan = incoming.bwPlan;
     // Cardio: the types are merged like movements; the goal is the phone's own.
     (Array.isArray(incoming.cardioTypes) ? incoming.cardioTypes : []).forEach(function (t) {
       if (cardioTypes().indexOf(t) === -1) cardioTypes().push(t);

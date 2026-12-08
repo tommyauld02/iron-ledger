@@ -480,6 +480,17 @@ has Undo. It comes after *Nothing logged* and before the rest, and put away
 or used, it waits three weeks (`docs/food.md`, *When the weight isn't
 moving*).
 
+**A plan's line, with Use and Move (b111).** While a plan to a date runs
+(`docs/food.md`, *Get there by a date*), the same place on Macros says when
+keeping the target would miss it: *187 lb by Jan 3: 0.4 lb behind* and *4.6 of
+10 lb down by your weigh-ins, 2 weeks left. 1,590 a day from here keeps the
+date, or move it to Jan 4.* It carries *Use 1,590*, which also moves the plan
+onto that number, *Move to Jan 4* (`data-moveplan`), which changes only the
+plan's date, and *Got it*; Use and Move each have Undo. When even the floor
+won't make the date it has Move only. A week in at the earliest, with four
+weigh-ins, and put away it waits for the next week (its id carries the week).
+While a plan runs it takes the real burn's place.
+
 **A day nobody logged is not a missed day.** `dayMacro()` returns null for a day
 with no food or with a food still waiting for numbers; it ends a run and is
 left out of last week's count. A reminder that fires on an empty log is worse
