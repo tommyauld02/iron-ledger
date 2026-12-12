@@ -31,6 +31,12 @@ def resume(p):
         p.click("#wrapDone"); p.wait_for_timeout(200)
 
 def keys(p): return p.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('iron-ledger-v1')).days).sort()")
+def saved_days(p): return p.evaluate("()=>JSON.parse(localStorage.getItem('iron-ledger-v1')).days")
+def logged(d):
+    """what was logged and the goal it was judged against; a clock left
+    running is stopped on waking (docs/gym.md, A forgotten clock), so not that"""
+    return {k: (d or {}).get(k) for k in ("food", "lifts", "goal")}
+def has_entries(d): return bool(d.get("food") or d.get("lifts") or d.get("cardio") or d.get("bw") or d.get("water"))
 
 
 def add_movement(pg, name, wait=350):
@@ -65,6 +71,7 @@ with sync_playwright() as pw:
     p.click(".lift .trow.is-next .tlog"); p.wait_for_timeout(350)
     p.click('.tabs button[data-tab="macros"]'); p.wait_for_timeout(350)
     k0=keys(p)
+    before0=logged(saved_days(p)[k0[0]])
     ck("day 0: logged", len(k0)==1, k0[0])
 
     # ---- midnight passes, app resumes ----
@@ -73,7 +80,13 @@ with sync_playwright() as pw:
     ck("rollover: date advances", day1!=day0, "%s -> %s" % (day0.strip(), day1.strip()))
     ck("rollover: new day starts empty", p.eval_on_selector_all(".t-row","e=>e.length")==0)
     ck("rollover: 'back to today' hidden", p.evaluate("()=>document.getElementById('todayBtn').hidden"))
-    ck("rollover: yesterday untouched", len(keys(p))==1)
+    # Yesterday's record exactly as it was, and nothing logged anywhere else.
+    # Not a count of days: an empty record for today is written whenever
+    # something saves on waking, such as the week wrap-up when the jump
+    # crosses into a new week. That made this fail at some hours on some
+    # weekdays (CI, Tuesday 2026-12-08 21:00 UTC) with nothing wrong.
+    sd=saved_days(p); others=[k for k in sd if k!=k0[0] and has_entries(sd[k])]
+    ck("rollover: yesterday untouched", logged(sd.get(k0[0]))==before0 and not others, " + ".join(sorted(sd)))
 
     way(p, "numbers"); p.fill("#fCal","2400"); p.fill("#fPro","120"); p.fill("#fNote","Over day")
     p.click("#addFood"); p.wait_for_timeout(400)
