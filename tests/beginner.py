@@ -257,9 +257,9 @@ with sync_playwright() as pw:
         p.click('[data-tab="macros"]'); p.wait_for_timeout(300)
     t = text(p, "#begTarget")
     check("Macros: today's target in words", ("Up to %s kcal and at least %d g of protein a day." % (format(need, ","), PRO_PLAN)) in t, t)
-    check("Macros: it names the plan", "Your plan: 200.0 lb by" in t, t)
+    check("Macros: it names the plan", "Your plan: 200 lb by" in t, t)
     p.click("#begTgtI"); p.wait_for_timeout(200)
-    check("Macros: the i opens how it was worked out", "from your plan to reach 200.0 lb" in text(p, "#begTarget")
+    check("Macros: the i opens how it was worked out", "from your plan to reach 200 lb" in text(p, "#begTarget")
           and p.get_attribute("#begTgtI", "aria-expanded") == "true", text(p, "#begTarget"))
     check("Macros: the i keeps its place", p.evaluate("() => document.activeElement && document.activeElement.id") == "begTgtI")
     targets(p, "#begTarget button", "Macros' target")
@@ -316,6 +316,54 @@ with sync_playwright() as pw:
     check("Gain: two paces, no date", shown(p, '[data-pfbpace="1"]') and shown(p, '[data-pfbpace="0.5"]') and not shown(p, '[data-pfbpace="date"]'))
     ctx.close()
 
+    # ---- the test subjects' finds (b113) ----
+    # Priya: kilograms, by a date. Before b113 setup showed pounds with "kg"
+    # after them and saved the goal weight 2.2 times too big.
+    ctx, p = open_phone(b)
+    born(p, y="1998", m="2", dd="22")
+    p.click("#pfPickBeg"); p.wait_for_timeout(150)
+    p.click('[data-pfsex="f"]'); p.click('[data-pfunit="kg"]'); p.wait_for_timeout(100)
+    p.fill("#pfWt", "70"); p.fill("#pfCm", "165")
+    p.click("#pfNext"); p.wait_for_timeout(200)
+    p.click('[data-pfbwt="lose"]'); p.click('[data-pfbday="feet"]'); p.click('[data-pfbgym="2"]')
+    p.click('[data-pfbpace="0.5"]'); p.wait_for_timeout(150)
+    check("kg, slowly: about 0.25 kg a week, not 0.5", "To lose about 0.25 kg a week." in text(p, "#pfBegSay"), text(p, "#pfBegSay"))
+    p.click("#pfBegI"); p.wait_for_timeout(100)
+    check("kg: the i in kilos, fat and protein", "A kilo of fat is about 7,700 kcal" in text(p, "#pfBegWhy")
+          and "1.9 g for every kilo you weigh" in text(p, "#pfBegWhy"), text(p, "#pfBegWhy"))
+    p.click('[data-pfbpace="date"]'); p.fill("#pfBLose", "4"); p.fill("#pfBWeeks", "8"); p.wait_for_timeout(150)
+    check("kg, by a date: 4 kg in 8 weeks, said in kilos", "To lose 4 kg in 8 weeks, about 0.5 kg a week" in text(p, "#pfBegSay"), text(p, "#pfBegSay"))
+    p.click("#pfSave"); p.wait_for_timeout(600)
+    s = saved(p)
+    goal = round((70 / LB_KG - 4 / LB_KG) * 10) / 10
+    check("kg, by a date: the goal weight saved right (66 kg), not 2.2 times over",
+          abs((s.get("bwGoal") or 0) - goal) <= 0.15 and abs(((s.get("bwPlan") or {}).get("goal") or 0) - goal) <= 0.15, (s.get("bwGoal"), s.get("bwPlan"), goal))
+    if not shown(p, "#begTarget"):
+        p.click('[data-tab="macros"]'); p.wait_for_timeout(300)
+    check("kg: Macros names the plan in kilos", "Your plan: 66 kg by" in text(p, "#begTarget"), text(p, "#begTarget"))
+    ctx.close()
+
+    # Ruth: 58, 118 lb, a desk, no gym, 8 lb in 4 weeks. No date for the whole
+    # amount is safe within a year: say the most that is, and fill it in.
+    ctx, p = open_phone(b)
+    born(p, y="1968", m="8", dd="14")
+    p.click("#pfPickBeg"); p.wait_for_timeout(150)
+    about(p, sex="f", wt="118", ft="5", inch="1")
+    p.click("#pfNext"); p.wait_for_timeout(200)
+    p.click('[data-pfbwt="lose"]'); p.click('[data-pfbday="sit"]'); p.click('[data-pfbgym="0"]')
+    p.click('[data-pfbpace="date"]'); p.fill("#pfBLose", "8"); p.fill("#pfBWeeks", "4"); p.wait_for_timeout(150)
+    say = text(p, "#pfBegSay")
+    check("too little room: the most that's safe, with a button, and why", shown(p, "[data-pfbsafelose]")
+          and "The most that’s safe in 4 weeks." in say and "Gym days or a more active day raise what you burn." in say, say)
+    targets(p, "#pfBegSay button", "the most that's safe")
+    most = p.get_attribute("[data-pfbsafelose]", "data-pfbsafelose")
+    p.click("[data-pfbsafelose]"); p.wait_for_timeout(150)
+    check("tapping it fills in that amount, and it's safe", p.input_value("#pfBLose") == most and "About 1,200 kcal a day" in text(p, "#pfBegSay"),
+          (most, text(p, "#pfBegSay")))
+    p.click("#pfSave"); p.wait_for_timeout(600)
+    check("and it saves", not shown(p, "#profGate") and (saved(p).get("goal") or {}).get("cal", {}).get("v") == 1200)
+    ctx.close()
+
     # ---- 320px, and dark ----
     ctx, p = open_phone(b, size=SMALL)
     born(p)
@@ -345,7 +393,7 @@ with sync_playwright() as pw:
         p.click('[data-tab="macros"]'); p.wait_for_timeout(300)
     p.click("#begTgtI"); p.wait_for_timeout(200)
     contrast(p, "#begTarget *", "Macros' target, dark")
-    check("no plan: the i explains the steady pace", "3,500 kcal" in text(p, "#begTarget") and "To lose 1 lb a week" in text(p, "#begTarget"),
+    check("no plan: the i explains the steady pace", "3,500 kcal" in text(p, "#begTarget") and "To lose about 1 lb a week" in text(p, "#begTarget"),
           text(p, "#begTarget"))
     ctx.close()
 
@@ -353,6 +401,8 @@ with sync_playwright() as pw:
 
 # ---- read off the source ----
 check("What's new has this build", '{ b: "%s"' % BUILD in SRC)
+check("on your feet with 6 gym days stops a level below a physical job (b113)",
+      'var top = dayKind === "work" ? ACTIVITY.length - 1 : ACTIVITY.length - 2;' in SRC)
 check("a phone with no mode is Pro", re.search(r'function isBeginner\(\) \{ return \(store\.profile \|\| \{\}\)\.mode === "beginner"; \}', SRC) is not None)
 
 for st, n, det in res:
