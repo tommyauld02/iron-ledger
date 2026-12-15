@@ -212,6 +212,23 @@ a target changed by hand says so rather than explaining numbers it no longer
 has. The rest — the Gym plan, swaps and movement list, Cardio's ways to count,
 Progress's starting check-in and the Log's — comes a tab at a time.
 
+**Beginner is tested with made-up people (b113).** The owner isn't a
+beginner and follows his own schedule, so seven test subjects were walked
+through setup and Macros on a phone (2026-12-15): an office worker, a
+retail manager on his feet 6 days, a student gaining, someone keeping
+steady, a construction worker, a small 58-year-old with a desk and no gym,
+and a nurse in kilograms. Their numbers matched Mifflin-St Jeor worked by
+hand, and they found three things b113 fixed. **Setup uses its own unit**:
+`bwShow()` reads the saved unit, which a first setup in kilograms hasn't
+saved yet, so b112 showed pounds marked "kg" and saved a by-a-date goal
+weight 2.2 times over; `begAmt(lb, kg)` takes the unit, and `begWhyHtml()`
+says kilo and 7,700 kcal for kilograms. **No dead end**: when no date for the
+whole amount is safe within a year, `begMostHtml()` gives the most that is in
+the weeks typed, a button that fills it in, and why the room is small.
+**Only physical work reaches 1.9**: the published top level is a physical job
+and hard training together, so on your feet with 6 or 7 gym days is 1.725.
+Rerun the subjects after each Beginner stage.
+
 **The yes to the age check is the yes to the Terms (b80).** The screen says
 *By tapping Continue, you agree to the Terms of Use*, so a birth date of 18 or
 older records `terms`, the version agreed to (`TERMS`, the effective date of the Terms as

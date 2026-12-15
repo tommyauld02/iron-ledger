@@ -5116,7 +5116,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-14.112";
+  var BUILD = "2026-12-15.113";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6251,6 +6251,10 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-15.113", t: "Beginner, fixed up", items: [
+      "In kilograms, Beginner\u2019s numbers now say kilograms: before, a plan by a date showed pounds with \u201ckg\u201d after them, and saved the goal weight wrong. If you set one up in kilograms on the last update, open Settings \u2192 You and check your goal weight.",
+      "When no date is safe for the whole amount, Beginner says the most that is, with a button that fills it in, and why there\u2019s so little room.",
+      "A day on your feet with 6 or 7 gym days now counts a level below a physical job, as the published activity levels do." ] },
     { b: "2026-12-14.112", t: "Pro or Beginner", items: [
       "Setup now starts by asking how you want to start. Pro is the app as it was: everything set your own way. Beginner is the same app and the same log, for anyone new to the gym or to tracking food.",
       "Beginner works out your numbers from a few plain questions: what you want your weight to do and how fast, what your day outside the gym is like, and how many days you train. Only safe paces are offered.",
@@ -10860,11 +10864,35 @@
   // Your day outside the gym and the days in it, onto the calculator's
   // ACTIVITY levels: an office day with 4 gym days is 1.55, physical work
   // with the same 4 is 1.9 (the owner's construction worker, 2026-12-14).
+  // The top level, 1.9, is a physical job and hard training together, so
+  // from b113 only physical work reaches it: a day on your feet with 6 gym
+  // days is 1.725 (found by the test subjects, 2026-12-15).
   function begAct(dayKind, gym) {
     var base = { sit: 0, feet: 1, work: 2 }[dayKind];
     if (base == null) return null;
     var g = Number(gym) || 0, add = g === 0 ? 0 : g <= 2 ? 1 : g <= 5 ? 2 : 3;
-    return ACTIVITY[Math.min(ACTIVITY.length - 1, base + add)].id;
+    var top = dayKind === "work" ? ACTIVITY.length - 1 : ACTIVITY.length - 2;
+    return ACTIVITY[Math.min(top, base + add)].id;
+  }
+  // A weight in words, in the unit given: whole numbers bare (1 lb, 190 lb),
+  // under 1 to the nearest 0.05 (0.25 kg), otherwise one place (1.1 kg). From
+  // b113 setup passes its own unit: bwShow() reads the saved one, which a
+  // first setup in kilograms hasn't saved yet.
+  function begAmt(lb, kg) {
+    var v = kg ? lb * LB_KG : lb;
+    v = v < 1 ? Math.round(v * 20) / 20 : Math.round(v * 10) / 10;
+    return String(v) + (kg ? " kg" : " lb");
+  }
+  // How a Beginner's numbers were worked out, for the i in setup and on Macros.
+  function begWhyHtml(r, aim, kg) {
+    var per = kg ? Math.round(r.per / LB_KG * 10) / 10 : r.per, unit = kg ? "kilo" : "pound";
+    return '<p>From published equations (Mifflin-St Jeor): your body burns about ' + fmt(Math.round(r.bmr / 10) * 10) + ' kcal a day at rest. ' +
+        'Your day and your gym days make that about ' + fmt(Math.round(r.tdee / 10) * 10) + '.</p>' +
+      '<p>' + (aim === 0 ? 'Eating about that keeps your weight where it is.'
+        : (kg ? 'A kilo of fat is about 7,700 kcal' : 'A pound of fat is about 3,500 kcal') + ', so eating about ' +
+          fmt(Math.abs(Math.round(aim / 10) * 10)) + ' ' + (aim < 0 ? 'less' : 'more') + ' a day ' + (aim < 0 ? 'loses' : 'gains') +
+          ' about ' + begAmt(Math.abs(aim) * 7 / 3500, kg) + ' a week.') + '</p>' +
+      '<p>Protein: ' + per + ' g for every ' + unit + ' ' + (r.byGoal ? 'of the weight you’re going to' : 'you weigh') + ', which helps keep and build muscle.</p>';
   }
   function num1(v) { var s = String(v == null ? "" : v).trim().replace(",", "."); return s === "" ? null : Number(s); }
   function cardioUnitName(kind) {
@@ -11211,7 +11239,7 @@
     if (!pc) return { need: "pace", paces: paces };
     return { r: pfCalcFor(w, pc.aim), aim: pc.aim, paces: paces };
   }
-  function begLb(lb) { return pf.unit === "kg" ? bwShow(lb) + " kg" : (Math.round(lb * 10) / 10) + " lb"; }
+  function begLb(lb) { return begAmt(lb, pf.unit === "kg"); }
   // The answer, in words, with the working behind an i.
   function pfBegOutHtml() {
     var n = pfBegNumbers();
@@ -11229,19 +11257,33 @@
         (p.kind
           ? '<button class="btn ghost" data-pfbsafe="' + Math.ceil(p.kind.days / 7) + '">Make it ' + Math.ceil(p.kind.days / 7) + ' weeks</button>' +
             '<p class="set-hint">About ' + begLb(p.kind.pace) + ' a week, eating about ' + fmt(p.kind.cal) + ' kcal a day.</p>'
-          : '<p class="set-hint">Try a smaller amount.</p>') + '</div>';
+          : p.soonest
+          ? '<button class="btn ghost" data-pfbsafe="' + Math.ceil(p.soonest / 7) + '">Make it ' + Math.ceil(p.soonest / 7) + ' weeks</button>' +
+            '<p class="set-hint">The soonest that keeps you at ' + fmt(p.floor) + ' kcal a day or more.</p>'
+          : begMostHtml(p)) + '</div>';
+  }
+  // No date for the whole amount is safe within a year (the test subjects'
+  // Ruth, 2026-12-15: 58, 118 lb, a desk and no gym, 8 lb in 4 weeks). Say the
+  // most that is safe in the weeks typed, with a button that fills it in, and
+  // why there is so little room: before b113 it only said "Try a smaller
+  // amount", and a beginner can only guess at that.
+  function begMostHtml(p) {
+    var room = Math.min(p.tdee - p.floor, 0.01 * p.start * 500);
+    var most = room > 0 ? room * p.days / 3500 : 0, kg = pf.unit === "kg";
+    var shown = kg ? Math.floor(most * LB_KG * 10) / 10 : Math.floor(most * 2) / 2;
+    var h = '<p class="set-hint">At your size and with your day, your body burns about ' + fmt(Math.round(p.tdee / 10) * 10) +
+      ' kcal a day, so eating the least that’s safe leaves only a little room. Gym days or a more active day raise what you burn.</p>';
+    if (shown > 0)
+      h = '<button class="btn ghost" data-pfbsafelose="' + shown + '">Make it ' + shown + (kg ? ' kg' : ' lb') + '</button>' +
+        '<p class="set-hint">The most that’s safe in ' + planSpan(p.days) + '.</p>' + h;
+    return h;
     }
     var r = n.r, wk = n.aim / 500;
     var to = n.aim === 0 ? "To stay about where you are"
       : n.plan ? "To lose " + begLb(n.plan.lose) + " in " + planSpan(n.plan.days) + ", about " + begLb(n.plan.perWeek) + " a week"
       : (n.aim < 0 ? "To lose" : "To gain") + " about " + begLb(Math.abs(wk)) + " a week";
     var cal = n.plan ? n.plan.cal : r.cal;
-    var why = '<div class="beg-why" id="pfBegWhy"><p>From published equations (Mifflin-St Jeor): your body burns about ' +
-        fmt(Math.round(r.bmr / 10) * 10) + ' kcal a day at rest. Your day and your gym days make that about ' + fmt(Math.round(r.tdee / 10) * 10) + '.</p>' +
-      '<p>' + (n.aim === 0 ? 'Eating about that keeps your weight where it is.'
-        : 'A pound of fat is about 3,500 kcal, so eating about ' + fmt(Math.abs(Math.round(n.aim / 10) * 10)) + ' ' + (n.aim < 0 ? 'less' : 'more') +
-          ' a day ' + (n.aim < 0 ? 'loses' : 'gains') + ' about ' + begLb(Math.abs(n.aim) * 7 / 3500) + ' a week.') + '</p>' +
-      '<p>Protein: ' + r.per + ' g for every pound ' + (r.byGoal ? 'of the weight you’re going to' : 'you weigh') + ', which helps keep and build muscle.</p></div>';
+    var why = '<div class="beg-why" id="pfBegWhy">' + begWhyHtml(r, n.aim, pf.unit === "kg") + '</div>';
     return '<div class="beg-out" id="pfBegSay"><div class="beg-head"><p><b>About ' + fmt(cal) + ' kcal a day and ' + fmt(r.pro) + ' g of protein.</b>' +
         '<span>' + esc(to) + '.</span></p>' +
         '<button class="why-i" id="pfBegI" aria-expanded="' + pf.bWhy + '" aria-label="How these were worked out"><span aria-hidden="true">i</span></button></div>' +
@@ -11297,7 +11339,7 @@
     pf.bPlan = null;
     if (n.plan) {
       var goal = Math.round((n.plan.start - n.plan.lose) * 10) / 10;
-      pf.bwGoal = pf.unit === "kg" ? bwShow(goal) : String(goal);
+      pf.bwGoal = pf.unit === "kg" ? (goal * LB_KG).toFixed(1) : String(goal);
       pf.bPlan = { from: TODAY, by: addDays(TODAY, n.plan.days), start: Math.round(n.plan.start * 10) / 10, goal: goal, cal: cal };
     }
     return "";
@@ -11589,6 +11631,7 @@
     if (ds.pfbpace) { pf.bPace = ds.pfbpace; drawProfile(); return; }
     if (ds.pfbday) { pf.bDay = ds.pfbday; drawProfile(); return; }
     if (ds.pfbgym) { pf.bGym = ds.pfbgym; drawProfile(); return; }
+    if (ds.pfbsafelose) { pf.bLose = ds.pfbsafelose; drawProfile(); return; }
     if (ds.pfbsafe) {
       pf.bWeeks = ds.pfbsafe; drawProfile();
       var wb = document.getElementById("pfBWeeks"); if (wb) wb.focus({ preventScroll: true });
@@ -11980,22 +12023,17 @@
   function begTargetHtml(key) {
     if (!isBeginner() || key !== TODAY || editingGoal) return "";
     var g = goalFor(key), pr = store.profile || {}, me = planMe(), plan = planActive(), u = bwUnit();
-    var aim = Number(pr.aim) || 0, aimW = AIMS.filter(function (a) { return Number(a.id) === aim; })[0];
+    var aim = Number(pr.aim) || 0;
     var r = planMeReady(me) ? calcNumbers(me.male, me.age, me.lb * LB_KG, me.cm, me.act, aim, { bf: me.bf, real: me.real, proPer: me.proPer }) : null;
-    var wk = function (lb) { return bwShow(lb) + " " + u; };
+    var kg = u === "kg", wk = function (lb) { return begAmt(lb, kg); };
     var why, sub;
     if (plan) {
       sub = "Your plan: " + wk(plan.goal) + " by " + planDay(plan.by) + ".";
       why = '<p>This comes from your plan to reach ' + wk(plan.goal) + ' by ' + planDay(plan.by) + ', worked out from your profile. ' +
         'The body weight card on the Log tab follows it.</p>';
     } else if (r && Math.abs(r.cal - g.cal.v) <= 20) {
-      sub = aimW ? "To " + aimW.short + "." : "";
-      why = '<p>From published equations (Mifflin-St Jeor): your body burns about ' + fmt(Math.round(r.bmr / 10) * 10) + ' kcal a day at rest. ' +
-          'Your day and your gym days make that about ' + fmt(Math.round(r.tdee / 10) * 10) + '.</p>' +
-        '<p>' + (aim === 0 ? 'Eating about that keeps your weight where it is.'
-          : 'A pound of fat is about 3,500 kcal, so eating about ' + fmt(Math.abs(aim)) + ' ' + (aim < 0 ? 'less' : 'more') + ' a day ' +
-            (aim < 0 ? 'loses' : 'gains') + ' about ' + wk(Math.abs(aim) * 7 / 3500) + ' a week.') + '</p>' +
-        '<p>Protein: ' + r.per + ' g for every pound ' + (r.byGoal ? 'of the weight you’re going to' : 'you weigh') + ', which helps keep and build muscle.</p>';
+      sub = aim === 0 ? "To stay about where you are." : (aim < 0 ? "To lose" : "To gain") + " about " + wk(Math.abs(aim) * 7 / 3500) + " a week.";
+      why = begWhyHtml(r, aim, kg);
     } else {
       sub = "";
       why = '<p>You set this target yourself. To work it out again from your answers, open Settings → You.</p>';

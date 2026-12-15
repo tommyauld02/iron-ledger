@@ -119,7 +119,9 @@ weeks* and can't be saved; a 100 lb woman at an office with no gym sees
 neither steady pace, and a date under 1,200 says so. Save keeps mode, day, act,
 gym days, the target and a b111 plan, with *your numbers are in*. Macros'
 target line and its i, Settings → You switching back to Pro with the log
-untouched, Pro with no line; 44px, 16px, 320px, both themes.
+untouched, Pro with no line; 44px, 16px, 320px, both themes. From b113 the
+test subjects' finds: kilograms said in kilos and a goal weight saved right,
+the most that's safe for a small person filled in and saved.
 
 **`goalplan` covers get there by a date (b111).** Pinned to Sunday
 2026-12-06, so the dates in the words are exact, with every number worked out
