@@ -273,7 +273,7 @@ with sync_playwright() as pw:
     # 18 or older
     born(p)
     check("18 or older: the age check goes", not shown(p, "#ageGate"))
-    check("18 or older: the profile follows a first yes", shown(p, "#profGate") and text(p, "#profTitle") == "About you")
+    check("18 or older: the profile follows a first yes, Pro or Beginner first (b112)", shown(p, "#profGate") and text(p, "#profTitle") == "How do you want to start?")
     p.click("#pfSkip"); p.wait_for_timeout(300)
     check("18 or older: the app opens on the tour", shown(p, ".welcome") and shown(p, ".tabs"))
     check("18 or older: the app is reachable again", p.evaluate("() => document.querySelector('.app').inert === false"))

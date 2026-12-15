@@ -186,6 +186,32 @@ owner did not know the app had it. From b107 the profile also keeps
 and `bfOff`, and a day can carry a body fat reading (`bf`, `bfBy`) beside its
 weigh-in; Undo on Save puts both back (`docs/food.md`, *Body fat %*).
 
+**Pro or Beginner (b112).** Asked for by Tommy (2026-12-05) and designed
+with him a tab at a time (mock-ups through 2026-12-14) before any of it was
+built. Setup now opens on *How do you want to start?*: Pro is the app as it
+was; Beginner is the same app and the same log, for someone new to the gym or
+to tracking food. `profile.mode` is `"pro"` or `"beginner"`; none (a phone from
+before b112, or Skip on the first step) is Pro, so `isBeginner()` is only true
+when it was chosen. Settings → You switches it and changes nothing logged.
+Beginner's About you leaves out *How active*; its third step, *Your numbers*,
+asks it in plain words instead — what the weight should do (Lose, Stay the
+same, Gain), how fast (Steady 1 lb a week, Slowly ½ lb, or By a date for
+Lose), the day outside the gym (`profile.day`: `sit`, `feet`, `work`) and days
+in the gym — and `begAct()` maps the last two onto `ACTIVITY`: an office day
+with 4 gym days is 1.55, physical work with the same 4 is 1.9 (the owner's
+construction worker). The numbers are `calcNumbers()`'s, and a date is
+`planNumbers()`'s, kept as `bwPlan` exactly as Plan it keeps one. **Nothing
+unsafe is offered** (the owner, 2026-12-06): a steady pace past 1% of the
+weight a week or under the 1,500 / 1,200 floor is not shown at all, and a date
+that asks too much offers only *Make it N weeks* and cannot be saved. **The
+wording is information, never advice** (the owner, 2026-12-14, for liability):
+"from published equations", "Estimates only, not medical advice", never "we
+recommend". The working sits behind an i (`.why-i`, 44px), on Your numbers and
+on Macros, where a Beginner sees today's target in words (`begTargetHtml()`);
+a target changed by hand says so rather than explaining numbers it no longer
+has. The rest — the Gym plan, swaps and movement list, Cardio's ways to count,
+Progress's starting check-in and the Log's — comes a tab at a time.
+
 **The yes to the age check is the yes to the Terms (b80).** The screen says
 *By tapping Continue, you agree to the Terms of Use*, so a birth date of 18 or
 older records `terms`, the version agreed to (`TERMS`, the effective date of the Terms as
