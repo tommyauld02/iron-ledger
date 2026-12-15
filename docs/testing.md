@@ -109,6 +109,18 @@ has a daily line of its own, so the suite looks for the burn line by what it
 says rather than for any line. `darkcheck` measures the profile and each of
 body fat's ways in both themes and every accent.
 
+**`beginner` covers Pro or Beginner (b112).** Setup opens on the two cards
+(1 of 3) and Skip still gets in with no mode, which is Pro; a phone from before
+b112 is Pro and is not asked again. Beginner's About you has no *How active*;
+Your numbers is checked against the Mifflin-St Jeor working done in Python
+(206 lb, 5′11″, an office day, 4 gym days is 1.55), with the i, its focus kept,
+and the estimate note. Nothing unsafe: 6 lb in 2 weeks offers only *Make it 3
+weeks* and can't be saved; a 100 lb woman at an office with no gym sees
+neither steady pace, and a date under 1,200 says so. Save keeps mode, day, act,
+gym days, the target and a b111 plan, with *your numbers are in*. Macros'
+target line and its i, Settings → You switching back to Pro with the log
+untouched, Pro with no line; 44px, 16px, 320px, both themes.
+
 **`goalplan` covers get there by a date (b111).** Pinned to Sunday
 2026-12-06, so the dates in the words are exact, with every number worked out
 in Python: the owner's 10 lb in 4 weeks (1,690), the working and the 1%
@@ -156,7 +168,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine

@@ -841,6 +841,36 @@
   @media (max-width: 360px) { .profgate .seg.four { grid-template-columns: 1fr 1fr; } }
   .profgate .set-hint, .profgate .est-note { font-size: 13px; }
   .pf-grp { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  /* Pro or Beginner (b112): two cards, each the whole button. */
+  .pf-modes { display: flex; flex-direction: column; gap: 10px; }
+  .pf-mode {
+    display: flex; flex-direction: column; gap: 4px; min-height: 44px; padding: 14px 16px; text-align: left;
+    border: 1.5px solid var(--rule-hard); border-radius: 16px; background: var(--surface-2); color: var(--ink); font: inherit;
+  }
+  .pf-mode b { font-size: 18px; font-weight: 800; }
+  .pf-mode span { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .pf-mode[aria-pressed="true"] { border-color: var(--accent); }
+  /* Beginner's paces are sentences: one to a row. */
+  .profgate .seg.beg-pace { grid-template-columns: 1fr; }
+  .beg-out, .beg-unsafe { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .beg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .beg-head p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+  .beg-head p span { display: block; color: var(--ink-2); font-size: 14px; }
+  .beg-unsafe p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+  /* The i beside a number: what it means and how it was worked out. */
+  .why-i {
+    flex: none; width: 44px; height: 44px; margin: -6px -6px 0 0; display: grid; place-items: center;
+    border: 0; background: none; padding: 0; color: var(--accent);
+  }
+  .why-i span {
+    width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+    border: 1.5px solid currentColor; font: italic 700 15px/1 Georgia, serif;
+  }
+  .why-i[aria-expanded="true"] span { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .beg-tgt { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--rule-hard); border-radius: 18px; background: var(--surface); }
+  .beg-why { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
+  .beg-why p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  .beg-why p:last-child { margin: 0; }
   .pf-dob { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); }
   .pf-link {
     min-height: 44px; min-width: 44px; padding: 0 6px; background: none; border: 0;
@@ -5086,7 +5116,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-06.111";
+  var BUILD = "2026-12-14.112";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6221,6 +6251,11 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-14.112", t: "Pro or Beginner", items: [
+      "Setup now starts by asking how you want to start. Pro is the app as it was: everything set your own way. Beginner is the same app and the same log, for anyone new to the gym or to tracking food.",
+      "Beginner works out your numbers from a few plain questions: what you want your weight to do and how fast, what your day outside the gym is like, and how many days you train. Only safe paces are offered.",
+      "On Macros, a Beginner sees today\u2019s target in words, with an i that shows how it was worked out.",
+      "Switch between them any time in Settings \u2192 You. Nothing you\u2019ve logged changes." ] },
     { b: "2026-12-06.111", t: "Get there by a date", items: [
       "On the Log tab\u2019s body weight card, Plan it: say how much to lose and by when, in weeks or by a date, and it works out the calories to stay under each day, from your profile, or from your real burn once the log shows it.",
       "Faster than 1% of your weight a week, it says it\u2019s hard on muscle and offers a gentler date. If the date would need less than the lowest it\u2019s safe to go without a doctor (1,500 a day for men, 1,200 for women), it won\u2019t set it, and offers the soonest date that works.",
@@ -10810,6 +10845,27 @@
   var profGate = document.getElementById("profGate");
   var pf = null, pfMode = "", pfStep = 1, pfThen = null;   // pf: what is on screen, until Save
   function profile() { return store.profile || (store.profile = {}); }
+
+  // ---------- Pro or Beginner (b112) ----------
+  // Asked for by the owner (2026-12-05): setup asks how someone wants to
+  // start. Pro is the app as it was. Beginner is the same app and the same
+  // log, with the numbers worked out from plain questions and each one
+  // explained. profile.mode is "pro" or "beginner"; a phone from before b112
+  // has none and is Pro. Switching in Settings → You changes nothing logged.
+  // The wording is information, never "we recommend" (the owner, 2026-12-14),
+  // and nothing unsafe is ever offered: past 1% of the weight a week, or under
+  // 1,500 / 1,200 kcal, only the safe alternatives show (2026-12-06).
+  function isBeginner() { return (store.profile || {}).mode === "beginner"; }
+  var BEG_DAYS = [["sit", "Mostly sitting"], ["feet", "On your feet"], ["work", "Physical work"]];
+  // Your day outside the gym and the days in it, onto the calculator's
+  // ACTIVITY levels: an office day with 4 gym days is 1.55, physical work
+  // with the same 4 is 1.9 (the owner's construction worker, 2026-12-14).
+  function begAct(dayKind, gym) {
+    var base = { sit: 0, feet: 1, work: 2 }[dayKind];
+    if (base == null) return null;
+    var g = Number(gym) || 0, add = g === 0 ? 0 : g <= 2 ? 1 : g <= 5 ? 2 : 3;
+    return ACTIVITY[Math.min(ACTIVITY.length - 1, base + add)].id;
+  }
   function num1(v) { var s = String(v == null ? "" : v).trim().replace(",", "."); return s === "" ? null : Number(s); }
   function cardioUnitName(kind) {
     return kind === "min" ? "Minutes" : kind === "dist" ? "Miles" : kind === "cal" ? "Calories" : kind === "steps" ? "Steps" : "Sessions";
@@ -10847,9 +10903,14 @@
       gym: Number(store.gymGoal) > 0 ? String(store.gymGoal) : "",
       cKind: cg.kind, cPeriod: cg.period, cV: String(cg.v),
       bwGoal: Number(store.bwGoal) > 0 ? bwShow(store.bwGoal) : "",
+      // Pro or Beginner (b112), and Beginner's own questions
+      mode: pr.mode === "beginner" ? "beginner" : pr.mode === "pro" ? "pro" : "",
+      bWt: "", bPace: "", bLose: "", bWeeks: "", bDay: pr.day || "",
+      bGym: Number(store.gymGoal) > 0 ? String(store.gymGoal) : "", bWhy: false,
       used: false, err: ""
     };
-    pfMode = mode; pfStep = 1; pfThen = then || null;
+    // Setup opens on Pro or Beginner; Settings → You on the page itself.
+    pfMode = mode; pfStep = mode === "setup" ? 0 : 1; pfThen = then || null;
     drawProfile();
     profGate.hidden = false;
     profGate.scrollTop = 0;
@@ -11076,8 +11137,170 @@
           '<button class="btn ghost pf-bfhow" id="pfBfHow" aria-haspopup="dialog">Don’t know it?</button></div>' +
       '</div>' +
       '<p class="set-hint" id="pfBfSay">' + esc(pfBfSay()) + '</p>';
-    h += '<div class="field"><label for="pfAct">How active</label><select id="pfAct" data-pf="act">' + calcOpts(ACTIVITY, pf.act) + '</select></div>';
+    // Beginner's setup asks it in plain words on the next step instead.
+    if (!(pfMode === "setup" && pf.mode === "beginner"))
+      h += '<div class="field"><label for="pfAct">How active</label><select id="pfAct" data-pf="act">' + calcOpts(ACTIVITY, pf.act) + '</select></div>';
     return h;
+  }
+  // Setup's first step (b112): Pro or Beginner, two cards.
+  function pfStartHtml() {
+    return '<div class="pf-modes">' +
+      '<button class="pf-mode" id="pfPickPro" aria-pressed="' + (pf.mode === "pro") + '"><b>Pro</b>' +
+        '<span>You know your split, your movements and your numbers. Set it all up your way.</span></button>' +
+      '<button class="pf-mode" id="pfPickBeg" aria-pressed="' + (pf.mode === "beginner") + '"><b>Beginner</b>' +
+        '<span>New to the gym or to tracking food. A few plain questions work out your numbers, and each one is explained.</span></button>' +
+    '</div>' +
+    '<p class="set-hint">Same app and same log either way. Switch any time in Settings → You.</p>';
+  }
+  // Settings → You: the same choice, as a switch.
+  function pfModeHtml() {
+    return '<span class="sec-k" id="pfModeK">How the app guides you</span>' +
+      pfSeg("pfmode", [["pro", "Pro"], ["beginner", "Beginner"]], pf.mode || "pro", "pfModeK", "two") +
+      '<p class="set-hint">' + (pf.mode === "beginner"
+        ? "Beginner: plain questions and an explanation beside each number. Nothing logged changes."
+        : "Pro: everything set your own way. Nothing logged changes.") + '</p>';
+  }
+
+  // ----- Beginner's numbers (b112) -----
+  // Who is on screen, as planNumbers() wants it, with the activity level from
+  // Beginner's own two questions.
+  function pfMe() {
+    var sx = pf.sex === "o" ? pf.calcSex : pf.sex, dob = pfDob();
+    var age = dob ? ageOn(dob, TODAY) : Number((store.profile || {}).age);
+    var wt = num1(pf.wt), lb = wt > 0 ? (pf.unit === "kg" ? wt / LB_KG : wt) : null;
+    var cm = pf.unit === "kg" ? Number(pf.cm) : (Number(pf.ft) * 12 + (Number(pf.inch) || 0)) * 2.54;
+    var bf = num1(pf.bf), rb = realBurn();
+    return { male: sx === "m", sexKnown: sx === "m" || sx === "f", age: age, cm: cm, lb: lb,
+             act: Number(begAct(pf.bDay, pf.bGym)) || 0, bf: bf > 0 ? bf : 0,
+             real: rb && !rb.wait ? rb.burn : 0, proPer: pf.proPer };
+  }
+  function pfCalcFor(w, aim, goalLb) {
+    return calcNumbers(w.male, w.age, w.lb * LB_KG, w.cm, w.act, aim,
+      { bf: w.bf, real: w.real, proPer: w.proPer, goalLb: goalLb || 0 });
+  }
+  // The two steady paces, each marked whether it is safe for this person:
+  // losing, not past 1% of the weight a week and not under the floor.
+  function begPaces(w) {
+    var sign = pf.bWt === "gain" ? 1 : -1;
+    return [["1", 500], ["0.5", 250]].map(function (x) {
+      var aim = sign * x[1], r = pfCalcFor(w, aim);
+      return { id: x[0], aim: aim, ok: !!r && (sign > 0 || (!r.clipped && !r.fast)) };
+    });
+  }
+  // Beginner's numbers from the answers on screen: { r, aim, plan } when they
+  // are whole and safe; { need } when something is still to be answered;
+  // { unsafe } when a date asks for more than is safe.
+  function pfBegNumbers() {
+    var w = pfMe();
+    if (!w.sexKnown || !(w.age >= 14) || !(w.cm >= 120) || !w.lb) return { need: "about" };
+    if (!pf.bWt) return { need: "wt" };
+    if (!w.act || pf.bGym === "") return { need: "day" };
+    if (pf.bWt === "same") { var rs = pfCalcFor(w, 0); return rs ? { r: rs, aim: 0 } : { need: "about" }; }
+    var paces = begPaces(w);
+    if (pf.bPace === "date" && pf.bWt === "lose") {
+      var lose = num1(pf.bLose), wk = num1(pf.bWeeks);
+      if (!(lose > 0) || !(wk > 0)) return { need: "date", paces: paces };
+      var loseLb = pf.unit === "kg" ? lose / LB_KG : lose, days = Math.round(wk * 7);
+      var p = planNumbers(w, w.lb, loseLb, days);
+      if (!p) return { need: "date", bad: true, paces: paces };
+      if (p.fast || p.low) return { unsafe: p, paces: paces };
+      var aimD = -(loseLb * 3500 / days);
+      return { r: pfCalcFor(w, aimD, w.lb - loseLb), aim: aimD, plan: p, paces: paces };
+    }
+    var pc = paces.filter(function (x) { return x.id === pf.bPace && x.ok; })[0];
+    if (!pc) return { need: "pace", paces: paces };
+    return { r: pfCalcFor(w, pc.aim), aim: pc.aim, paces: paces };
+  }
+  function begLb(lb) { return pf.unit === "kg" ? bwShow(lb) + " kg" : (Math.round(lb * 10) / 10) + " lb"; }
+  // The answer, in words, with the working behind an i.
+  function pfBegOutHtml() {
+    var n = pfBegNumbers();
+    if (n.need) {
+      var say = { about: "Fill in your gender, birth date, weight and height on the step before, and this works out your numbers.",
+        wt: "Pick what you want your weight to do.", day: "Pick your day outside the gym and how many days you’ll train.",
+        pace: "Pick how fast.", date: n.bad ? "That’s more than a year, or more than there is to lose. Check both." : "Type how much and in how many weeks." }[n.need];
+      return '<p class="calc-out is-empty" id="pfBegSay">' + esc(say) + '</p>';
+    }
+    if (n.unsafe) {
+      var p = n.unsafe;
+      return '<div class="beg-unsafe" id="pfBegSay"><p>' + (p.low
+          ? "That would mean eating under " + fmt(p.floor) + " kcal a day, less than is safe without a doctor."
+          : "That’s more than 1% of your weight a week, which is hard on muscle.") + '</p>' +
+        (p.kind
+          ? '<button class="btn ghost" data-pfbsafe="' + Math.ceil(p.kind.days / 7) + '">Make it ' + Math.ceil(p.kind.days / 7) + ' weeks</button>' +
+            '<p class="set-hint">About ' + begLb(p.kind.pace) + ' a week, eating about ' + fmt(p.kind.cal) + ' kcal a day.</p>'
+          : '<p class="set-hint">Try a smaller amount.</p>') + '</div>';
+    }
+    var r = n.r, wk = n.aim / 500;
+    var to = n.aim === 0 ? "To stay about where you are"
+      : n.plan ? "To lose " + begLb(n.plan.lose) + " in " + planSpan(n.plan.days) + ", about " + begLb(n.plan.perWeek) + " a week"
+      : (n.aim < 0 ? "To lose" : "To gain") + " about " + begLb(Math.abs(wk)) + " a week";
+    var cal = n.plan ? n.plan.cal : r.cal;
+    var why = '<div class="beg-why" id="pfBegWhy"><p>From published equations (Mifflin-St Jeor): your body burns about ' +
+        fmt(Math.round(r.bmr / 10) * 10) + ' kcal a day at rest. Your day and your gym days make that about ' + fmt(Math.round(r.tdee / 10) * 10) + '.</p>' +
+      '<p>' + (n.aim === 0 ? 'Eating about that keeps your weight where it is.'
+        : 'A pound of fat is about 3,500 kcal, so eating about ' + fmt(Math.abs(Math.round(n.aim / 10) * 10)) + ' ' + (n.aim < 0 ? 'less' : 'more') +
+          ' a day ' + (n.aim < 0 ? 'loses' : 'gains') + ' about ' + begLb(Math.abs(n.aim) * 7 / 3500) + ' a week.') + '</p>' +
+      '<p>Protein: ' + r.per + ' g for every pound ' + (r.byGoal ? 'of the weight you’re going to' : 'you weigh') + ', which helps keep and build muscle.</p></div>';
+    return '<div class="beg-out" id="pfBegSay"><div class="beg-head"><p><b>About ' + fmt(cal) + ' kcal a day and ' + fmt(r.pro) + ' g of protein.</b>' +
+        '<span>' + esc(to) + '.</span></p>' +
+        '<button class="why-i" id="pfBegI" aria-expanded="' + pf.bWhy + '" aria-label="How these were worked out"><span aria-hidden="true">i</span></button></div>' +
+      (pf.bWhy ? why : '') +
+      '<p class="est-note">Estimates only, not medical advice. Change any of it later in Settings → You.</p></div>';
+  }
+  function pfBegHtml() {
+    var lb = pfMe().lb, ask = pf.bWt === "lose" || pf.bWt === "gain", w = pfMe(), paces = lb && w.act && ask ? begPaces(w) : null;
+    var kg = pf.unit === "kg";
+    var paceOpts = [["1", kg ? "Steady · about 0.5 kg a week" : "Steady · 1 lb a week"], ["0.5", kg ? "Slowly · about 0.25 kg a week" : "Slowly · ½ lb a week"]]
+      .filter(function (o) { return !paces || paces.some(function (x) { return x.id === o[0] && x.ok; }); });
+    if (pf.bWt === "lose") paceOpts.push(["date", "By a date"]);
+    var h = '<div class="pf-grp"><span class="eyebrow" id="pfBwtK">Your weight</span>' +
+      '<p class="set-hint">What do you want your weight to do?</p>' +
+      pfSeg("pfbwt", [["lose", "Lose"], ["same", "Stay the same"], ["gain", "Gain"]], pf.bWt, "pfBwtK");
+    if (ask) {
+      h += '<span class="sec-k" id="pfPaceK">How fast</span>' +
+        '<div class="seg beg-pace" role="group" aria-labelledby="pfPaceK">' + paceOpts.map(function (o) {
+          return '<button data-pfbpace="' + o[0] + '" aria-pressed="' + (pf.bPace === o[0]) + '">' + o[1] + '</button>'; }).join("") + '</div>';
+      if (paces && paceOpts.length < (pf.bWt === "lose" ? 3 : 2))
+        h += '<p class="set-hint">Only the paces that are safe for your weight are shown: losing more than 1% of it a week is hard on muscle.</p>';
+      if (pf.bPace === "date" && pf.bWt === "lose")
+        h += '<div class="pair">' + pfField("pfBLose", "bLose", "How much · " + pf.unit, 'inputmode="decimal" maxlength="5"') +
+          pfField("pfBWeeks", "bWeeks", "In how many weeks", 'inputmode="numeric" maxlength="2"') + '</div>';
+    }
+    h += '</div><div class="pf-grp"><span class="eyebrow" id="pfDayK">Your day</span>' +
+      '<p class="set-hint">Outside the gym, what is a usual day like? A job on your feet burns far more than a desk.</p>' +
+      pfSeg("pfbday", BEG_DAYS, pf.bDay, "pfDayK") +
+      '<span class="sec-k" id="pfBGymK">Days in the gym a week</span>' +
+      pfSeg("pfbgym", [["0", "None"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"], ["7", "7"]], pf.bGym, "pfBGymK", "four") +
+      '</div><div id="pfBegOut">' + pfBegOutHtml() + '</div>';
+    return h;
+  }
+  // Only the answer is redrawn while typing, so the box keeps its place.
+  function pfBegDraw() {
+    var o = document.getElementById("pfBegOut");
+    if (o) o.innerHTML = pfBegOutHtml();
+  }
+  // Beginner's answers into the boxes pfSave() reads.
+  function pfBegApply() {
+    var n = pfBegNumbers();
+    if (n.need) return n.need === "about" ? "Your numbers need your gender, birth date, weight and height. Go back a step to fill them in."
+      : "Answer each question to work out your numbers.";
+    if (n.unsafe) return "That pace isn’t safe. Pick a safe one, or Make it longer.";
+    var r = n.r, cal = n.plan ? n.plan.cal : r.cal;
+    pf.act = begAct(pf.bDay, pf.bGym);
+    // The aim kept is the nearest of the calculator's own, so its menu opens on it.
+    var near = AIMS.slice().sort(function (a, b) { return Math.abs(Number(a.id) - n.aim) - Math.abs(Number(b.id) - n.aim); })[0];
+    pf.aim = near.id;
+    pf.cal = String(cal); pf.pro = String(r.pro);
+    pf.calDir = n.aim > 0 ? "+" : "-"; pf.proDir = "+";
+    pf.gym = Number(pf.bGym) > 0 ? String(pf.bGym) : "";
+    pf.bPlan = null;
+    if (n.plan) {
+      var goal = Math.round((n.plan.start - n.plan.lose) * 10) / 10;
+      pf.bwGoal = pf.unit === "kg" ? bwShow(goal) : String(goal);
+      pf.bPlan = { from: TODAY, by: addDays(TODAY, n.plan.days), start: Math.round(n.plan.start * 10) / 10, goal: goal, cal: cal };
+    }
+    return "";
   }
   function pfGoalsHtml() {
     var r = pfNumbers();
@@ -11126,19 +11349,27 @@
     return h;
   }
   function drawProfile() {
-    var setup = pfMode === "setup";
-    var h = '<span class="ag-k">' + (setup ? "Set up · " + pfStep + " of 2" : "MNTL D&amp;T") + '</span>' +
-      '<h2 id="profTitle">' + (!setup ? "You" : pfStep === 1 ? "About you" : "Your goals") + '</h2>' +
+    var setup = pfMode === "setup", beg = setup && pf.mode === "beginner";
+    // Setup is three steps from b112: Pro or Beginner, About you, then Your
+    // goals (Pro) or Your numbers (Beginner).
+    var h = '<span class="ag-k">' + (setup ? "Set up · " + (pfStep + 1) + " of 3" : "MNTL D&amp;T") + '</span>' +
+      '<h2 id="profTitle">' + (!setup ? "You" : pfStep === 0 ? "How do you want to start?" : pfStep === 1 ? "About you" : beg ? "Your numbers" : "Your goals") + '</h2>' +
       '<p>' + (!setup ? "Who you are and what you’re aiming for. It all stays on this phone, and it sets the goals across the app."
+        : pfStep === 0 ? "Pick the one that sounds like you."
         : pfStep === 1 ? "All of it stays on this phone. Skip anything — you can fill it in later from Settings."
+        : beg ? "A few questions, and the app works out what to eat each day. Every number can be changed later."
         : "The goals the app counts you toward. Change any of them later from Settings.") + '</p>';
+    if (setup && pfStep === 0) h += pfStartHtml();
+    if (!setup) h += pfModeHtml();
     if (!setup || pfStep === 1) h += (setup ? "" : '<h3>About you</h3>') + pfAboutHtml();
-    if (!setup || pfStep === 2) h += (setup ? "" : '<h3>Your goals</h3>') + pfGoalsHtml();
+    if (!setup || pfStep === 2) h += (setup ? "" : '<h3>Your goals</h3>') + (beg ? pfBegHtml() : pfGoalsHtml());
     h += '<p class="ag-err" id="pfErr" role="alert"' + (pf.err ? '' : ' hidden') + '>' + esc(pf.err) + '</p>' +
       '<div class="ag-acts">' + (!setup
         ? '<button class="btn" id="pfSave">Save</button><button class="btn ghost" id="pfCancel">Cancel</button>'
+        : pfStep === 0
+        ? '<button class="btn ghost" id="pfSkip">Skip for now</button>'
         : pfStep === 1
-        ? '<button class="btn" id="pfNext">Next: your goals</button><button class="btn ghost" id="pfSkip">Skip for now</button>'
+        ? '<button class="btn" id="pfNext">' + (beg ? "Next: your numbers" : "Next: your goals") + '</button><button class="btn ghost" id="pfSkip">Skip for now</button>'
         : '<button class="btn" id="pfSave">Save and start</button><button class="btn ghost" id="pfBack">Back</button>') +
       '</div>';
     if (pf.bfOpen) h += pfBfSheetHtml();
@@ -11228,7 +11459,7 @@
     notify("You’re in · fill in your profile any time from Settings");
     if (then) then();
   }
-  var PF_KEYS = ["profile", "goal", "bwUnit", "waterOn", "waterGoalMl", "gymGoal", "cardioGoal", "bwGoal"];
+  var PF_KEYS = ["profile", "goal", "bwUnit", "waterOn", "waterGoalMl", "gymGoal", "cardioGoal", "bwGoal", "bwPlan"];
   function pfSave() {
     var err = pfCheck("all");
     if (err) { pfSay(err); return; }
@@ -11254,6 +11485,8 @@
     else if (num1(pf.ft)) { pr.ft = String(num1(pf.ft)); pr.inch = String(num1(pf.inch) || 0); }
     pr.act = pf.act; pr.aim = pf.aim; pr.proPer = pf.proPer; pr.cfStyle = pf.cfStyle;
     pr.setup = true;
+    if (pf.mode) pr.mode = pf.mode;
+    if (pf.bDay) pr.day = pf.bDay;
     // Body fat (b107): a new number is today's reading, kept with where it
     // came from, as a weight is today's weigh-in. Emptied, the app stops
     // using it, and the readings stay in the log.
@@ -11294,6 +11527,8 @@
       store.cardioGoal = { kind: pf.cKind, period: pf.cPeriod, v: pfCardioV() };
     var bg = num1(pf.bwGoal);
     if (bg) store.bwGoal = Math.round((pf.unit === "kg" ? bg / LB_KG : bg) * 10) / 10; else delete store.bwGoal;
+    // Beginner's "by a date" is a plan like Plan it's (b111), kept the same way.
+    if (pf.bPlan) store.bwPlan = pf.bPlan;
 
     var ok = save(), then = pfThen, mode = pfMode;
     closeProfile();
@@ -11302,7 +11537,7 @@
     if (minor) { askAge(newDob); return; }
     render();
     // A save that didn't happen says so on the save bar; no ✓ beside it.
-    if (ok) offerUndo(mode === "setup" ? "You’re all set · your goals are in" : "Saved your profile and goals", function () {
+    if (ok) offerUndo(mode === "setup" ? (isBeginner() ? "You’re all set · your numbers are in" : "You’re all set · your goals are in") : "Saved your profile and goals", function () {
       PF_KEYS.forEach(function (k) { if (before[k] === undefined) delete store[k]; else store[k] = before[k]; });
       var dd = day(TODAY);
       ["goal", "bw", "bf", "bfBy"].forEach(function (f) { if (todayWas[f] === undefined) delete dd[f]; else dd[f] = todayWas[f]; });
@@ -11327,6 +11562,7 @@
     pf[k] = e.target.value;
     if (k === "bf") pf.bfBy = "typed";
     if (k === "tapeW" || k === "tapeN" || k === "tapeH") { pfTapeDraw(); return; }
+    if (k === "bLose" || k === "bWeeks") { pfBegDraw(); return; }
     // A new "how often" starts from that pair's own number, as on the Cardio tab.
     if (k === "cPeriod") {
       pf.cV = String(CARDIO_GOAL_START[pf.cKind][pf.cPeriod]);
@@ -11339,6 +11575,30 @@
     var b = e.target.closest && e.target.closest("button");
     if (!b || !pf) return;
     var ds = b.dataset;
+    // Pro or Beginner, and Beginner's questions (b112)
+    if (b.id === "pfPickPro" || b.id === "pfPickBeg") {
+      pf.mode = b.id === "pfPickBeg" ? "beginner" : "pro"; pfStep = 1; pf.err = "";
+      drawProfile(); profGate.scrollTop = 0; return;
+    }
+    if (ds.pfmode) { pf.mode = ds.pfmode; drawProfile(); return; }
+    if (ds.pfbwt) {
+      pf.bWt = ds.pfbwt;
+      if (pf.bWt === "same" || (pf.bWt === "gain" && pf.bPace === "date")) pf.bPace = "";
+      drawProfile(); return;
+    }
+    if (ds.pfbpace) { pf.bPace = ds.pfbpace; drawProfile(); return; }
+    if (ds.pfbday) { pf.bDay = ds.pfbday; drawProfile(); return; }
+    if (ds.pfbgym) { pf.bGym = ds.pfbgym; drawProfile(); return; }
+    if (ds.pfbsafe) {
+      pf.bWeeks = ds.pfbsafe; drawProfile();
+      var wb = document.getElementById("pfBWeeks"); if (wb) wb.focus({ preventScroll: true });
+      return;
+    }
+    if (b.id === "pfBegI") {
+      pf.bWhy = !pf.bWhy; pfBegDraw();
+      var ib = document.getElementById("pfBegI"); if (ib) ib.focus({ preventScroll: true });
+      return;
+    }
     if (ds.pfsex) { pf.sex = ds.pfsex; drawProfile(); return; }
     if (ds.pfcalc) { pf.calcSex = ds.pfcalc; drawProfile(); return; }
     if (ds.pfunit) { pfUnit(ds.pfunit); drawProfile(); return; }
@@ -11370,12 +11630,15 @@
       if (err) { pfSay(err); return; }
       pfStep = 2; pf.err = "";
       // Nobody has set a target yet: the calculator's are the place to start.
-      if (!pf.used && JSON.stringify(normGoal(store.goal)) === JSON.stringify(normGoal(DEFAULT_GOAL))) pfUseNumbers();
+      if (pf.mode !== "beginner" && !pf.used && JSON.stringify(normGoal(store.goal)) === JSON.stringify(normGoal(DEFAULT_GOAL))) pfUseNumbers();
       drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfBack") { pfStep = 1; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return; }
     if (b.id === "pfSkip") { pfSkip(); return; }
-    if (b.id === "pfSave") { pfSave(); return; }
+    if (b.id === "pfSave") {
+      if (pfMode === "setup" && pf.mode === "beginner") { var be = pfBegApply(); if (be) { pfSay(be); return; } }
+      pfSave(); return;
+    }
     if (b.id === "pfCancel") { closeProfile(); drawSettings(); setSheet.hidden = false; }
   });
 
@@ -11711,6 +11974,40 @@
     main.style.minHeight = Math.max(0, Math.ceil(need - mainTop - below)) + "px";
   }
 
+  // Beginner (b112): today's target in words, with how it was worked out
+  // behind an i. Not on a day gone by, and not while the target is open.
+  var begTargetWhy = false;
+  function begTargetHtml(key) {
+    if (!isBeginner() || key !== TODAY || editingGoal) return "";
+    var g = goalFor(key), pr = store.profile || {}, me = planMe(), plan = planActive(), u = bwUnit();
+    var aim = Number(pr.aim) || 0, aimW = AIMS.filter(function (a) { return Number(a.id) === aim; })[0];
+    var r = planMeReady(me) ? calcNumbers(me.male, me.age, me.lb * LB_KG, me.cm, me.act, aim, { bf: me.bf, real: me.real, proPer: me.proPer }) : null;
+    var wk = function (lb) { return bwShow(lb) + " " + u; };
+    var why, sub;
+    if (plan) {
+      sub = "Your plan: " + wk(plan.goal) + " by " + planDay(plan.by) + ".";
+      why = '<p>This comes from your plan to reach ' + wk(plan.goal) + ' by ' + planDay(plan.by) + ', worked out from your profile. ' +
+        'The body weight card on the Log tab follows it.</p>';
+    } else if (r && Math.abs(r.cal - g.cal.v) <= 20) {
+      sub = aimW ? "To " + aimW.short + "." : "";
+      why = '<p>From published equations (Mifflin-St Jeor): your body burns about ' + fmt(Math.round(r.bmr / 10) * 10) + ' kcal a day at rest. ' +
+          'Your day and your gym days make that about ' + fmt(Math.round(r.tdee / 10) * 10) + '.</p>' +
+        '<p>' + (aim === 0 ? 'Eating about that keeps your weight where it is.'
+          : 'A pound of fat is about 3,500 kcal, so eating about ' + fmt(Math.abs(aim)) + ' ' + (aim < 0 ? 'less' : 'more') + ' a day ' +
+            (aim < 0 ? 'loses' : 'gains') + ' about ' + wk(Math.abs(aim) * 7 / 3500) + ' a week.') + '</p>' +
+        '<p>Protein: ' + r.per + ' g for every pound ' + (r.byGoal ? 'of the weight you’re going to' : 'you weigh') + ', which helps keep and build muscle.</p>';
+    } else {
+      sub = "";
+      why = '<p>You set this target yourself. To work it out again from your answers, open Settings → You.</p>';
+    }
+    return '<section class="beg-tgt" id="begTarget"><div class="beg-head"><p><b>' +
+        (g.cal.dir === "+" ? "At least " : "Up to ") + fmt(g.cal.v) + ' kcal and ' + (g.pro.dir === "-" ? "at most " : "at least ") + fmt(g.pro.v) + ' g of protein a day.</b>' +
+        (sub ? '<span>' + esc(sub) + '</span>' : '') + '</p>' +
+        '<button class="why-i" id="begTgtI" aria-expanded="' + begTargetWhy + '" aria-label="How your target was worked out"><span aria-hidden="true">i</span></button></div>' +
+      (begTargetWhy ? '<div class="beg-why">' + why + '<p class="est-note">Estimates only, not medical advice.</p></div>' : '') +
+    '</section>';
+  }
+
   function renderMacros(key, d) {
     var t = totals(d);
     var rows = d.food.map(function (f, i) {
@@ -11932,7 +12229,7 @@
 
     view.innerHTML =
       welcome +
-      todayCard + goalHtml + foodSegHtml() +
+      todayCard + begTargetHtml(key) + goalHtml + foodSegHtml() +
       '<section class="tchart">' +
         '<div class="t-head">' +
           '<span class="h-food">' + (key === TODAY ? 'Today\u2019s ledger' : 'The ledger') + '</span>' +
@@ -12121,6 +12418,11 @@
     // Closing a pop-up is folding its box: an estimate showing in it is put
     // aside, not lost. Its Cancel / Close, or a tap on the dimmed page.
     function foldWay() { if (est) estShut = est; logWay = null; render(); }
+    var bti = document.getElementById("begTgtI");
+    if (bti) bti.addEventListener("click", function () {
+      begTargetWhy = !begTargetWhy; render();
+      var x = document.getElementById("begTgtI"); if (x) x.focus({ preventScroll: true });
+    });
     view.querySelectorAll("[data-wayclose]").forEach(function (b) {
       b.addEventListener("click", foldWay);
     });
