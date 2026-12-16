@@ -149,6 +149,14 @@ set; the technique box hidden; a hold timed in seconds; the i; the rest timer
 starting on a tick; go up only when all 4 sets reached 12 (one at 11 waits),
 with 105 in every row; a movement added by hand at 3 sets; Pro's card as it
 was; 44px, 320px, both themes.
+From b117 Beginner's cardio: setup asks it last with nothing chosen, says
+what's missing, Calories at 206 lb is 930 a week with each kind in minutes,
+the i; saved as the goal, the plan and the kinds; Build my plan doesn't ask;
+No cardio while losing with both choices, one needed, Eat a little less
+taking 130 a day off with no cardio goal; on the Cardio tab, Your cardio with
+today's share in minutes of each kind, the i, Start running the clock with a
+toast, any day when no workouts are planned, steps with no sessions, Pro
+without it; 44px, 320px, both themes.
 
 **`goalplan` covers get there by a date (b111).** Pinned to Sunday
 2026-12-06, so the dates in the words are exact, with every number worked out
@@ -197,7 +205,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115) and card (b116) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116) and cardio (b117) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine
