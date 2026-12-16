@@ -29,6 +29,13 @@ Like tests/profile.py, this suite answers the age check itself. It checks that:
 - every plan the builder can make keeps its rules: no muscle past about 20
   sets a week (22), 8 to keep, 6 for "keep the rest", the workout
   inside the time, no movement twice in a workout, every movement known
+- the movement list and Swap (b115): every movement on the list has its
+  muscles, pattern, kind, level, equipment and a three-part how-to; every
+  plan movement is on it; Swap offers the same pattern first, then the same
+  main muscles, never itself, never a movement already in that workout, and
+  no timed hold for reps; Just today swaps the day and From now on the
+  split's list and the plan, each with Undo; a card with nothing logged
+  offers Swap; Add movement finds one by what it works; Pro sees none of it
 - 44px targets, 16px fields, contrast in light and dark, no sideways scroll
 """
 from playwright.sync_api import sync_playwright
@@ -488,6 +495,140 @@ with sync_playwright() as pw:
       return { n: n, bad: bad.slice(0, 12), count: bad.length };
     }""")
     check("every plan the builder can make (%d) keeps its rules" % every["n"], every["n"] >= 1440 and not every["count"], every)
+    ctx.close()
+
+    # ---- Swap and the movement list (b115) ----
+    plan = {"at": T, "ans": {"goal": "build"}, "title": "Lower body & glutes, 4 days", "isNew": False,
+            "days": {"legs": [{"m": "Hip Thrust", "sets": 4, "reps": "8–12", "rest": "2 min"},
+                              {"m": "Leg Press", "sets": 3, "reps": "8–12", "rest": "2 min"}]}}
+    sam = dict(profile={"name": "Sam", "sex": "f", "dob": "1992-03-14", "setup": True, "mode": "beginner"},
+               moves={"back": [], "push": [], "legs": ["Hip Thrust", "Leg Press"]}, week=["legs"] * 7, gymPlan=plan)
+    ctx, p = open_phone(b, stored=fixture(**sam))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    check("Gym: a Swap on each of the day's planned movements", p.evaluate("() => document.querySelectorAll('#gpLine [data-gpswap]').length") == 2)
+    targets(p, "#gpLine button", "Gym: the plan's line with Swap")
+    p.click('[data-gpswap="Hip Thrust"]'); p.wait_for_timeout(300)
+    sheet = text(p, "#swapSheet")
+    opts = p.evaluate("() => [...document.querySelectorAll('#swapSheet [data-swapto]')].map(b => [b.dataset.swapto, b.innerText])")
+    check("Swap: named, and no question about why", "SWAP HIP THRUST" in sheet.upper() and "doesn’t feel right" in sheet and "Why" not in sheet, sheet[:200])
+    check("Swap: the same result first, then close, and never itself or Leg Press (already in the workout)",
+          opts and "Same result" in opts[0][1] and any("Close" in o[1] for o in opts) and all(o[0] not in ("Hip Thrust", "Leg Press") for o in opts)
+          and len(opts) <= 7, [o[0] for o in opts])
+    check("Swap: each says what it needs and keeps the 4 sets", all("4 ×" in o[1] for o in opts) and "Glute Bridge" in [o[0] for o in opts]
+          and "nothing, just the floor" in dict(opts)["Glute Bridge"], opts[:2])
+    check("Swap: a floor option gets more reps, not fewer sets", "4 × 12–20" in dict(opts)["Glute Bridge"], dict(opts).get("Glute Bridge"))
+    check("Swap: the one quiet pain line", "pain that’s sharp or still there the next day is worth a doctor or physio" in sheet)
+    check("Swap: Just today, chosen to start", p.get_attribute('[data-swapwhen="today"]', "aria-pressed") == "true")
+    targets(p, "#swapSheet button", "Swap")
+    contrast(p, "#swapSheet *", "Swap, light")
+    p.click('[data-swapto="Glute Bridge"]'); p.wait_for_timeout(400)
+    s = saved(p)
+    check("Just today: said, with Undo", bar(p) == "Today: Glute Bridge for Hip Thrust", bar(p))
+    check("Just today: the day's, not the list's or the plan's", (s["days"][T].get("swaps") or {}) == {"Hip Thrust": "Glute Bridge"}
+          and s["moves"]["legs"] == ["Hip Thrust", "Leg Press"] and s["gymPlan"]["days"]["legs"][0]["m"] == "Hip Thrust", s["days"][T].get("swaps"))
+    line = text(p, "#gpLine")
+    check("Just today: the plan's list shows it in Hip Thrust's place", "Glute Bridge" in line and "instead of Hip Thrust" in line and "4 × 12–20" in line, line)
+    p.click('[data-gymway="move"]'); p.wait_for_timeout(200)
+    check("Just today: Add movement offers the swapped one", "Glute Bridge" in p.evaluate("() => [...document.querySelectorAll('#mSel option')].map(o => o.value)"))
+    p.click("#undoBtn"); p.wait_for_timeout(300)
+    check("Undo: the day as it was", not saved(p)["days"][T].get("swaps") and "instead of" not in text(p, "#gpLine"))
+    p.click('[data-gpswap="Hip Thrust"]'); p.wait_for_timeout(300)
+    p.click('[data-swapwhen="always"]'); p.click('[data-swapto="Dumbbell Hip Thrust"]'); p.wait_for_timeout(400)
+    s = saved(p)
+    check("From now on: said, the split's list and the plan changed in place", bar(p) == "From now on: Dumbbell Hip Thrust for Hip Thrust"
+          and s["moves"]["legs"] == ["Dumbbell Hip Thrust", "Leg Press"] and s["gymPlan"]["days"]["legs"][0] == {"m": "Dumbbell Hip Thrust", "sets": 4, "reps": "8–12", "rest": "2 min"},
+          (bar(p), s["moves"]["legs"], s["gymPlan"]["days"]["legs"][0]))
+    p.click("#undoBtn"); p.wait_for_timeout(300)
+    s = saved(p)
+    check("Undo: the list and the plan as they were", s["moves"]["legs"] == ["Hip Thrust", "Leg Press"] and s["gymPlan"]["days"]["legs"][0]["m"] == "Hip Thrust")
+
+    # Add movement, by what it works; a card with nothing logged offers Swap
+    if not shown(p, "[data-mvgroup]"):
+        p.click('[data-gymway="move"]'); p.wait_for_timeout(200)
+    p.click('[data-mvgroup="glutes"]'); p.wait_for_timeout(300)
+    found = p.evaluate("() => [...document.querySelectorAll('[data-mvadd]')].map(b => b.dataset.mvadd)")
+    check("Add movement: find by what it works, glute movements first, easiest first", len(found) >= 8 and found[0] == "Hip Thrust Machine"
+          and found.index("Glute Bridge") < found.index("Back Squat"), found[:6])
+    targets(p, ".mv-find button", "Add movement: find by what it works")
+    contrast(p, ".mv-find *", "Add movement: find, light")
+    p.click('[data-mvadd="Cable Kickback"]'); p.wait_for_timeout(400)
+    s = saved(p)
+    check("Add movement: added, and said", any(l["movement"] == "Cable Kickback" for l in s["days"][T]["lifts"])
+          and "Cable Kickback" in s["moves"]["legs"] and bar(p) == "Added Cable Kickback to today", bar(p))
+    li = p.evaluate("() => [...document.querySelectorAll('article.lift')].findIndex(a => a.innerText.includes('Cable Kickback'))")
+    check("a card with nothing logged: Swap", shown(p, '[data-swaplift="%d"]' % li))
+    p.click('[data-swaplift="%d"]' % li); p.wait_for_timeout(300)
+    p.click('[data-swapto="Glute Kickback Machine"]'); p.wait_for_timeout(400)
+    s = saved(p)
+    check("Swap from the card: the card takes the new name", any(l["movement"] == "Glute Kickback Machine" for l in s["days"][T]["lifts"])
+          and not any(l["movement"] == "Cable Kickback" for l in s["days"][T]["lifts"]))
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**sam), scheme="dark")
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    p.click('[data-gpswap="Leg Press"]'); p.wait_for_timeout(300)
+    contrast(p, "#swapSheet *", "Swap, dark")
+    p.click("#swapKeep"); p.wait_for_timeout(200)
+    check("Keep: closed, nothing changed", not shown(p, "#swapSheet") and not saved(p)["days"][T].get("swaps"))
+    p.click('[data-gymway="move"]'); p.wait_for_timeout(200)
+    p.click('[data-mvgroup="chest"]'); p.wait_for_timeout(200)
+    contrast(p, ".mv-find *", "Add movement: find, dark")
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**sam), size=SMALL)
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    no_sideways(p, "Gym with Swap at 320px")
+    targets(p, "#gpLine button", "the plan's line at 320px")
+    p.click('[data-gpswap="Hip Thrust"]'); p.wait_for_timeout(300)
+    targets(p, "#swapSheet button", "Swap at 320px")
+    no_sideways(p, "Swap at 320px")
+    ctx.close()
+    pro = dict(sam); pro["profile"] = {"name": "Tommy", "sex": "m", "dob": "1992-03-14", "setup": True}
+    pro["days"] = {T: {"lifts": [{"id": "l1", "cat": "legs", "movement": "Hip Thrust", "sets": []}], "updated": 1, "goal": G}}
+    ctx, p = open_phone(b, stored=fixture(**pro))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    p.click('[data-gymway="move"]'); p.wait_for_timeout(200)
+    check("Pro: no Swap and no find by what it works", not shown(p, "[data-swaplift]") and not shown(p, "[data-mvgroup]"))
+    ctx.close()
+
+    # The list, read in the page from the source.
+    ctx, p = open_phone(b)
+    a = SRC.index("  var MUSCLES = [")
+    w = SRC.index("  function worksOf(name)")
+    w = SRC.index("\n  }\n", w) + 4
+    c = SRC.index("  // ----- Beginner's gym plan (b114) -----")
+    dd = SRC.index("  var GP_TIMES", c)
+    dd = SRC.index("  // The training answers on screen", dd)
+    lst = p.evaluate("() => { var store = {}; " + SRC[a:w] + SRC[c:dd] + """
+      var bad = [], names = Object.keys(MOVE_INFO);
+      names.forEach(function (n) {
+        var f = MOVE_INFO[n].split("|"), h = (MOVE_HOW[n] || "").split("|"), mi = moveInfo(n);
+        if (f.length < 5 || f.length > 6) bad.push(n + " fields");
+        if ("hcilao".indexOf(f[1]) < 0 || f[1].length !== 1) bad.push(n + " kind " + f[1]);
+        if (["1", "2", "3"].indexOf(f[2]) < 0) bad.push(n + " level");
+        if ("mcbsdkwr".indexOf(f[3]) < 0 || f[3].length !== 1) bad.push(n + " equipment");
+        if (!f[4]) bad.push(n + " needs");
+        if (h.length !== 3 || h.some(function (x) { return x.trim().length < 8; })) bad.push(n + " how-to");
+        if (worksOf(n).how !== "list" || !worksOf(n).p.length) bad.push(n + " muscles");
+        var o = swapOptions(n, []);
+        if (o.length > 7) bad.push(n + " too many");
+        o.forEach(function (x) {
+          var xi = moveInfo(x.n);
+          if (x.n === n) bad.push(n + " offers itself");
+          if (x.same && xi.pat !== mi.pat) bad.push(n + " same but " + x.n);
+          if (!x.same && !worksOf(x.n).p.some(function (m) { return worksOf(n).p.indexOf(m) > -1; })) bad.push(n + " close but " + x.n);
+          if (xi.kind === "o" && "oa".indexOf(mi.kind) < 0) bad.push(n + " offers the hold " + x.n);
+        });
+      });
+      Object.keys(MOVE_HOW).forEach(function (n) { if (!MOVE_INFO[n]) bad.push(n + " how-to, not on the list"); });
+      var planMoves = {};
+      Object.keys(GP_T).forEach(function (f) { Object.keys(GP_T[f]).forEach(function (k) { GP_T[f][k].d.forEach(function (d) { d[2].forEach(function (x) { planMoves[x[0]] = 1; }); }); }); });
+      Object.keys(planMoves).forEach(function (n) {
+        if (!MOVE_INFO[n]) bad.push("plan's " + n + " not on the list");
+        else if (swapOptions(n, []).length < 3) bad.push("plan's " + n + " has " + swapOptions(n, []).length + " swaps");
+      });
+      return { n: names.length, plan: Object.keys(planMoves).length, bad: bad };
+    }""")
+    check("the movement list: %d movements, each complete, its swaps sound" % lst["n"], lst["n"] >= 145 and not lst["bad"], lst["bad"][:10])
+    check("every movement the plans use (%d) is on it, with 3 swaps or more" % lst["plan"], lst["plan"] >= 40 and not lst["bad"])
     ctx.close()
 
     # ---- the test subjects' finds (b113) ----

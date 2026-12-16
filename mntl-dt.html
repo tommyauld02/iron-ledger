@@ -918,6 +918,36 @@
   .wp-today { list-style: none; margin: 0; padding: 0; }
   .wp-today em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--ink-2); }
   #pfGpAgain { align-self: flex-start; padding: 0; }
+  /* Swap and the movement list (b115). */
+  .wp-today li { align-items: center; }
+  .wp-tx { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+  .wp-tx span { min-width: 0; }
+  .wp-for { display: block; font-style: normal; font-size: 12px; color: var(--ink-2); }
+  .wp-swap { flex: none; min-height: 44px; min-width: 44px; padding: 0 4px 0 8px; margin-right: -4px; background: none; border: 0;
+    color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .lf-btns { display: inline-flex; gap: 4px; }
+  .lift-foot button[data-swaplift] { color: var(--accent); }
+  .swap-sheet .sheet-inner { gap: 12px; }
+  .swap-sheet h2 { overflow-wrap: anywhere; }
+  .sw-lead { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+  .sw-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sw-when span { font-weight: 700; font-size: 15px; color: var(--ink); margin-right: 4px; }
+  .sw-when button, .mv-groups button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-hard); border-radius: 999px;
+    background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+  .sw-when button[aria-pressed="true"], .mv-groups button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .sw-list { display: flex; flex-direction: column; gap: 8px; }
+  .sw-opt { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; min-height: 44px; padding: 12px 14px;
+    border: 1px solid var(--rule-hard); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+  .sw-opt b { color: var(--accent); font-size: 16px; }
+  .sw-opt .need { font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
+  .sw-opt .fit { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; }
+  .sw-opt .k { padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 13px; font-weight: 700; }
+  .sw-opt .k.close { background: none; border: 1px solid var(--rule-hard); font-weight: 600; }
+  .sw-opt .sr { font-family: var(--font-num); font-size: 13px; color: var(--ink); }
+  .sw-keep { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .mv-find { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .mv-q { margin: 0; font-weight: 700; font-size: 15px; color: var(--ink); }
+  .mv-groups { display: flex; flex-wrap: wrap; gap: 8px; }
   .pf-dob { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); }
   .pf-link {
     min-height: 44px; min-width: 44px; padding: 0 6px; background: none; border: 0;
@@ -5163,7 +5193,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-15.114";
+  var BUILD = "2026-12-16.115";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -5327,8 +5357,388 @@
     "Russian Twist": "abs|", "Decline Sit-Up": "abs|", "Pallof Press": "abs|", "Side Plank": "abs|",
     "Treadmill": "|", "Incline Walk": "|", "Stair Master": "|", "Rowing Machine": "|", "Assault Bike": "|",
     "Cycling": "|", "Elliptical": "|", "Jump Rope": "|", "Sled Push": "quads glutes|calves",
-    "Farmer's Carry": "forearms traps|abs"
+    "Farmer's Carry": "forearms traps|abs",
+    // The movement list's own (b115).
+    "Smith Machine Bench Press": "chest|triceps fdelt", "Incline Push-Up": "chest|triceps fdelt",
+    "Knee Push-Up": "chest|triceps fdelt", "Band Chest Press": "chest|triceps fdelt",
+    "Incline Machine Press": "chest fdelt|triceps", "Smith Incline Press": "chest fdelt|triceps",
+    "Assisted Dip": "chest triceps|fdelt", "Low-to-High Cable Fly": "chest|fdelt",
+    "Neutral-Grip Pulldown": "lats|biceps upback", "Single-Arm Cable Pulldown": "lats|biceps",
+    "Assisted Pull-Up": "lats|biceps upback", "Band-Assisted Pull-Up": "lats|biceps upback",
+    "Machine Row": "upback lats|biceps rdelt", "Band Row": "upback lats|biceps rdelt",
+    "Inverted Row": "upback lats|biceps rdelt abs", "Dumbbell Pullover": "lats|chest triceps",
+    "Back Extension": "glutes hams lowback|", "Reverse Hyper": "glutes hams|lowback",
+    "Trap Bar Deadlift": "glutes quads hams|lowback upback traps forearms",
+    "Smith Shoulder Press": "fdelt|sdelt triceps", "Band Shoulder Press": "fdelt|sdelt triceps",
+    "Landmine Press": "fdelt chest|triceps", "Pike Push-Up": "fdelt|triceps sdelt",
+    "Machine Lateral Raise": "sdelt|", "Band Lateral Raise": "sdelt|", "Cable Rear Delt Fly": "rdelt|upback",
+    "Band Pull-Apart": "rdelt|upback", "Machine Curl": "biceps|", "Band Curl": "biceps|forearms",
+    "Bayesian Cable Curl": "biceps|", "Machine Triceps Extension": "triceps|", "Band Pushdown": "triceps|",
+    "Overhead DB Extension": "triceps|", "Diamond Push-Up": "triceps chest|fdelt",
+    "Pendulum Squat": "quads|glutes", "Belt Squat": "quads glutes|hams", "Bodyweight Squat": "quads glutes|",
+    "Smith Machine Squat": "quads glutes|hams", "Wall Sit": "quads|glutes", "Split Squat": "quads glutes|hams",
+    "Smith Split Squat": "quads glutes|hams", "Dumbbell RDL": "hams glutes|lowback",
+    "Single-Leg RDL": "hams glutes|lowback", "Cable Pull-Through": "glutes hams|",
+    "Kettlebell Swing": "glutes hams|lowback abs", "Standing Leg Curl": "hams|", "Swiss Ball Leg Curl": "hams|glutes",
+    "Hip Thrust Machine": "glutes|hams", "Smith Machine Hip Thrust": "glutes|hams", "Dumbbell Hip Thrust": "glutes|hams",
+    "Single-Leg Glute Bridge": "glutes|hams", "Glute Kickback Machine": "glutes|hams",
+    "Cable Hip Abduction": "glutes|", "Banded Abduction": "glutes|", "Smith Calf Raise": "calves|",
+    "Single-Leg Calf Raise": "calves|", "Crunch": "abs|", "Captain's Chair Knee Raise": "abs|",
+    "Lying Leg Raise": "abs|", "Dead Bug": "abs|", "Cable Woodchop": "abs|"
   };
+  // ----- The movement list (b115) -----
+  // Every movement the app knows well enough to explain: about 150 common
+  // ones, written for someone who knows close to nothing (the owner,
+  // 2026-12-08) and reviewed by him before it shipped. Each is
+  // "pattern|kind|level|equipment|what you need|one side", read by
+  // moveInfo(). The pattern is the way the body moves, which is what makes
+  // two movements give the same result (a hip thrust and a glute bridge both
+  // drive the hips up); the kind sets the reps (gpReps): h heavy compound, c
+  // compound, i isolation, l light, a abs, o a hold, timed. Level 1 is a
+  // machine or the floor, safe to learn alone; 2 needs some balance or
+  // control; 3 is a barbell lift or a hard bodyweight one. Equipment: m a
+  // machine, c a cable, b a barbell, s a Smith machine, d dumbbells, k a
+  // kettlebell, w nothing (bodyweight or a bench), r a band. "1" last means
+  // one side at a time, so its reps are each side. Conditioning stays off
+  // it: cardio is its own tab.
+  var MOVE_INFO = {
+    "Bench Press": "chestpress|h|3|b|a barbell, a flat bench and a rack",
+    "Dumbbell Bench Press": "chestpress|c|2|d|two dumbbells and a flat bench",
+    "Machine Chest Press": "chestpress|c|1|m|a chest press machine",
+    "Smith Machine Bench Press": "chestpress|c|2|s|a Smith machine and a flat bench",
+    "Decline Bench Press": "chestpress|h|3|b|a barbell and a decline bench",
+    "Push-Up": "chestpress|c|2|w|nothing, just the floor",
+    "Incline Push-Up": "chestpress|c|1|w|a bench or a sturdy table",
+    "Knee Push-Up": "chestpress|c|1|w|nothing, just the floor",
+    "Band Chest Press": "chestpress|c|1|r|a band around something sturdy",
+    "Incline Bench Press": "incpress|h|3|b|a barbell and an incline bench in a rack",
+    "Incline DB Press": "incpress|c|2|d|two dumbbells and an incline bench",
+    "Incline Machine Press": "incpress|c|1|m|an incline chest press machine",
+    "Smith Incline Press": "incpress|c|2|s|a Smith machine and an incline bench",
+    "Dip": "dip|c|3|w|parallel bars",
+    "Assisted Dip": "dip|c|1|m|an assisted dip machine",
+    "Cable Fly": "fly|i|1|c|a cable machine with two handles",
+    "Low-to-High Cable Fly": "fly|i|1|c|a cable machine with two handles",
+    "Pec Deck": "fly|i|1|m|a pec deck (fly) machine",
+    "Dumbbell Fly": "fly|i|2|d|two dumbbells and a flat bench",
+    "Svend Press": "fly|i|2|d|one or two weight plates",
+
+    "Lat Pulldown": "pulldown|c|1|c|a lat pulldown machine",
+    "Close-Grip Pulldown": "pulldown|c|1|c|a pulldown machine and a close-grip handle",
+    "Neutral-Grip Pulldown": "pulldown|c|1|c|a pulldown machine and a neutral (palms in) handle",
+    "Single-Arm Cable Pulldown": "pulldown|c|1|c|a cable with one handle, set high|1",
+    "Assisted Pull-Up": "pulldown|c|1|m|an assisted pull-up machine",
+    "Band-Assisted Pull-Up": "pulldown|c|2|r|a pull-up bar and a long band",
+    "Pull-Up": "pulldown|h|3|w|a pull-up bar",
+    "Chin-Up": "pulldown|c|3|w|a pull-up bar",
+    "Seated Cable Row": "row|c|1|c|a cable row with a handle",
+    "Chest-Supported Row": "row|c|1|m|a chest-supported row machine, or an incline bench and dumbbells",
+    "Machine Row": "row|c|1|m|a seated row machine",
+    "Single-Arm DB Row": "row|c|2|d|one dumbbell and a bench|1",
+    "Band Row": "row|c|1|r|a band around something sturdy",
+    "Inverted Row": "row|c|2|w|a bar at hip height, or a Smith machine",
+    "T-Bar Row": "row|c|2|b|a T-bar row, or a barbell in a landmine",
+    "Barbell Row": "row|h|3|b|a barbell",
+    "Pendlay Row": "row|h|3|b|a barbell",
+    "Meadows Row": "row|c|3|b|a barbell in a landmine|1",
+    "Straight-Arm Pulldown": "pullover|i|1|c|a cable with a straight bar or a rope, set high",
+    "Dumbbell Pullover": "pullover|i|2|d|one dumbbell and a flat bench",
+    "Shrug": "shrug|i|1|d|two dumbbells or a barbell",
+    "Back Extension": "backext|c|1|m|a back extension bench",
+    "Reverse Hyper": "backext|c|2|m|a reverse hyper machine",
+    "Deadlift": "hinge|h|3|b|a barbell and plates",
+    "Trap Bar Deadlift": "hinge|h|2|b|a trap (hex) bar and plates",
+    "Rack Pull": "hinge|h|3|b|a barbell in a rack",
+
+    "Machine Shoulder Press": "ohpress|c|1|m|a shoulder press machine",
+    "DB Shoulder Press": "ohpress|c|2|d|two dumbbells and a bench with a back",
+    "Smith Shoulder Press": "ohpress|c|2|s|a Smith machine and a bench with a back",
+    "Arnold Press": "ohpress|c|2|d|two dumbbells and a bench with a back",
+    "Band Shoulder Press": "ohpress|c|1|r|a band you can stand on",
+    "Landmine Press": "ohpress|c|2|b|a barbell in a landmine|1",
+    "Pike Push-Up": "ohpress|c|2|w|nothing, just the floor",
+    "Overhead Press": "ohpress|h|3|b|a barbell, standing, in a rack",
+    "Lateral Raise": "latraise|l|1|d|two light dumbbells",
+    "Cable Lateral Raise": "latraise|l|1|c|a cable with one handle, set low|1",
+    "Machine Lateral Raise": "latraise|l|1|m|a lateral raise machine",
+    "Band Lateral Raise": "latraise|l|1|r|a band you can stand on",
+    "Upright Row": "latraise|i|2|c|a cable with a bar, or an EZ bar",
+    "Front Raise": "frontraise|l|1|d|two light dumbbells, or one plate",
+    "Rear Delt Fly": "reardelt|l|1|d|two light dumbbells",
+    "Reverse Pec Deck": "reardelt|l|1|m|a pec deck machine, facing in",
+    "Face Pull": "reardelt|l|1|c|a cable with a rope, set at face height",
+    "Cable Rear Delt Fly": "reardelt|l|1|c|two cables, set at shoulder height",
+    "Band Pull-Apart": "reardelt|l|1|r|a light band",
+
+    "Dumbbell Curl": "curl|i|1|d|two dumbbells",
+    "Hammer Curl": "curl|i|1|d|two dumbbells",
+    "Cable Curl": "curl|i|1|c|a cable with a bar, set low",
+    "Machine Curl": "curl|i|1|m|a biceps curl machine",
+    "Preacher Curl": "curl|i|1|m|a preacher bench and an EZ bar, or the machine",
+    "EZ-Bar Curl": "curl|i|1|b|an EZ (wavy) bar",
+    "Concentration Curl": "curl|i|1|d|one dumbbell and a bench|1",
+    "Band Curl": "curl|i|1|r|a band you can stand on",
+    "Barbell Curl": "curl|i|2|b|a straight barbell",
+    "Incline DB Curl": "curl|i|2|d|two dumbbells and an incline bench",
+    "Spider Curl": "curl|i|2|d|two dumbbells and an incline bench",
+    "Bayesian Cable Curl": "curl|i|2|c|a cable with one handle, set low|1",
+    "Triceps Pushdown": "triext|i|1|c|a cable with a bar, set high",
+    "Rope Pushdown": "triext|i|1|c|a cable with a rope, set high",
+    "Machine Triceps Extension": "triext|i|1|m|a triceps extension machine",
+    "Band Pushdown": "triext|i|1|r|a band hung from something high",
+    "Overhead Triceps Ext": "triext|i|1|c|a cable with a rope, or one dumbbell",
+    "Overhead DB Extension": "triext|i|1|d|one dumbbell",
+    "Dumbbell Kickback": "triext|i|1|d|one dumbbell and a bench|1",
+    "Skullcrusher": "triext|i|2|b|an EZ bar and a flat bench",
+    "Bench Dip": "tripress|c|1|w|a bench",
+    "Diamond Push-Up": "tripress|c|2|w|nothing, just the floor",
+    "Close-Grip Bench": "tripress|c|3|b|a barbell, a flat bench and a rack",
+    "JM Press": "tripress|c|3|b|a barbell, a flat bench and a rack",
+
+    "Leg Press": "squat|c|1|m|a leg press machine",
+    "Hack Squat": "squat|c|1|m|a hack squat machine",
+    "Goblet Squat": "squat|c|1|d|one dumbbell or kettlebell",
+    "Pendulum Squat": "squat|c|1|m|a pendulum squat machine",
+    "Belt Squat": "squat|c|1|m|a belt squat machine",
+    "Bodyweight Squat": "squat|c|1|w|nothing, just the floor",
+    "Smith Machine Squat": "squat|c|2|s|a Smith machine",
+    "Back Squat": "squat|h|3|b|a barbell in a squat rack",
+    "Front Squat": "squat|h|3|b|a barbell in a squat rack",
+    "Wall Sit": "squat|o|1|w|a wall",
+    "Leg Extension": "kneeext|i|1|m|a leg extension machine",
+    "Sissy Squat": "kneeext|i|3|w|something to hold for balance",
+    "Split Squat": "lunge|c|1|w|nothing, or dumbbells when it gets easy|1",
+    "Reverse Lunge": "lunge|c|1|d|nothing, or dumbbells when it gets easy|1",
+    "Step-Up": "lunge|c|1|d|a sturdy box or bench, and dumbbells when it gets easy|1",
+    "Walking Lunge": "lunge|c|2|d|dumbbells and some floor to walk on|1",
+    "Bulgarian Split Squat": "lunge|c|2|d|a bench, and dumbbells when it gets easy|1",
+    "Smith Split Squat": "lunge|c|2|s|a Smith machine|1",
+
+    "Dumbbell RDL": "hinge|c|1|d|two dumbbells",
+    "Romanian Deadlift": "hinge|h|2|b|a barbell",
+    "Single-Leg RDL": "hinge|c|2|d|one or two dumbbells|1",
+    "Stiff-Leg Deadlift": "hinge|c|3|b|a barbell",
+    "Good Morning": "hinge|c|3|b|a barbell in a rack",
+    "Cable Pull-Through": "hinge|c|1|c|a cable with a rope, set low",
+    "Kettlebell Swing": "hinge|c|2|k|one kettlebell",
+    "Lying Leg Curl": "legcurl|i|1|m|a lying leg curl machine",
+    "Seated Leg Curl": "legcurl|i|1|m|a seated leg curl machine",
+    "Standing Leg Curl": "legcurl|i|1|m|a standing leg curl machine|1",
+    "Swiss Ball Leg Curl": "legcurl|i|2|w|an exercise ball",
+    "Nordic Curl": "legcurl|c|3|w|something to hold your heels down",
+    "Glute-Ham Raise": "legcurl|c|3|m|a glute-ham raise bench",
+
+    "Hip Thrust Machine": "bridge|c|1|m|a hip thrust machine",
+    "Smith Machine Hip Thrust": "bridge|c|1|s|a Smith machine and a bench",
+    "Dumbbell Hip Thrust": "bridge|c|1|d|one heavy dumbbell and a bench",
+    "Glute Bridge": "bridge|c|1|w|nothing, just the floor",
+    "Single-Leg Glute Bridge": "bridge|c|1|w|nothing, just the floor|1",
+    "Hip Thrust": "bridge|c|2|b|a barbell, a pad and a bench",
+    "Cable Kickback": "glutekick|i|1|c|a cable and an ankle strap|1",
+    "Glute Kickback Machine": "glutekick|i|1|m|a glute kickback machine|1",
+    "Abduction Machine": "abduct|l|1|m|a hip abduction machine",
+    "Cable Hip Abduction": "abduct|l|1|c|a cable and an ankle strap|1",
+    "Banded Abduction": "abduct|l|1|r|a short loop band",
+    "Sumo Deadlift": "hinge|h|3|b|a barbell and plates",
+
+    "Standing Calf Raise": "calf|i|1|m|a calf raise machine, or a step",
+    "Seated Calf Raise": "calf|i|1|m|a seated calf raise machine",
+    "Leg Press Calf Raise": "calf|i|1|m|a leg press machine",
+    "Smith Calf Raise": "calf|i|1|s|a Smith machine and a plate to stand on",
+    "Single-Leg Calf Raise": "calf|i|1|w|a step, and a dumbbell when it gets easy|1",
+    "Donkey Calf Raise": "calf|i|2|m|a donkey calf machine",
+
+    "Cable Crunch": "crunch|a|1|c|a cable with a rope, set high",
+    "Crunch": "crunch|a|1|w|nothing, just the floor",
+    "Decline Sit-Up": "crunch|a|2|w|a decline bench",
+    "Captain's Chair Knee Raise": "legraise|a|1|m|a captain's chair (dip station with a back)",
+    "Lying Leg Raise": "legraise|a|1|w|nothing, just the floor",
+    "Hanging Leg Raise": "legraise|a|3|w|a pull-up bar",
+    "Plank": "plank|o|1|w|nothing, just the floor",
+    "Side Plank": "plank|o|1|w|nothing, just the floor|1",
+    "Dead Bug": "plank|a|1|w|nothing, just the floor",
+    "Ab Wheel": "plank|a|3|w|an ab wheel",
+    "Pallof Press": "rotate|a|1|c|a cable or a band, at chest height|1",
+    "Cable Woodchop": "rotate|a|1|c|a cable with one handle|1",
+    "Russian Twist": "rotate|a|1|w|nothing, or one light weight",
+    "Farmer's Carry": "carry|o|1|d|two heavy dumbbells and room to walk"
+  };
+  // How to do each one, in three parts: the steps, where you should feel it,
+  // and the one thing to watch for. Plain words, for someone who has never
+  // done it; anything past that is the staff's to show.
+  var MOVE_HOW = {
+    "Bench Press": "Lie with your eyes under the bar, feet flat, shoulder blades pulled back and down. Grip a little wider than your shoulders, lower the bar to the middle of your chest, then press it back up.|Your chest, the front of your shoulders and your triceps.|The bar bouncing off your chest, or your hips lifting. Set the safety arms, or ask for a spot, when it gets heavy.",
+    "Dumbbell Bench Press": "Sit with the dumbbells on your thighs, lie back and bring them up over your chest. Lower them to the sides of your chest, elbows a little in from your shoulders, then press up.|Your chest, with your triceps and shoulders helping.|Elbows flaring straight out to the sides. Keep them at about 45 degrees.",
+    "Machine Chest Press": "Set the seat so the handles line up with the middle of your chest. Press them forward until your arms are almost straight, then let them back slowly.|Your chest, with your triceps helping.|Shoulders rolling forward at the end. Keep your back against the pad.",
+    "Smith Machine Bench Press": "Set the bench so the bar comes down on the middle of your chest. Unhook it with a twist, lower it to your chest, press it up and twist to hook it back.|Your chest, the front of your shoulders and your triceps.|The bar landing on your neck or belly. Check where it touches with an empty bar first.",
+    "Decline Bench Press": "Hook your legs under the pads and lie back. Lower the bar to your lower chest, then press it back up over your chest.|The lower part of your chest and your triceps.|Rushing. Have someone hand you the bar, and set the safety arms.",
+    "Push-Up": "Hands a little wider than your shoulders, body straight from head to heels. Lower your chest to just above the floor, then push back up.|Your chest, triceps and the front of your shoulders.|Your hips sagging. Squeeze your bottom and tighten your stomach.",
+    "Incline Push-Up": "Hands on the edge of a bench, body straight, feet back. Lower your chest to the edge, then push away. The higher the bench, the easier it is.|Your chest and triceps.|Your hips sagging. Keep a straight line from head to heels.",
+    "Knee Push-Up": "Knees on the floor, hands a little wider than your shoulders, a straight line from knees to head. Lower your chest to the floor, then push back up.|Your chest and triceps.|Bending at the hips. Move as one piece, like a plank.",
+    "Band Chest Press": "Loop the band behind you at chest height and hold an end in each hand. Press your hands forward until your arms are almost straight, then come back slowly.|Your chest and triceps.|Letting the band snap back. Control it both ways.",
+    "Incline Bench Press": "Set the bench at about 30 degrees. Lower the bar to your upper chest, just under your collarbones, then press it back up.|Your upper chest and the front of your shoulders.|A bench set too steep, which turns it into a shoulder press. About 30 degrees is enough.",
+    "Incline DB Press": "Set the bench at about 30 degrees. Bring the dumbbells up over your upper chest, lower them to the sides of your chest, then press up.|Your upper chest, with your shoulders and triceps helping.|Dumbbells drifting apart at the bottom. Keep your wrists over your elbows.",
+    "Incline Machine Press": "Set the seat so the handles start at your upper chest. Press up and forward until your arms are almost straight, then let them back slowly.|Your upper chest and the front of your shoulders.|Arching off the back pad to move more weight.",
+    "Smith Incline Press": "Set an incline bench at about 30 degrees under the bar so it comes down to your upper chest. Unhook, lower, press, and twist to hook it back.|Your upper chest and the front of your shoulders.|The bar landing on your neck. Check the bench position with an empty bar first.",
+    "Dip": "Hold the bars with straight arms, lean forward a little, and lower yourself until your upper arms are about level with the floor. Push back up.|Your chest and triceps.|Going too deep while new. Stop where your shoulders still feel good.",
+    "Assisted Dip": "Kneel or stand on the pad; more weight on the stack means more help. Lower yourself until your upper arms are about level, then push back up.|Your chest and triceps.|Picking too little help. It should feel controlled the whole way.",
+    "Cable Fly": "Set both handles at shoulder height and step forward. With a slight bend in your elbows, bring your hands together in front of your chest, then let them open slowly.|Your chest, squeezing at the middle.|Bending and straightening your elbows, which turns it into a press. Keep the bend the same.",
+    "Low-to-High Cable Fly": "Set both handles low. With a slight bend in your elbows, sweep your hands up and together to about chin height, then lower slowly.|Your upper chest.|Shrugging your shoulders up. Keep them down.",
+    "Pec Deck": "Set the seat so the handles are at chest height. Bring them together in front of you, then let them open slowly until you feel a stretch.|Your chest.|Letting the weight stack slam. Control the way back.",
+    "Dumbbell Fly": "Lie on a flat bench with the dumbbells over your chest, palms facing in, elbows a little bent. Open your arms wide until you feel a stretch, then bring them back together.|Your chest, with a stretch across it.|Going too heavy or too deep. A light weight and a stretch you can control.",
+    "Svend Press": "Squeeze a plate between your palms in front of your chest. Press it straight out, then bring it back, squeezing the whole time.|The middle of your chest.|Letting your palms relax. The squeeze is the exercise.",
+
+    "Lat Pulldown": "Set the knee pad snug, grip the bar a little wider than your shoulders. Pull it down to your upper chest, leading with your elbows, then let it up slowly.|Your back, under your armpits, and your biceps.|Leaning far back and swinging. Stay almost upright.",
+    "Close-Grip Pulldown": "Hold the close-grip handle, knees under the pad. Pull it to your upper chest with your elbows close to your sides, then let it up slowly.|Your back and biceps.|Pulling with your arms alone. Think of driving your elbows down.",
+    "Neutral-Grip Pulldown": "Hold the handles with your palms facing each other. Pull down to your upper chest, elbows down and in, then let them up slowly.|Your back and biceps.|Shrugging your shoulders up at the top. Keep them down.",
+    "Single-Arm Cable Pulldown": "Kneel or sit under a high cable and hold the handle with one hand. Pull your elbow down to your side, then let your arm rise until you feel a stretch.|Your back, under the armpit of the side you're pulling with.|Twisting your body to finish. Keep your chest facing forward.",
+    "Assisted Pull-Up": "Kneel or stand on the pad; more weight on the stack means more help. Grip the bar a little wider than your shoulders and pull your chest up toward it, then lower slowly.|Your back and biceps.|Dropping fast on the way down. Take about two seconds.",
+    "Band-Assisted Pull-Up": "Loop a band over the bar and put a foot or knee in it. Pull your chest toward the bar, then lower all the way slowly.|Your back and biceps.|A band too light to give real help. Use a thicker one until you can do 6 clean reps.",
+    "Pull-Up": "Hang from the bar, hands a little wider than your shoulders, palms away. Pull your chest toward the bar, then lower all the way down slowly.|Your back and biceps.|Half reps and kicking. Use the assisted machine until you can do 5 clean ones.",
+    "Chin-Up": "Hang from the bar with your palms facing you, hands about shoulder width. Pull your chin over the bar, then lower slowly.|Your back and biceps.|Kicking or swinging up. Lower slowly every time.",
+    "Seated Cable Row": "Sit tall with your knees slightly bent. Pull the handle to your belly, squeezing your shoulder blades together, then let your arms go long.|The middle of your back and your biceps.|Rocking your body back and forth. Your arms and back do the work.",
+    "Chest-Supported Row": "Lie chest-down on the pad. Pull the handles or dumbbells up toward your hips, squeezing your shoulder blades, then lower all the way.|The middle of your back.|Lifting your chest off the pad.",
+    "Machine Row": "Set the seat so the handles are at chest height and the pad touches your chest. Pull the handles back, squeezing your shoulder blades, then let them forward.|The middle of your back and your biceps.|Leaning back to move more. Keep your chest on the pad.",
+    "Single-Arm DB Row": "Put one knee and hand on a bench, back flat. Pull the dumbbell up toward your hip, then lower it until your arm is straight.|Your back, on the side you're pulling with.|Twisting to lift it higher. Keep your shoulders level.",
+    "Band Row": "Loop the band around something sturdy at chest height. Step back, pull your hands to your belly, squeezing your shoulder blades, then let them forward slowly.|The middle of your back.|Leaning back. Stand tall and let your arms move.",
+    "Inverted Row": "Lie under a bar set at about hip height and hold it, body straight, heels on the floor. Pull your chest to the bar, then lower slowly. Bend your knees to make it easier.|Your back and biceps.|Your hips sagging. Keep a straight line like a plank.",
+    "T-Bar Row": "Stand over the bar, bend at the hips with a flat back, and hold the handle. Pull it to your chest, then lower it until your arms are straight.|The middle of your back.|Rounding your back. Keep it flat and your chest up.",
+    "Barbell Row": "Hold the bar, bend at the hips until your body is at about 45 degrees, back flat. Pull the bar to your belly button, then lower it.|Your whole back, with your biceps helping.|Standing up as you pull. Keep the angle the same all set.",
+    "Pendlay Row": "Bend over until your back is almost level with the floor, the bar resting on the floor. Pull it fast to your lower chest, then set it down each rep.|Your upper back and lats.|Using your legs to jerk it up. Only your arms and back move.",
+    "Meadows Row": "Stand side-on to a barbell in a landmine, hold the end of the bar with one hand, and bend at the hips. Pull it up past your hip, then lower.|Your back, on the side you're pulling with.|Twisting your body. Keep your hips square.",
+    "Straight-Arm Pulldown": "Face a high cable and hold the bar or rope with straight arms. Hinge forward a little and sweep your hands down to your thighs, then let them rise.|Your back, under your armpits.|Bending your elbows. Keep them nearly straight.",
+    "Dumbbell Pullover": "Lie across or along a bench holding one dumbbell over your chest with both hands. Lower it behind your head with your arms slightly bent, then bring it back up.|Your back and chest, with a stretch.|Going deeper than your shoulders like. Stop where it feels a good stretch.",
+    "Shrug": "Hold the weights at your sides. Lift your shoulders straight up toward your ears, hold a moment, then lower.|The top of your shoulders and neck (your traps).|Rolling your shoulders in circles. Straight up and down.",
+    "Back Extension": "Set the pad just below your hips, cross your arms. Bend forward at the hips, then rise until your body is in a straight line.|Your glutes, hamstrings and lower back.|Arching past straight at the top. Stop in a line.",
+    "Reverse Hyper": "Lie face down with your hips at the edge, legs hanging. Swing your legs up to straight, squeezing your bottom, then lower.|Your glutes and hamstrings.|Swinging too high. Stop when your legs are level with your body.",
+    "Deadlift": "Feet under the bar, grip just outside your legs, back flat, chest up. Push the floor away to stand up with the bar close to your legs, then lower it the same way.|Your glutes, hamstrings and back.|A rounded back. Start light, and ask the staff to watch your first sets.",
+    "Trap Bar Deadlift": "Stand in the middle of the bar, bend down and grip the handles, back flat and chest up. Push through your feet to stand tall, then lower it the same way.|Your legs, glutes and back.|Rounding your back at the bottom. Keep your chest up.",
+    "Rack Pull": "Set the bar in the rack at about knee height. Grip it, back flat, and stand up tall, then lower it back to the pins.|Your upper back, glutes and hamstrings.|Leaning back at the top. Stand straight.",
+
+    "Machine Shoulder Press": "Set the seat so the handles start at about shoulder height. Press them up until your arms are almost straight, then lower slowly.|The front of your shoulders and your triceps.|Arching your back off the pad. Keep it against the pad.",
+    "DB Shoulder Press": "Sit with your back against the pad, dumbbells at shoulder height, palms forward. Press them up until your arms are almost straight, then lower back to your shoulders.|Your shoulders and triceps.|Arching your lower back. Keep your back on the pad.",
+    "Smith Shoulder Press": "Set a bench with a back under the bar so it comes down in front of your face. Unhook, lower it to about chin height, press up, and twist to hook it back.|Your shoulders and triceps.|The bar coming down on your head. Check the bench position with an empty bar first.",
+    "Arnold Press": "Start with the dumbbells at your shoulders, palms facing you. Press up while turning your palms to face forward, then reverse on the way down.|Your shoulders, front and side.|Rushing the turn. Keep it smooth.",
+    "Band Shoulder Press": "Stand on the middle of the band and hold the ends at your shoulders. Press up until your arms are straight, then lower slowly.|Your shoulders and triceps.|Leaning back. Squeeze your bottom and stand tall.",
+    "Landmine Press": "Hold the end of a barbell in a landmine at your shoulder with one hand. Press it up and forward until your arm is straight, then lower.|The front of your shoulder and your chest.|Twisting your body to push. Keep your hips square.",
+    "Pike Push-Up": "Start in a push-up with your hips high, like an upside-down V. Bend your elbows to lower your head toward the floor, then push back up.|Your shoulders and triceps.|Your head hitting the floor. Go slowly and stop short.",
+    "Overhead Press": "Stand with the bar on your upper chest, hands just outside your shoulders. Press it straight up, moving your head back out of the way, then lower it to your chest.|Your shoulders and triceps.|Leaning far back. Squeeze your bottom and stomach.",
+    "Lateral Raise": "Stand with a dumbbell in each hand at your sides. Raise them out to the sides to shoulder height, elbows slightly bent, then lower slowly.|The side of your shoulders.|Swinging them up. A light weight lifted slowly works better.",
+    "Cable Lateral Raise": "Stand side-on to a low cable and hold the handle with the far hand. Raise your arm out to the side to shoulder height, then lower slowly.|The side of your shoulder.|Leaning away to cheat. Stay upright.",
+    "Machine Lateral Raise": "Sit with the pads against the outside of your arms. Raise your elbows out to the sides to shoulder height, then lower slowly.|The side of your shoulders.|Shrugging your shoulders up. Keep them down.",
+    "Band Lateral Raise": "Stand on the middle of the band and hold an end in each hand. Raise your arms out to the sides to shoulder height, then lower slowly.|The side of your shoulders.|Swinging. Pause at the top.",
+    "Upright Row": "Hold a bar with your hands about shoulder width. Pull it up the front of your body to chest height, elbows leading, then lower.|The side of your shoulders and your traps.|Pulling higher than your chest, which can pinch your shoulders.",
+    "Front Raise": "Hold the weights in front of your thighs. Raise them straight in front of you to shoulder height, then lower slowly.|The front of your shoulders.|Swinging your body. If you bench and press, you may not need this one.",
+    "Rear Delt Fly": "Bend forward at the hips, back flat, light dumbbells hanging. Raise them out to the sides, squeezing your shoulder blades, then lower slowly.|The back of your shoulders.|Going heavy. This one is done light.",
+    "Reverse Pec Deck": "Sit facing the pad, hold the handles at shoulder height with straight arms. Sweep them back and out, then let them forward slowly.|The back of your shoulders.|Shrugging. Keep your shoulders down.",
+    "Face Pull": "Set a rope at face height. Pull it toward your face, hands apart, elbows high, then let it go back slowly.|The back of your shoulders and your upper back.|Pulling it to your chest. Aim for your eyes.",
+    "Cable Rear Delt Fly": "Set two cables at shoulder height and cross them: hold the left cable in your right hand and the right in your left. Pull your arms out and back, then let them cross again.|The back of your shoulders.|Bending your elbows into a row. Keep them nearly straight.",
+    "Band Pull-Apart": "Hold a light band in front of you at shoulder height, arms straight. Pull it apart until it touches your chest, then let it back slowly.|The back of your shoulders and your upper back.|Bending your elbows. Keep your arms long.",
+
+    "Dumbbell Curl": "Stand with a dumbbell in each hand, palms forward. Curl them up toward your shoulders, then lower all the way.|The front of your upper arm (your biceps).|Swinging your body. Keep your elbows still at your sides.",
+    "Hammer Curl": "Hold the dumbbells with your palms facing each other. Curl them up, keeping your palms in, then lower all the way.|Your biceps and forearms.|Elbows drifting forward. Keep them by your sides.",
+    "Cable Curl": "Face a low cable with a bar, palms up. Curl the bar up to your shoulders, then lower slowly.|Your biceps.|Leaning back to finish. Use a weight you can curl standing tall.",
+    "Machine Curl": "Set the seat so your upper arms lie flat on the pad. Curl the handles up, then lower slowly all the way.|Your biceps.|Lifting your arms off the pad.",
+    "Preacher Curl": "Sit with your upper arms flat on the pad. Curl the bar up, then lower slowly until your arms are almost straight.|Your biceps.|Dropping fast to the bottom. Slow and controlled there.",
+    "EZ-Bar Curl": "Hold the bar on its angled grips, palms up. Curl it to your shoulders, then lower all the way.|Your biceps.|Swinging your hips. Elbows still at your sides.",
+    "Concentration Curl": "Sit on a bench, elbow resting on the inside of your thigh. Curl the dumbbell up, then lower it all the way.|Your biceps.|Using your shoulder to lift. Only your forearm moves.",
+    "Band Curl": "Stand on the middle of the band, an end in each hand, palms up. Curl up to your shoulders, then lower slowly.|Your biceps.|Letting the band pull your arms down fast.",
+    "Barbell Curl": "Hold the bar about shoulder width, palms up. Curl it to your shoulders, then lower all the way.|Your biceps.|Swinging it up with your back. Lighten it if you need to.",
+    "Incline DB Curl": "Lie back on an incline bench, arms hanging straight down. Curl the dumbbells up without moving your elbows forward, then lower.|Your biceps, with a stretch at the bottom.|Lifting your shoulders off the bench.",
+    "Spider Curl": "Lie chest-down on an incline bench, arms hanging. Curl the dumbbells up, squeeze, then lower slowly.|Your biceps.|Swinging your arms. Keep your elbows pointing down.",
+    "Bayesian Cable Curl": "Stand facing away from a low cable, holding the handle behind you. Step forward until your arm is pulled back, then curl the handle forward and up.|Your biceps, with a stretch at the start.|Letting your elbow swing forward. Keep it pointing down.",
+    "Triceps Pushdown": "Face a high cable with a bar, elbows tucked at your sides. Push the bar down until your arms are straight, then let it up to about chest height.|The back of your upper arm (your triceps).|Elbows moving. Pin them to your sides.",
+    "Rope Pushdown": "Face a high cable with a rope, elbows at your sides. Push down and spread the rope ends apart at the bottom, then let it up slowly.|Your triceps.|Leaning over the rope to push. Stand tall.",
+    "Machine Triceps Extension": "Set the seat so your elbows sit on the pad in line with the machine's pivot. Push the handles down until your arms are straight, then let them back.|Your triceps.|Lifting your elbows off the pad.",
+    "Band Pushdown": "Hang the band from something high. Hold the ends, elbows at your sides, and push down until your arms are straight, then let them up slowly.|Your triceps.|Elbows drifting forward.",
+    "Overhead Triceps Ext": "Face away from a cable with a rope over your head, or hold one dumbbell overhead with both hands. Bend your elbows to lower it behind your head, then straighten your arms.|Your triceps, with a stretch at the bottom.|Elbows flaring wide. Keep them pointing forward.",
+    "Overhead DB Extension": "Sit tall and hold one dumbbell overhead with both hands. Lower it behind your head by bending your elbows, then straighten your arms.|Your triceps, with a stretch.|Arching your back. Sit with your back against a pad if you can.",
+    "Dumbbell Kickback": "Put one knee and hand on a bench, upper arm along your side. Straighten your arm back until it's in line with your body, then bend it again.|Your triceps.|Your upper arm dropping. Keep it level with your back.",
+    "Skullcrusher": "Lie on a bench with the bar over your chest. Bend your elbows to lower the bar toward your forehead, then straighten your arms.|Your triceps.|Elbows flaring out. Keep them pointing at the ceiling, and start light.",
+    "Bench Dip": "Sit on the edge of a bench, hands beside your hips, then slide off with your legs out in front. Bend your elbows to lower yourself, then push back up.|Your triceps.|Going too deep. Stop when your upper arms are level with the floor.",
+    "Diamond Push-Up": "Get in a push-up with your hands close together under your chest. Lower your chest to your hands, then push back up. Do it on your knees to make it easier.|Your triceps and chest.|Elbows flaring out. Keep them close to your sides.",
+    "Close-Grip Bench": "Lie as for a bench press, hands about shoulder width. Lower the bar to your lower chest with your elbows close in, then press up.|Your triceps and chest.|Hands too close together, which strains the wrists. Shoulder width is enough.",
+    "JM Press": "Lie as for a close-grip bench. Lower the bar toward your chin by bending your elbows forward, then press it back up.|Your triceps.|This one is for someone already strong at close-grip bench. Learn that first.",
+
+    "Leg Press": "Sit with your back flat against the pad, feet shoulder width in the middle of the platform. Lower it until your knees are bent to about 90 degrees, then push back up without locking your knees.|The front of your thighs and your glutes.|Your lower back rolling off the pad at the bottom. Stop before it does.",
+    "Hack Squat": "Stand with your back on the pad, shoulders under the pads, feet shoulder width. Bend your knees to lower as deep as is comfortable, then push back up.|The front of your thighs.|Your heels lifting. Push through your whole foot.",
+    "Pendulum Squat": "Stand on the platform with your back on the pad. Bend your knees to swing down as deep as is comfortable, then push back up.|The front of your thighs.|Bouncing at the bottom. Control the turn.",
+    "Belt Squat": "Clip the belt around your hips and stand on the platform. Squat down as deep as is comfortable, then stand up.|Your legs and glutes, with no weight on your back.|Leaning forward. Stay upright, holding the handles for balance.",
+    "Goblet Squat": "Hold one dumbbell upright against your chest. Feet a little wider than your shoulders, sit down between your heels, then stand up.|The front of your thighs and your glutes.|Your heels lifting or knees falling in. Push your knees out over your toes.",
+    "Bodyweight Squat": "Feet a little wider than your shoulders, arms out in front. Sit down as if onto a chair, as low as is comfortable, then stand up.|The front of your thighs and your glutes.|Your knees falling in. Push them out over your toes.",
+    "Smith Machine Squat": "Set the bar on your upper back, feet slightly in front of you. Unhook, sit down as deep as is comfortable, stand up, and twist to hook it back.|The front of your thighs and your glutes.|Feet too far back, which tips you forward. Try a few with an empty bar first.",
+    "Back Squat": "Bar on your upper back, feet about shoulder width. Sit down between your heels as deep as you can with a flat back, then stand up.|The front of your thighs and your glutes.|Your back rounding or heels lifting. Set the safety arms, and ask the staff to watch your first sets.",
+    "Front Squat": "Rest the bar on the front of your shoulders, elbows high. Sit straight down, staying upright, then stand up.|The front of your thighs.|Elbows dropping, which tips the bar forward. Keep them up.",
+    "Wall Sit": "Lean your back against a wall and slide down until your knees are bent to about 90 degrees. Hold.|The front of your thighs.|Your knees going past your toes. Walk your feet a little further out.",
+    "Leg Extension": "Sit with the pad on your shins just above your ankles and your knees in line with the machine's pivot. Straighten your legs, then lower slowly.|The front of your thighs.|Kicking it up fast. Lift and lower under control.",
+    "Sissy Squat": "Hold something for balance. Rise onto your toes and lean back as your knees bend forward, lowering as far as is comfortable, then come back up.|The front of your thighs.|This one is hard on the knees. Leave it until you have the leg extension.",
+    "Split Squat": "Stand with one foot forward and one back, like a long step. Drop your back knee toward the floor, then push back up. Do all the reps, then switch legs.|The front of your thighs and your glutes.|Your front knee falling in. Keep it over your middle toes.",
+    "Reverse Lunge": "Stand tall, step one foot back and lower your back knee toward the floor, then push through your front foot to stand. Switch legs.|Your thighs and glutes.|Your front heel lifting. Keep your weight in it.",
+    "Step-Up": "Put one foot on a box or bench. Push through that foot to stand on top, then step down slowly. Do all the reps, then switch.|Your thighs and glutes.|Pushing off the back foot. Let the top leg do the work.",
+    "Walking Lunge": "Step forward and lower your back knee toward the floor, then step through with the back foot into the next lunge.|Your thighs and glutes.|Short steps. Step long enough that both knees bend to about 90 degrees.",
+    "Bulgarian Split Squat": "Rest the top of your back foot on a bench behind you. Lower your back knee toward the floor, then push up through your front foot. Do all the reps, then switch.|The front leg's thigh and glutes.|Front foot too close to the bench. Hop it forward until it feels steady.",
+    "Smith Split Squat": "Set the bar on your upper back and take a long step stance. Unhook, lower your back knee toward the floor, push up, then switch legs.|Your thighs and glutes.|A short stance. Step long enough to keep your front heel down.",
+
+    "Dumbbell RDL": "Hold the dumbbells in front of your thighs. Push your hips back, knees slightly bent, sliding the weights down your legs until you feel a stretch, then stand up.|The back of your thighs and your glutes.|Rounding your back to reach lower. Stop when your hips can't go back further.",
+    "Romanian Deadlift": "Hold the bar at your hips. Push your hips back with a slight knee bend, sliding the bar down your thighs to below your knees, then stand up by driving your hips forward.|The back of your thighs and your glutes.|Rounding your back or squatting it down. It's a hip movement: back, not down.",
+    "Single-Leg RDL": "Stand on one leg holding the weight. Hinge forward as your other leg goes back, until your body is nearly level, then stand up. Switch legs.|The back of your standing leg and your glute.|Losing balance. Touch a wall or hold a rack with your free hand.",
+    "Stiff-Leg Deadlift": "Like a Romanian deadlift with your legs almost straight. Lower the bar as far as your hamstrings allow, then stand up.|The back of your thighs.|Rounding your back. Lower only as far as you can with it flat.",
+    "Good Morning": "Bar on your upper back, knees slightly bent. Push your hips back to bow forward until your body is nearly level, then stand up.|The back of your thighs and your lower back.|Going heavy. This one is done light and slow.",
+    "Cable Pull-Through": "Face away from a low cable with the rope between your legs. Push your hips back, then drive them forward to stand tall, squeezing your bottom.|Your glutes and the back of your thighs.|Pulling with your arms. They just hold on; your hips do the work.",
+    "Kettlebell Swing": "Feet wide, hike the kettlebell back between your legs, then snap your hips forward to swing it to chest height. Let it fall back and repeat.|Your glutes and the back of your thighs.|Lifting it with your arms or squatting. Ask the staff to show you this one.",
+    "Lying Leg Curl": "Lie face down with the pad just above your heels and your knees just off the bench. Curl your heels toward your bottom, then lower slowly.|The back of your thighs.|Your hips lifting off the bench.",
+    "Seated Leg Curl": "Sit with the pad above your heels and the thigh pad snug. Curl your heels down and under, then let them back slowly.|The back of your thighs.|Leaning back to help. Sit tall.",
+    "Standing Leg Curl": "Stand with the pad behind one ankle. Curl your heel up toward your bottom, then lower slowly. Switch legs.|The back of your thigh.|Swinging your hip. Keep your thigh still.",
+    "Swiss Ball Leg Curl": "Lie on your back with your heels on the ball. Lift your hips, then roll the ball in toward you with your heels and back out.|The back of your thighs and your glutes.|Your hips dropping. Keep them up the whole set.",
+    "Nordic Curl": "Kneel with your heels held down. Keeping your body straight, lower yourself forward as slowly as you can, catch yourself with your hands, then push back up.|The back of your thighs, hard.|This one is advanced. Leave it until leg curls feel easy.",
+    "Glute-Ham Raise": "Lock your feet in the bench with your knees on the pad. Lower your body forward, then curl yourself back up with your hamstrings.|The back of your thighs and your glutes.|Bending at the hips. Keep a straight line from knees to head.",
+
+    "Hip Thrust Machine": "Sit with your upper back on the pad and the belt or pad across your hips. Drive your hips up until your body is level, squeeze, then lower.|Your glutes.|Arching your lower back at the top. Tuck your chin and ribs down.",
+    "Smith Machine Hip Thrust": "Sit with your upper back against a bench, the bar padded across your hips. Unhook, drive your hips up until your body is level, then lower.|Your glutes.|Pushing through your toes. Push through your heels.",
+    "Dumbbell Hip Thrust": "Sit with your upper back against a bench and a dumbbell on your hips. Drive your hips up until your body is level from knees to shoulders, squeeze, then lower.|Your glutes.|Arching your lower back at the top. Tuck your chin and ribs down.",
+    "Glute Bridge": "Lie on your back, knees bent, feet flat. Drive your hips up until your body is straight from knees to shoulders, squeeze your bottom, then lower.|Your glutes.|Pushing up with your lower back. Squeeze your bottom first.",
+    "Single-Leg Glute Bridge": "Lie on your back with one foot flat and the other leg straight up or out. Drive your hips up through the planted foot, then lower. Switch legs.|The glute of the planted leg.|Your hips tilting to one side. Keep them level.",
+    "Hip Thrust": "Sit with your upper back against a bench, the padded bar over your hips. Drive your hips up until your body is level from knees to shoulders, squeeze, then lower.|Your glutes.|Arching your lower back at the top. Tuck your chin and ribs down.",
+    "Cable Kickback": "Strap the cable to one ankle and hold the machine. Kick that leg straight back, squeezing your bottom, then bring it forward slowly. Switch legs.|Your glute.|Arching your back to kick higher. Stop where your back stays still.",
+    "Glute Kickback Machine": "Kneel or stand on the machine with one foot on the plate. Push it back and up until your leg is straight, then let it return. Switch legs.|Your glute.|Arching your back. Keep your hips still.",
+    "Abduction Machine": "Sit with the pads on the outside of your knees. Push your knees apart, then let them back together slowly.|The outer side of your glutes.|Letting the weight slam. Control it back.",
+    "Cable Hip Abduction": "Strap the cable to your outside ankle, standing side-on. Lift that leg out to the side, then lower slowly. Switch legs.|The outer side of your glutes.|Leaning away. Stand tall and hold on.",
+    "Banded Abduction": "Put a loop band just above your knees. Sit or lie on your side and push your knees apart against the band, then let them back.|The outer side of your glutes.|Rushing. Hold for a moment at the widest point.",
+    "Sumo Deadlift": "Feet wide, toes out, hands inside your legs on the bar. Chest up, back flat, push the floor apart to stand up, then lower.|Your glutes, thighs and back.|A rounded back. Ask the staff to watch your first sets.",
+
+    "Standing Calf Raise": "Stand with the balls of your feet on the edge, heels hanging. Rise as high as you can, pause, then lower until you feel a stretch.|Your calves.|Bouncing. Pause at the top and the bottom.",
+    "Seated Calf Raise": "Sit with the pad on your knees and the balls of your feet on the edge. Raise your heels as high as you can, then lower all the way.|Your calves, the lower part.|Short bouncing reps. Go all the way up and down.",
+    "Leg Press Calf Raise": "Sit in the leg press with your legs straight and the balls of your feet on the bottom edge. Push the platform with your toes, then let it back.|Your calves.|Bending your knees. Keep your legs straight but not locked.",
+    "Smith Calf Raise": "Stand under the bar with the balls of your feet on a plate. Unhook, rise as high as you can, lower until you feel a stretch, and twist to hook it back.|Your calves.|Bouncing. Pause at the top and bottom.",
+    "Single-Leg Calf Raise": "Stand on one foot on a step, heel hanging, holding something for balance. Rise as high as you can, then lower slowly. Switch.|Your calf.|Leaning on your hand. It's only there for balance.",
+    "Donkey Calf Raise": "Bend forward on the machine with the pad on your hips and the balls of your feet on the edge. Rise up, then lower into a stretch.|Your calves.|Short reps. Go all the way.",
+
+    "Cable Crunch": "Kneel facing a high cable with the rope by your head. Curl your chest down toward your knees, then come back up slowly.|Your stomach muscles (your abs).|Pulling with your arms or sitting back on your heels. Curl your spine.",
+    "Crunch": "Lie on your back, knees bent, hands by your ears. Curl your shoulders off the floor, then lower slowly.|Your abs.|Pulling on your neck. Keep your hands light.",
+    "Decline Sit-Up": "Hook your feet under the pads and lie back. Curl up to sitting, then lower slowly.|Your abs.|Throwing yourself up. Curl up one part at a time.",
+    "Captain's Chair Knee Raise": "Rest your forearms on the pads, back against the pad. Lift your knees up toward your chest, then lower slowly.|Your lower abs.|Swinging your legs. Lift and lower under control.",
+    "Lying Leg Raise": "Lie on your back, hands under your hips. Raise your legs to straight up, then lower them slowly toward the floor.|Your lower abs.|Your lower back arching off the floor. Bend your knees to make it easier.",
+    "Hanging Leg Raise": "Hang from a bar. Lift your legs up in front of you, bending your knees if you need to, then lower slowly.|Your abs.|Swinging. Use the captain's chair until you can hang still.",
+    "Plank": "Forearms on the floor, body straight from head to heels. Hold.|Your abs and your whole middle.|Your hips sagging or sticking up. A straight line, and keep breathing.",
+    "Side Plank": "Lie on your side, up on one forearm, body straight. Lift your hips and hold. Switch sides.|The side of your stomach.|Hips dropping. Do it with your knees down to make it easier.",
+    "Dead Bug": "Lie on your back, arms up, knees bent over your hips. Lower one arm and the opposite leg toward the floor, then switch.|Your abs.|Your lower back lifting off the floor. Go only as low as you can keep it down.",
+    "Ab Wheel": "Kneel and hold the wheel under your shoulders. Roll it forward as far as you can keep your back flat, then roll back.|Your abs.|Your lower back sagging. Roll out only a little at first.",
+    "Pallof Press": "Stand side-on to a cable at chest height, handle at your chest. Press it straight out, hold, and bring it back without letting it twist you. Switch sides.|Your abs, holding against the twist.|Turning toward the cable. That pull is what you're resisting.",
+    "Cable Woodchop": "Stand side-on to a cable set high. Pull the handle down and across your body, turning through your middle, then let it back. Switch sides.|The sides of your stomach.|Pulling with your arms. Turn from your middle.",
+    "Russian Twist": "Sit leaning back, knees bent, feet down or up. Turn your shoulders side to side, touching the floor beside each hip.|The sides of your stomach.|Rounding your back. Sit tall.",
+    "Farmer's Carry": "Pick up a heavy weight in each hand and walk tall, shoulders back, for the time or distance.|Your grip, your traps and your middle.|Leaning or shrugging. Walk tall and slow."
+  };
+  // One movement off the list, by name as typed (moveKey), or null for a
+  // name the list doesn't know: the owner's own names stay his.
+  var MOVE_INFO_BY_KEY = {}, MOVE_ORDER = {};
+  Object.keys(MOVE_INFO).forEach(function (n, i) { MOVE_INFO_BY_KEY[moveKey(n)] = n; MOVE_ORDER[n] = i; });
+  function moveInfo(name) {
+    var n = MOVE_INFO[name] ? name : MOVE_INFO_BY_KEY[moveKey(name)];
+    if (!n) return null;
+    var f = MOVE_INFO[n].split("|"), h = (MOVE_HOW[n] || "").split("|");
+    return { n: n, pat: f[0], kind: f[1], lvl: Number(f[2]), eq: f[3], need: f[4], one: f[5] === "1",
+      steps: h[0] || "", feel: h[1] || "", watch: h[2] || "" };
+  }
   // A name as a key: case, hyphens and stray spacing are not what makes two
   // names different, so "pull-up", "Pull Up" and "pull up " are one movement.
   function moveKey(name) {
@@ -5629,6 +6039,9 @@
   // choices so far as {id: "p" | "s"} — main or helps. Nothing is written
   // until Save, so backing out leaves it as it was.
   var worksFor = null, worksDraft = null;
+  // Swap's sheet (b115): which movement, from which split, and for how long;
+  // and the group Beginner's Add movement is showing.
+  var swapFor = null, swapWhen = "today", mvGroup = "";
   var splitAdding = false;
   // Coach inline editing, same idea: which day is being renamed, which is
   // taking a custom movement, and whether a new day is being named.
@@ -6298,6 +6711,10 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-16.115", t: "Swap, and a list of movements", items: [
+      "The app now knows about 150 common movements: what each works, what you need for it, and how to do it.",
+      "For Beginners, every movement on today\u2019s plan, and every card with nothing logged yet, has Swap: no machine, it\u2019s taken, or it doesn\u2019t feel right, and it shows what works the same muscles the same way, closest first, with sets and reps to match. Swap it just for the day, or from now on, with Undo.",
+      "Add movement, for a Beginner, can find one by what it works: tap Glutes, say, for every glute movement, easiest to learn first." ] },
     { b: "2026-12-15.114", t: "A gym plan for Beginners", items: [
       "Beginner setup now goes on to your training: how many days a week, how long, what you want most, what to work on most, and whether you’ve lifted before.",
       "From your answers it builds your week: the workouts, the days they go on, each movement’s sets and reps, and how many sets each muscle gets a week, with why. Use this plan makes them your splits and your planned week, with Undo.",
@@ -10959,19 +11376,9 @@
   // lists from then on: change, add or take away anything.
   // A movement's kind sets its reps and rest: h a heavy compound, c a
   // compound, i an isolation, l a light one done for higher reps, a abs.
-  var GP_KIND = {
-    "Bench Press": "h", "Back Squat": "h", "Barbell Row": "h", "Overhead Press": "h", "Pull-Up": "h", "Romanian Deadlift": "h",
-    "Incline DB Press": "c", "Machine Chest Press": "c", "Dumbbell Bench Press": "c", "Dip": "c",
-    "Lat Pulldown": "c", "Seated Cable Row": "c", "Chest-Supported Row": "c", "Single-Arm DB Row": "c",
-    "DB Shoulder Press": "c", "Machine Shoulder Press": "c", "Leg Press": "c", "Hack Squat": "c",
-    "Bulgarian Split Squat": "c", "Walking Lunge": "c", "Reverse Lunge": "c", "Goblet Squat": "c", "Hip Thrust": "c",
-    "Cable Fly": "i", "Pec Deck": "i", "Leg Extension": "i", "Seated Leg Curl": "i", "Lying Leg Curl": "i",
-    "Cable Kickback": "i", "Standing Calf Raise": "i", "Seated Calf Raise": "i", "EZ-Bar Curl": "i", "Cable Curl": "i",
-    "Hammer Curl": "i", "Incline DB Curl": "i", "Preacher Curl": "i", "Triceps Pushdown": "i", "Rope Pushdown": "i",
-    "Overhead Triceps Ext": "i", "Skullcrusher": "i",
-    "Lateral Raise": "l", "Cable Lateral Raise": "l", "Rear Delt Fly": "l", "Face Pull": "l", "Abduction Machine": "l",
-    "Cable Crunch": "a", "Hanging Leg Raise": "a", "Plank": "a"
-  };
+  // Each movement's kind, from the movement list (b115): it sets the reps.
+  var GP_KIND = {};
+  Object.keys(MOVE_INFO).forEach(function (n) { GP_KIND[n] = MOVE_INFO[n].split("|")[1]; });
   // Someone new starts on machines, which hold the path for them: the first
   // of these not already in that workout takes a barbell lift's place.
   var GP_NEW = {
@@ -10997,6 +11404,42 @@
     if (w.s.some(function (id) { return id !== "fdelt" && ids.indexOf(id) > -1; })) return 0.5;
     return 0;
   }
+  // The groups a movement mainly works, for Swap and for finding one.
+  function mainGroups(m) {
+    return GP_GROUPS.filter(function (g) { return gpCredit(m, g[0]) === 1; }).map(function (g) { return g[0]; });
+  }
+  // Swap (b115): what else gives the result, closest first. The same
+  // pattern is the same result (a glute bridge for a hip thrust); a
+  // different movement for the same main muscles is close (a cable kickback),
+  // the closer the more of its main muscles it shares. Movements already in
+  // that workout are left out, so a swap never doubles one up. Any reason to
+  // swap — no machine, it's taken, it hurts, you don't like it — gets the same
+  // list (the owner, 2026-12-08).
+  function swapOptions(name, skip) {
+    var me = moveInfo(name), mine = worksOf(name).p, same = [], close = [];
+    if (!mine.length) return [];
+    Object.keys(MOVE_INFO).forEach(function (n) {
+      if (moveKey(n) === moveKey(name) || (skip && skip.indexOf(n) > -1)) return;
+      var o = moveInfo(n), p = worksOf(n).p;
+      // A hold (a wall sit) is no stand-in for reps, except among the abs.
+      if (o.kind === "o" && !(me && (me.kind === "o" || me.kind === "a"))) return;
+      var share = p.filter(function (x) { return mine.indexOf(x) > -1; }).length;
+      var fit = share / (p.length + mine.length - share);
+      var x = { n: n, lvl: o.lvl, fit: fit, home: o.eq === "w" || o.eq === "r" };
+      if (me && o.pat === me.pat) { x.same = true; same.push(x); }
+      else if (share) close.push(x);
+    });
+    var byLvl = function (a, b) { return a.lvl - b.lvl || MOVE_ORDER[a.n] - MOVE_ORDER[b.n]; };
+    // The gym's own first, then what needs nothing or a band, so someone
+    // with no machine free still has a way.
+    var gym = same.filter(function (x) { return !x.home; }).sort(byLvl);
+    var home = same.filter(function (x) { return x.home; }).sort(byLvl);
+    same = gym.slice(0, 4).concat(home.slice(0, 1));
+    same = same.concat(gym.slice(4).concat(home.slice(1)).sort(byLvl)).slice(0, 5);
+    close.sort(function (a, b) { return b.fit - a.fit || byLvl(a, b); });
+    return same.concat(close).slice(0, 7);
+  }
+
   // The workouts, by how many days and what comes first. Each is
   // [name, what it works, [movement, sets]...], written for building muscle
   // with time to spare; the passes in gpBuild() take sets away from there.
@@ -11091,15 +11534,18 @@
   // About 3 minutes a set with its rest, and 5 to warm up.
   function gpMinutes(sets) { return Math.round((5 + 3 * sets) / 5) * 5; }
   function gpReps(m, goal, isNew) {
-    var k = GP_KIND[m] || "i";
-    if (m === "Plank") return "30–45 sec";
+    var k = GP_KIND[m] || "i", mi = moveInfo(m), one = mi && mi.one ? " each side" : "";
+    // With only a band or your body to push against, more reps do the work
+    // a heavier weight would (a glute bridge for a hip thrust).
+    if (mi && k === "c" && (mi.eq === "r" || (mi.eq === "w" && mi.lvl === 1))) k = "l";
+    if (k === "o") return "30–45 sec" + one;
     if (k === "h" && isNew) k = "c";
-    if (goal === "strong") return { h: "4–6", c: "6–8", i: "8–12", l: "12–15", a: "10–15" }[k];
-    return { h: "6–10", c: "8–12", i: "10–15", l: "12–20", a: "10–15" }[k];
+    if (goal === "strong") return { h: "4–6", c: "6–8", i: "8–12", l: "12–15", a: "10–15" }[k] + one;
+    return { h: "6–10", c: "8–12", i: "10–15", l: "12–20", a: "10–15" }[k] + one;
   }
   function gpRest(m, goal) {
     var k = GP_KIND[m] || "i";
-    return { h: goal === "strong" ? "3 min" : "2–3 min", c: "2 min", i: "1–2 min", l: "1–2 min", a: "1 min" }[k];
+    return { h: goal === "strong" ? "3 min" : "2–3 min", c: "2 min", i: "1–2 min", l: "1–2 min", a: "1 min", o: "1 min" }[k];
   }
   // Sets a week per group, from a plan's workouts.
   function gpWeekly(days) {
@@ -11148,7 +11594,7 @@
           if (gpCredit(x.m, over) !== 1) return;
           if (trimmingRest && isFocus(x)) return;
           if (x.sets <= 1 && d.s.length <= 2) return;
-          var iso = "ila".indexOf(GP_KIND[x.m] || "i") > -1 ? 1 : 0;
+          var iso = "ilao".indexOf(GP_KIND[x.m] || "i") > -1 ? 1 : 0;
           // The isolations go first, down to nothing: the big movements carry
           // the workout, and a single set of squats is no way to keep legs.
           // A compound goes under 2 sets only when nothing else is left.
@@ -11173,7 +11619,7 @@
           var floor = isFocus(x) ? 2 : 1;
           if (x.sets <= floor) return;
           // what they want least first, then the small movements, then the last
-          var iso = "ila".indexOf(GP_KIND[x.m] || "i") > -1 ? 1 : 0;
+          var iso = "ilao".indexOf(GP_KIND[x.m] || "i") > -1 ? 1 : 0;
           var score = (isFocus(x) ? 0 : 1000) + iso * 500 + x.sets * 10 + xi;
           if (!pick || score > pick.score) pick = { x: x, score: score };
         });
@@ -11400,10 +11846,16 @@
       list = list.filter(function (x) { return have.indexOf(x.m) > -1; });
     }
     if (list && list.length) {
+      var dd = store.days[key], goal = (gp.ans && gp.ans.goal) || "build", canSwap = key >= TODAY;
       h += '<p class="wp-today-k">' + (key === TODAY ? 'Today' : WEEK_DAYS[parseYmd(key).getDay()]) + ' · ' + esc(pl.c.name) + '</p>' +
         '<ul class="wp-today">' + list.map(function (x) {
           var sets = learn ? Math.min(2, x.sets) : x.sets;
-          return '<li><span>' + esc(x.m) + '</span><b>' + sets + ' × ' + esc(x.reps) + '<em> · rest ' + esc(x.rest) + '</em></b></li>';
+          // Swapped for the day (Just today): the new one, its reps, and what it stands in for.
+          var sw = dd && dd.swaps && dd.swaps[x.m], m = sw || x.m;
+          var reps = sw ? gpReps(sw, goal, gp.isNew) : x.reps, rest = sw ? gpRest(sw, goal) : x.rest;
+          return '<li><div class="wp-tx"><span>' + esc(m) + (sw ? '<em class="wp-for">instead of ' + esc(x.m) + '</em>' : '') + '</span>' +
+            '<b>' + sets + ' × ' + esc(reps) + '<em> · rest ' + esc(rest) + '</em></b></div>' +
+            (canSwap ? '<button class="wp-swap" data-gpswap="' + esc(x.m) + '" data-gpcat="' + esc(pl.c.id) + '" aria-label="Swap ' + esc(m) + '">Swap</button>' : '') + '</li>';
         }).join("") + '</ul>';
     } else if (pl && pl.rest) {
       h += '<p class="wp-today-k">' + (key === TODAY ? 'Today' : WEEK_DAYS[parseYmd(key).getDay()]) + ' · rest day</p>';
@@ -14630,7 +15082,7 @@
         ((store.moves[SPECIAL] || []).length
           ? '<optgroup label="Special days">' + store.moves[SPECIAL].slice().sort().map(opt).join("") + '</optgroup>'
           : '')
-      : (store.moves[activeCat] || []).slice().sort().map(opt).join("");
+      : (store.moves[activeCat] || []).map(function (n) { return (d.swaps && d.swaps[n]) || n; }).sort().map(opt).join("");
 
     var locked = !!d.gymLocked;
     tidySupersets(d);
@@ -14939,7 +15391,9 @@
             '<span>' + (v.sets
               ? v.sets + (v.sets === 1 ? ' set · ' : ' sets · ') + v.reps + ' reps · ' + fmt(v.vol) + ' lb volume'
               : (locked ? 'No sets logged' : '✓ logs a set — tap a logged set to change or remove it')) + '</span>' +
-            (locked ? '' : '<button data-rmlift="' + i + '">Remove</button>') +
+            (locked ? '' : '<span class="lf-btns">' +
+              (isBeginner() && !l.sets.length ? '<button data-swaplift="' + i + '" aria-label="Swap ' + esc(l.movement) + '">Swap</button>' : '') +
+              '<button data-rmlift="' + i + '">Remove</button></span>') +
           '</div>' +
         '</div>' +
       '</article>';
@@ -15025,7 +15479,27 @@
           '<input id="mNew" class="text" placeholder="Name it the way you’ll look for it" ' + (opts ? 'hidden ' : '') +
             'style="height:46px;padding:0 10px;background:var(--surface);border:1px solid var(--rule);border-radius:2px;font-size:15px;width:100%">' +
           '<button class="btn" id="addLift">Add to today</button>' +
-        '</div>';
+        '</div>' + (isBeginner() ? mvFindHtml() : '');
+    // Beginner (b115): a movement found by what it works, not by a name
+    // they'd have to know. Easiest to learn first.
+    function mvFindHtml() {
+      var have = (store.moves[activeCat] || []).concat(d.lifts.map(function (l) { return l.movement; }));
+      var lvl = ["", "Easy to learn", "Some practice", "Advanced"];
+      var list = mvGroup ? Object.keys(MOVE_INFO).filter(function (n) { return mainGroups(n).indexOf(mvGroup) > -1; })
+        // The ones that work it most, alone, first; then easiest to learn.
+        .sort(function (a, b) { return mainGroups(a).length - mainGroups(b).length || moveInfo(a).lvl - moveInfo(b).lvl || MOVE_ORDER[a] - MOVE_ORDER[b]; }) : [];
+      return '<div class="mv-find"><p class="mv-q" id="mvQ">Or find one by what it works</p>' +
+        '<div class="mv-groups" role="group" aria-labelledby="mvQ">' + GP_GROUPS.map(function (g) {
+          return '<button data-mvgroup="' + g[0] + '" aria-pressed="' + (mvGroup === g[0]) + '">' + g[1] + '</button>';
+        }).join("") + '</div>' +
+        (list.length ? '<div class="sw-list">' + list.map(function (n) {
+          var mi = moveInfo(n), on = d.lifts.some(function (l) { return l.movement === n; });
+          return '<button class="sw-opt" data-mvadd="' + esc(n) + '"><b>' + esc(n) + '</b><span class="need">' + esc(mi.need) + '</span>' +
+            '<span class="fit"><span class="k' + (mi.lvl > 1 ? ' close' : '') + '">' + lvl[mi.lvl] + '</span>' +
+            '<span class="sr">' + (on ? 'In today’s workout' : have.indexOf(n) > -1 ? 'On this split' : '') + '</span></span></button>';
+        }).join("") + '</div><p class="est-note">Tap one to add it to today. Not sure how a machine works? Ask the staff: showing you is part of their job.</p>' : '') +
+      '</div>';
+    }
 
     var moved = d.lifts.length
       ? '<p class="sess-stats">' + d.lifts.length + (d.lifts.length === 1 ? ' movement' : ' movements') + ' \u00b7 ' +
@@ -15115,7 +15589,39 @@
       (!locked && (d.lifts.length || d.workoutStart)
         ? '<button class="btn ghost" id="lockDay" style="width:100%">Lock in the day</button>'
         : '') +
-      worksSheetHtml();
+      worksSheetHtml() + swapSheetHtml();
+
+    // Swap (b115): the same results first, closest first, and for how long.
+    // No question about why: no machine, it's taken, it hurts or you don't
+    // like it all get the same list (the owner, 2026-12-08), and one quiet
+    // line says what to do about pain.
+    function swapSheetHtml() {
+      if (!swapFor) return "";
+      var f = swapFor, gp = store.gymPlan, goal = (gp && gp.ans && gp.ans.goal) || "build", isNew = !!(gp && gp.isNew);
+      var pe = gp && gp.days && gp.days[f.cat] ? gp.days[f.cat].filter(function (x) { return x.m === f.name; })[0] : null;
+      var sets = pe ? pe.sets : 3;
+      var opts = swapOptions(f.name, (store.moves[f.cat] || []).concat(d.lifts.map(function (l) { return l.movement; })));
+      var what = listWords(worksOf(f.name).p.map(muscleName)).toLowerCase();
+      var x = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      return '<div class="sheet swap-sheet" id="swapSheet"><div class="sheet-inner">' +
+        '<div class="sh-head"><h2>Swap ' + esc(f.name) + '</h2><button id="swapClose" aria-label="Close">' + x + '</button></div>' +
+        (opts.length
+          ? '<p class="sw-lead">Busy, no equipment, or it doesn’t feel right? These work your ' + esc(what) + ' the same way. Closest first.</p>' +
+            '<div class="sw-when" role="group" aria-label="Swap it"><span>Swap it</span>' +
+              '<button data-swapwhen="today" aria-pressed="' + (swapWhen === "today") + '">' + (key === TODAY ? 'Just today' : 'Just ' + WEEK_DAYS[parseYmd(key).getDay()]) + '</button>' +
+              '<button data-swapwhen="always" aria-pressed="' + (swapWhen === "always") + '">From now on</button></div>' +
+            '<div class="sw-list">' + opts.map(function (o) {
+              var mi = moveInfo(o.n);
+              return '<button class="sw-opt" data-swapto="' + esc(o.n) + '"><b>' + esc(o.n) + '</b><span class="need">' + esc(mi.need) + '</span>' +
+                '<span class="fit"><span class="k' + (o.same ? '' : ' close') + '">' + (o.same ? 'Same result' : 'Close') + '</span>' +
+                '<span class="sr">' + sets + ' × ' + esc(gpReps(o.n, goal, isNew)) + '</span></span></button>';
+            }).join("") + '</div>' +
+            '<p class="sw-keep">Each keeps your ' + sets + (sets === 1 ? ' set' : ' sets') + '. The lighter ones get more reps instead.</p>'
+          : '<p class="sw-lead">The movement list doesn’t know ' + esc(f.name) + ', so it can’t say what’s like it. You can add any movement under Add movement.</p>') +
+        '<p class="est-note">Sets already logged as ' + esc(f.name) + ' stay as ' + esc(f.name) + '. If a movement hurts, stop it; pain that’s sharp or still there the next day is worth a doctor or physio.</p>' +
+        '<div class="sheet-actions"><button class="btn ghost" id="swapKeep">Keep ' + esc(f.name) + '</button></div>' +
+      '</div></div>';
+    }
 
     // What a movement works, said by tapping muscles: once for the main one,
     // again for one that helps (counts half), again to take it off. Drawn
@@ -15257,6 +15763,91 @@
         });
       });
     }
+    // Swap (b115): opened from the plan's list or a card with nothing logged.
+    view.querySelectorAll("[data-gpswap]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        swapFor = { name: b.dataset.gpswap, cat: b.dataset.gpcat }; swapWhen = "today"; render();
+      });
+    });
+    view.querySelectorAll("[data-swaplift]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var lf = d.lifts[Number(b.dataset.swaplift)];
+        if (!lf) return;
+        swapFor = { name: lf.movement, cat: lf.cat }; swapWhen = "today"; render();
+      });
+    });
+    var sSheet = document.getElementById("swapSheet");
+    if (sSheet) {
+      var shutSwap = function () { swapFor = null; render(); };
+      sSheet.addEventListener("click", function (e) { if (e.target === sSheet) shutSwap(); });
+      document.getElementById("swapClose").addEventListener("click", shutSwap);
+      document.getElementById("swapKeep").addEventListener("click", shutSwap);
+      sSheet.querySelectorAll("[data-swapwhen]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          swapWhen = b.dataset.swapwhen;
+          sSheet.querySelectorAll("[data-swapwhen]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        });
+      });
+      sSheet.querySelectorAll("[data-swapto]").forEach(function (b) {
+        b.addEventListener("click", function () { doSwap(b.dataset.swapto); });
+      });
+    }
+    // Just today is the day's (d.swaps), and the plan's list shows it in
+    // the old one's place; From now on changes the split's list and the
+    // plan's sets and reps. Either way a card for it today with nothing on it
+    // yet takes the new name, and sets already logged keep theirs (rule 7).
+    function doSwap(to) {
+      var f = swapFor, when = swapWhen, gp = store.gymPlan;
+      var goal = (gp && gp.ans && gp.ans.goal) || "build", isNew = !!(gp && gp.isNew);
+      var wasMoves = store.moves[f.cat] ? store.moves[f.cat].slice() : null;
+      var wasPlan = gp ? JSON.stringify(gp) : null, wasSwaps = d.swaps ? JSON.stringify(d.swaps) : null;
+      var card = null;
+      d.lifts.forEach(function (l) {
+        if (!card && l.cat === f.cat && moveKey(l.movement) === moveKey(f.name) && !l.sets.length) card = l;
+      });
+      if (card) card.movement = to;
+      if (when === "always") {
+        var ml = store.moves[f.cat] || (store.moves[f.cat] = []), at = ml.indexOf(f.name);
+        if (ml.indexOf(to) > -1) { if (at > -1) ml.splice(at, 1); }
+        else if (at > -1) ml.splice(at, 1, to); else ml.push(to);
+        if (gp && gp.days && gp.days[f.cat]) gp.days[f.cat].forEach(function (x) {
+          if (x.m === f.name) { x.m = to; x.reps = gpReps(to, goal, isNew); x.rest = gpRest(to, goal); }
+        });
+        if (d.swaps) { delete d.swaps[f.name]; if (!Object.keys(d.swaps).length) delete d.swaps; }
+      } else {
+        d.swaps = d.swaps || {};
+        d.swaps[f.name] = to;
+      }
+      swapFor = null;
+      touch(key); save(); render();
+      // When first, so the toast says it before it runs out of room.
+      offerUndo((when === "always" ? "From now on: " : key === TODAY ? "Today: " : WEEK_DAYS[parseYmd(key).getDay()] + ": ") +
+        to + " for " + f.name, function () {
+        if (wasMoves) store.moves[f.cat] = wasMoves; else delete store.moves[f.cat];
+        if (wasPlan) store.gymPlan = JSON.parse(wasPlan);
+        if (wasSwaps) d.swaps = JSON.parse(wasSwaps); else delete d.swaps;
+        if (card && card.movement === to && !card.sets.length) card.movement = f.name;
+        save(); render();
+      });
+    }
+    // Beginner's Add movement, by what it works.
+    view.querySelectorAll("[data-mvgroup]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        mvGroup = mvGroup === b.dataset.mvgroup ? "" : b.dataset.mvgroup;
+        render(); showGymWay();
+      });
+    });
+    view.querySelectorAll("[data-mvadd]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var name = b.dataset.mvadd, mlist = store.moves[activeCat] || (store.moves[activeCat] = []);
+        if ((activeCat === SPECIAL ? allMoves() : mlist).indexOf(name) === -1) mlist.push(name);
+        d.lifts.push({ id: uid(), cat: activeCat, movement: name, sets: [] });
+        stampGym(key, d);
+        touch(key); save(); render();
+        showGymWay();
+        notify("Added " + name + " to " + (key === TODAY ? "today" : WEEK_DAYS[parseYmd(key).getDay()]));
+      });
+    });
     view.querySelectorAll("[data-gymclose]").forEach(function (b) {
       b.addEventListener("click", function () { gymWay = null; gymEdit = false; render(); });
     });
@@ -15411,7 +16002,9 @@
         var mlist = store.moves[activeCat] || (store.moves[activeCat] = []);
         // A special day keeps only the movements no split already has.
         var known = activeCat === SPECIAL ? allMoves() : mlist;
-        if (known.indexOf(name) === -1) mlist.push(name);
+        // A movement swapped in for the day is the day's, not the list's.
+        var swappedIn = d.swaps && Object.keys(d.swaps).some(function (k) { return d.swaps[k] === name; });
+        if (known.indexOf(name) === -1 && !swappedIn) mlist.push(name);
         d.lifts.push({ id: uid(), cat: activeCat, movement: name, sets: [] });
         stampGym(key, d);
         touch(key); save(); render();
