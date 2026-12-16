@@ -871,6 +871,53 @@
   .beg-why { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
   .beg-why p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ink); }
   .beg-why p:last-child { margin: 0; }
+  /* Beginner's gym plan (b114): the week as rows, a day opening on its
+     movements, the sets each muscle gets as bars, and the plan's line on
+     the Gym tab. */
+  .wp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wp-chips span { padding: 4px 10px; border: 1px solid var(--rule-hard); border-radius: 999px; font-size: 13px; color: var(--ink); }
+  .wp-week { display: flex; flex-direction: column; border: 1px solid var(--rule-hard); border-radius: 16px; overflow: hidden; }
+  .wp-week > * + * { border-top: 1px solid var(--rule); }
+  .wp-row {
+    display: grid; grid-template-columns: 40px 30px 1fr 20px; align-items: center; gap: 8px; width: 100%;
+    min-height: 52px; padding: 8px 12px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left;
+  }
+  .wp-row.is-rest { color: var(--ink-2); }
+  .wp-dow { font-family: var(--font-num); font-size: 12px; font-weight: 700; color: var(--ink-2); }
+  .wp-tag {
+    width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+    border: 1.5px solid var(--ink-3); font-family: var(--font-num); font-size: 12px; font-weight: 700; color: var(--ink-2);
+  }
+  .wp-row:not(.is-rest) .wp-tag { background: var(--catcolor); border-color: var(--catcolor); color: var(--on-accent); }
+  .wp-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; }
+  .wp-what b { font-weight: 700; }
+  .wp-what span { font-size: 13px; color: var(--ink-2); }
+  .wp-chev { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2; transition: transform .15s; }
+  .wp-row[aria-expanded="true"] .wp-chev { transform: rotate(180deg); }
+  .wp-moves { list-style: none; margin: 0; padding: 0 12px 10px 90px; display: flex; flex-direction: column; }
+  .wp-moves li, .wp-today li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--ink); }
+  .wp-moves li + li, .wp-today li + li { border-top: 1px solid var(--rule); }
+  .wp-moves b, .wp-today b { font-family: var(--font-num); font-size: 13px; color: var(--ink); white-space: nowrap; }
+  .wp-bars { display: flex; flex-direction: column; gap: 6px; }
+  .wp-bar { display: grid; grid-template-columns: 96px 1fr 34px; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+  .wp-bar b { font-family: var(--font-num); font-size: 13px; text-align: right; color: var(--ink-2); }
+  .wp-bar.is-grow span:first-child { font-weight: 700; }
+  .wp-track {
+    position: relative; height: 10px; border-radius: 6px; background: var(--surface-2);
+    background-image: linear-gradient(var(--rule-hard), var(--rule-hard)), linear-gradient(var(--rule-hard), var(--rule-hard));
+    background-size: 1px 100%, 1px 100%; background-position: 41.67% 0, 83.33% 0; background-repeat: no-repeat;
+  }
+  .wp-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--ink-3); }
+  .wp-bar.is-grow .wp-track i { background: var(--accent); }
+  .wp-notes { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 16px; }
+  .wp-notes p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  .wp-line { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .wp-line > p, .wp-line .beg-head p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+  .wp-line > p span, .wp-line .beg-head p span { display: block; font-size: 13px; color: var(--ink-2); }
+  .wp-today-k { margin: 0; font-family: var(--font-num); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+  .wp-today { list-style: none; margin: 0; padding: 0; }
+  .wp-today em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--ink-2); }
+  #pfGpAgain { align-self: flex-start; padding: 0; }
   .pf-dob { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); }
   .pf-link {
     min-height: 44px; min-width: 44px; padding: 0 6px; background: none; border: 0;
@@ -5116,7 +5163,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-15.113";
+  var BUILD = "2026-12-15.114";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6251,6 +6298,11 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-15.114", t: "A gym plan for Beginners", items: [
+      "Beginner setup now goes on to your training: how many days a week, how long, what you want most, what to work on most, and whether you’ve lifted before.",
+      "From your answers it builds your week: the workouts, the days they go on, each movement’s sets and reps, and how many sets each muscle gets a week, with why. Use this plan makes them your splits and your planned week, with Undo.",
+      "On the Gym tab, a Beginner sees the plan and the day’s sets and reps under the planned week, and can build a plan or change it from there.",
+      "New to lifting? The first 2 weeks are learning weeks: 2 lighter sets of each movement, mostly on machines." ] },
     { b: "2026-12-15.113", t: "Beginner, fixed up", items: [
       "In kilograms, Beginner\u2019s numbers now say kilograms: before, a plan by a date showed pounds with \u201ckg\u201d after them, and saved the goal weight wrong. If you set one up in kilograms on the last update, open Settings \u2192 You and check your goal weight.",
       "When no date is safe for the whole amount, Beginner says the most that is, with a button that fills it in, and why there\u2019s so little room.",
@@ -10894,6 +10946,470 @@
           ' about ' + begAmt(Math.abs(aim) * 7 / 3500, kg) + ' a week.') + '</p>' +
       '<p>Protein: ' + per + ' g for every ' + unit + ' ' + (r.byGoal ? 'of the weight you’re going to' : 'you weigh') + ', which helps keep and build muscle.</p>';
   }
+  // ----- Beginner's gym plan (b114) -----
+  // Setup's training questions — days, time, goal, what to work on most,
+  // the rest of you, lifted before — become a week of splits with sets and
+  // reps. The framework is the one the owner checked against his own four
+  // people (2026-12-07): sets a week per muscle, each about twice a week;
+  // 15–20 for what they want to grow, less for the rest, about a third of
+  // that (6–8) to keep a muscle; time caps the sets in a workout; and no muscle
+  // past about 20 a week by default, since past it more sets add little
+  // (the owner's "it's optimal", 2026-12-12). Helpers count half, as on the
+  // recovery map (b88). Everything it makes is the user's own splits and
+  // lists from then on: change, add or take away anything.
+  // A movement's kind sets its reps and rest: h a heavy compound, c a
+  // compound, i an isolation, l a light one done for higher reps, a abs.
+  var GP_KIND = {
+    "Bench Press": "h", "Back Squat": "h", "Barbell Row": "h", "Overhead Press": "h", "Pull-Up": "h", "Romanian Deadlift": "h",
+    "Incline DB Press": "c", "Machine Chest Press": "c", "Dumbbell Bench Press": "c", "Dip": "c",
+    "Lat Pulldown": "c", "Seated Cable Row": "c", "Chest-Supported Row": "c", "Single-Arm DB Row": "c",
+    "DB Shoulder Press": "c", "Machine Shoulder Press": "c", "Leg Press": "c", "Hack Squat": "c",
+    "Bulgarian Split Squat": "c", "Walking Lunge": "c", "Reverse Lunge": "c", "Goblet Squat": "c", "Hip Thrust": "c",
+    "Cable Fly": "i", "Pec Deck": "i", "Leg Extension": "i", "Seated Leg Curl": "i", "Lying Leg Curl": "i",
+    "Cable Kickback": "i", "Standing Calf Raise": "i", "Seated Calf Raise": "i", "EZ-Bar Curl": "i", "Cable Curl": "i",
+    "Hammer Curl": "i", "Incline DB Curl": "i", "Preacher Curl": "i", "Triceps Pushdown": "i", "Rope Pushdown": "i",
+    "Overhead Triceps Ext": "i", "Skullcrusher": "i",
+    "Lateral Raise": "l", "Cable Lateral Raise": "l", "Rear Delt Fly": "l", "Face Pull": "l", "Abduction Machine": "l",
+    "Cable Crunch": "a", "Hanging Leg Raise": "a", "Plank": "a"
+  };
+  // Someone new starts on machines, which hold the path for them: the first
+  // of these not already in that workout takes a barbell lift's place.
+  var GP_NEW = {
+    "Bench Press": ["Machine Chest Press", "Dumbbell Bench Press"], "Back Squat": ["Leg Press", "Hack Squat", "Goblet Squat"],
+    "Barbell Row": ["Chest-Supported Row", "Seated Cable Row"], "Overhead Press": ["Machine Shoulder Press", "DB Shoulder Press"],
+    "Pull-Up": ["Lat Pulldown", "Seated Cable Row"], "Dip": ["Machine Chest Press", "Dumbbell Bench Press"]
+  };
+  // The bars: the app's sixteen muscles in ten groups a beginner knows. A
+  // press's front shoulders are left off Shoulders, as the scenarios were:
+  // pressing covers them, and counting them would cut the raises that grow
+  // the side of the shoulder.
+  var GP_GROUPS = [["chest", "Chest", ["chest"]], ["back", "Back", ["lats", "upback"]], ["shoulders", "Shoulders", ["fdelt", "sdelt", "rdelt"]],
+    ["biceps", "Biceps", ["biceps"]], ["triceps", "Triceps", ["triceps"]], ["quads", "Quads", ["quads"]],
+    ["hams", "Hamstrings", ["hams"]], ["glutes", "Glutes", ["glutes"]], ["calves", "Calves", ["calves"]], ["abs", "Core", ["abs"]]];
+  var GP_UPPER = ["chest", "back", "shoulders", "biceps", "triceps"], GP_LOWER = ["quads", "hams", "glutes", "calves"];
+  function gpCredit(m, g) {
+    var w = worksOf(m), ids = null;
+    GP_GROUPS.forEach(function (x) { if (x[0] === g) ids = x[2]; });
+    if (!ids) return 0;
+    // An incline press is chest and front shoulders; it is a chest movement.
+    if (g === "shoulders" && w.p.indexOf("chest") > -1) ids = ["sdelt", "rdelt"];
+    if (w.p.some(function (id) { return ids.indexOf(id) > -1; })) return 1;
+    if (w.s.some(function (id) { return id !== "fdelt" && ids.indexOf(id) > -1; })) return 0.5;
+    return 0;
+  }
+  // The workouts, by how many days and what comes first. Each is
+  // [name, what it works, [movement, sets]...], written for building muscle
+  // with time to spare; the passes in gpBuild() take sets away from there.
+  // `at` is the days of the week (0 Sunday), rest days spread between.
+  var GP_T = {
+    all: {
+      2: { title: "Full body, 2 days", at: [1, 4], d: [
+        ["Full A", "", [["Back Squat", 3], ["Bench Press", 3], ["Lat Pulldown", 3], ["Romanian Deadlift", 3], ["DB Shoulder Press", 2], ["Cable Curl", 2], ["Triceps Pushdown", 2], ["Cable Crunch", 2]]],
+        ["Full B", "", [["Leg Press", 3], ["Incline DB Press", 3], ["Seated Cable Row", 3], ["Seated Leg Curl", 3], ["Lateral Raise", 3], ["Hip Thrust", 2], ["Hammer Curl", 2]]]] },
+      3: { title: "Full body, 3 days", at: [1, 3, 5], d: [
+        ["Full A", "", [["Back Squat", 3], ["Bench Press", 3], ["Lat Pulldown", 3], ["Seated Leg Curl", 2], ["Lateral Raise", 3], ["Cable Curl", 2], ["Triceps Pushdown", 2]]],
+        ["Full B", "", [["Romanian Deadlift", 3], ["Incline DB Press", 3], ["Seated Cable Row", 3], ["Walking Lunge", 2], ["DB Shoulder Press", 2], ["Overhead Triceps Ext", 2], ["Cable Crunch", 2]]],
+        ["Full C", "", [["Leg Press", 3], ["Machine Chest Press", 3], ["Chest-Supported Row", 3], ["Hip Thrust", 2], ["Lateral Raise", 3], ["Hammer Curl", 2], ["Standing Calf Raise", 2]]]] },
+      4: { title: "Upper and lower, 4 days", at: [1, 2, 4, 5], d: [
+        ["Upper A", "", [["Bench Press", 3], ["Lat Pulldown", 3], ["Incline DB Press", 3], ["Seated Cable Row", 3], ["Lateral Raise", 3], ["Cable Curl", 2], ["Triceps Pushdown", 2]]],
+        ["Lower A", "", [["Back Squat", 4], ["Romanian Deadlift", 3], ["Leg Extension", 3], ["Seated Leg Curl", 3], ["Standing Calf Raise", 3], ["Cable Crunch", 2]]],
+        ["Upper B", "", [["Machine Chest Press", 3], ["Chest-Supported Row", 3], ["DB Shoulder Press", 3], ["Lat Pulldown", 3], ["Rear Delt Fly", 2], ["Hammer Curl", 2], ["Overhead Triceps Ext", 2]]],
+        ["Lower B", "", [["Leg Press", 3], ["Hip Thrust", 3], ["Bulgarian Split Squat", 3], ["Lying Leg Curl", 3], ["Seated Calf Raise", 3], ["Hanging Leg Raise", 2]]]] },
+      5: { title: "Whole body, 5 days", at: [1, 2, 4, 5, 6], d: [
+        ["Upper", "heavier", [["Bench Press", 4], ["Barbell Row", 4], ["Overhead Press", 3], ["Lat Pulldown", 3], ["Lateral Raise", 2], ["Cable Curl", 2], ["Triceps Pushdown", 2]]],
+        ["Lower", "heavier", [["Back Squat", 4], ["Romanian Deadlift", 3], ["Leg Press", 3], ["Seated Leg Curl", 3], ["Standing Calf Raise", 3], ["Cable Crunch", 3]]],
+        ["Push", "", [["Incline DB Press", 4], ["Dip", 3], ["Cable Fly", 3], ["Lateral Raise", 4], ["Overhead Triceps Ext", 3]]],
+        ["Pull", "", [["Pull-Up", 4], ["Seated Cable Row", 3], ["Chest-Supported Row", 3], ["Rear Delt Fly", 3], ["EZ-Bar Curl", 3], ["Hammer Curl", 2]]],
+        ["Legs", "", [["Hack Squat", 4], ["Bulgarian Split Squat", 3], ["Leg Extension", 3], ["Lying Leg Curl", 3], ["Seated Calf Raise", 3], ["Hanging Leg Raise", 2]]]] },
+      6: { title: "Push, pull, legs, 6 days", at: [1, 2, 3, 4, 5, 6], d: [
+        ["Push A", "", [["Bench Press", 4], ["Incline DB Press", 3], ["Lateral Raise", 4], ["Overhead Triceps Ext", 3], ["Cable Crunch", 2]]],
+        ["Pull A", "", [["Lat Pulldown", 4], ["Barbell Row", 3], ["Rear Delt Fly", 3], ["EZ-Bar Curl", 3], ["Hammer Curl", 2]]],
+        ["Legs A", "", [["Back Squat", 4], ["Romanian Deadlift", 3], ["Leg Extension", 3], ["Seated Leg Curl", 3], ["Standing Calf Raise", 3]]],
+        ["Push B", "", [["DB Shoulder Press", 3], ["Machine Chest Press", 3], ["Cable Fly", 3], ["Cable Lateral Raise", 3], ["Triceps Pushdown", 3]]],
+        ["Pull B", "", [["Pull-Up", 3], ["Seated Cable Row", 3], ["Face Pull", 3], ["Incline DB Curl", 3], ["Hanging Leg Raise", 2]]],
+        ["Legs B", "", [["Leg Press", 4], ["Hip Thrust", 3], ["Walking Lunge", 3], ["Lying Leg Curl", 3], ["Seated Calf Raise", 3]]]] }
+    },
+    upper: {
+      2: { title: "Upper body, 2 days", at: [1, 4], d: [
+        ["Full A", "upper first", [["Bench Press", 3], ["Lat Pulldown", 3], ["DB Shoulder Press", 3], ["Seated Cable Row", 3], ["Lateral Raise", 2], ["Cable Curl", 2], ["Triceps Pushdown", 2], ["Leg Press", 2]]],
+        ["Full B", "upper first", [["Incline DB Press", 3], ["Chest-Supported Row", 3], ["Machine Chest Press", 2], ["Lat Pulldown", 2], ["Lateral Raise", 3], ["Hammer Curl", 2], ["Overhead Triceps Ext", 2], ["Romanian Deadlift", 2]]]] },
+      3: { title: "Upper body, 3 days", at: [1, 3, 5], d: [
+        ["Full A", "upper first", [["Bench Press", 3], ["Lat Pulldown", 3], ["Lateral Raise", 3], ["Cable Curl", 2], ["Triceps Pushdown", 2], ["Leg Press", 3], ["Seated Leg Curl", 2]]],
+        ["Full B", "upper first", [["Incline DB Press", 3], ["Seated Cable Row", 3], ["DB Shoulder Press", 2], ["Rear Delt Fly", 2], ["Hammer Curl", 2], ["Overhead Triceps Ext", 2], ["Romanian Deadlift", 3]]],
+        ["Full C", "upper first", [["Machine Chest Press", 3], ["Chest-Supported Row", 3], ["Lateral Raise", 3], ["EZ-Bar Curl", 2], ["Rope Pushdown", 2], ["Bulgarian Split Squat", 2], ["Cable Crunch", 2]]]] },
+      4: { title: "Upper body, 4 days", at: [1, 2, 4, 6], d: [
+        ["Upper A", "chest & back", [["Bench Press", 4], ["Lat Pulldown", 4], ["Incline DB Press", 3], ["Seated Cable Row", 3], ["Cable Curl", 2], ["Triceps Pushdown", 2]]],
+        ["Lower", "", [["Back Squat", 3], ["Romanian Deadlift", 3], ["Leg Extension", 2], ["Seated Leg Curl", 2], ["Standing Calf Raise", 2], ["Cable Crunch", 2]]],
+        ["Upper B", "shoulders & arms", [["DB Shoulder Press", 3], ["Lateral Raise", 4], ["Rear Delt Fly", 3], ["EZ-Bar Curl", 3], ["Overhead Triceps Ext", 3], ["Hammer Curl", 2]]],
+        ["Full", "upper first", [["Machine Chest Press", 3], ["Chest-Supported Row", 3], ["Cable Lateral Raise", 3], ["Rope Pushdown", 2], ["Incline DB Curl", 2], ["Leg Press", 3]]]] },
+      5: { title: "Upper body, 5 days", at: [1, 2, 3, 5, 6], d: [
+        ["Push", "", [["Bench Press", 4], ["Incline DB Press", 3], ["Cable Fly", 2], ["Lateral Raise", 4], ["Overhead Triceps Ext", 3]]],
+        ["Pull", "", [["Lat Pulldown", 4], ["Seated Cable Row", 3], ["Chest-Supported Row", 3], ["Rear Delt Fly", 3], ["EZ-Bar Curl", 3]]],
+        ["Lower", "", [["Back Squat", 3], ["Romanian Deadlift", 3], ["Leg Extension", 2], ["Seated Leg Curl", 2], ["Standing Calf Raise", 2], ["Cable Crunch", 2]]],
+        ["Upper", "", [["Machine Chest Press", 3], ["Single-Arm DB Row", 3], ["DB Shoulder Press", 3], ["Lat Pulldown", 3], ["Triceps Pushdown", 2], ["Cable Curl", 2]]],
+        ["Shoulders & arms", "", [["Cable Lateral Raise", 4], ["Face Pull", 3], ["Hammer Curl", 3], ["Rope Pushdown", 3], ["Incline DB Curl", 2], ["Skullcrusher", 2]]]] },
+      6: { title: "Upper body, 6 days", at: [1, 2, 3, 4, 5, 6], d: [
+        ["Push A", "chest, shoulders, triceps", [["Incline DB Press", 4], ["Machine Chest Press", 3], ["Lateral Raise", 3], ["Overhead Triceps Ext", 3], ["Cable Crunch", 2]]],
+        ["Pull A", "back, rear shoulders, biceps", [["Lat Pulldown", 4], ["Chest-Supported Row", 4], ["Rear Delt Fly", 3], ["Cable Curl", 3]]],
+        ["Shoulders & arms A", "legs kept", [["DB Shoulder Press", 3], ["Lateral Raise", 2], ["Hammer Curl", 3], ["Triceps Pushdown", 3], ["Leg Press", 3]]],
+        ["Push B", "", [["Dumbbell Bench Press", 4], ["Cable Fly", 3], ["Cable Lateral Raise", 3], ["Skullcrusher", 3], ["Hanging Leg Raise", 2]]],
+        ["Pull B", "", [["Pull-Up", 4], ["Seated Cable Row", 4], ["Face Pull", 3], ["Incline DB Curl", 3]]],
+        ["Shoulders & arms B", "legs kept", [["Machine Shoulder Press", 3], ["Lateral Raise", 2], ["Preacher Curl", 3], ["Rope Pushdown", 3], ["Seated Leg Curl", 3]]]] }
+    },
+    lower: {
+      2: { title: "Lower body & glutes, 2 days", at: [1, 4], d: [
+        ["Full A", "lower first", [["Hip Thrust", 3], ["Back Squat", 3], ["Seated Leg Curl", 3], ["Abduction Machine", 2], ["Lat Pulldown", 3], ["Machine Chest Press", 3], ["Lateral Raise", 2]]],
+        ["Full B", "lower first", [["Romanian Deadlift", 3], ["Bulgarian Split Squat", 3], ["Leg Press", 3], ["Cable Kickback", 2], ["Seated Cable Row", 3], ["DB Shoulder Press", 2], ["Standing Calf Raise", 2]]]] },
+      3: { title: "Lower body & glutes, 3 days", at: [1, 3, 5], d: [
+        ["Full A", "lower first", [["Hip Thrust", 3], ["Back Squat", 3], ["Seated Leg Curl", 3], ["Lat Pulldown", 3], ["Machine Chest Press", 3], ["Lateral Raise", 2]]],
+        ["Full B", "lower first", [["Romanian Deadlift", 3], ["Bulgarian Split Squat", 3], ["Abduction Machine", 3], ["Seated Cable Row", 3], ["DB Shoulder Press", 2], ["Cable Crunch", 2]]],
+        ["Full C", "lower first", [["Leg Press", 3], ["Walking Lunge", 3], ["Cable Kickback", 3], ["Lying Leg Curl", 2], ["Lat Pulldown", 2], ["Incline DB Press", 3], ["Standing Calf Raise", 2]]]] },
+      4: { title: "Lower body & glutes, 4 days", at: [1, 2, 4, 6], d: [
+        ["Lower A", "glutes & hamstrings", [["Hip Thrust", 4], ["Romanian Deadlift", 3], ["Bulgarian Split Squat", 3], ["Seated Leg Curl", 3], ["Abduction Machine", 3]]],
+        ["Upper", "", [["Lat Pulldown", 3], ["Incline DB Press", 3], ["Seated Cable Row", 3], ["DB Shoulder Press", 2], ["Lateral Raise", 3], ["Triceps Pushdown", 1], ["Cable Curl", 1]]],
+        ["Lower B", "quads & glutes", [["Leg Press", 4], ["Walking Lunge", 3], ["Leg Extension", 3], ["Cable Kickback", 3], ["Standing Calf Raise", 3]]],
+        ["Full", "glutes first", [["Hip Thrust", 3], ["Reverse Lunge", 3], ["Seated Leg Curl", 3], ["Lat Pulldown", 3], ["Machine Chest Press", 3]]]] },
+      5: { title: "Lower body & glutes, 5 days", at: [1, 2, 3, 5, 6], d: [
+        ["Lower A", "glutes & hamstrings", [["Hip Thrust", 4], ["Romanian Deadlift", 3], ["Seated Leg Curl", 3], ["Abduction Machine", 3], ["Cable Crunch", 2]]],
+        ["Upper A", "", [["Lat Pulldown", 3], ["Incline DB Press", 3], ["Seated Cable Row", 3], ["Lateral Raise", 3], ["Triceps Pushdown", 2], ["Cable Curl", 2]]],
+        ["Lower B", "quads & glutes", [["Back Squat", 3], ["Bulgarian Split Squat", 3], ["Leg Extension", 3], ["Cable Kickback", 3], ["Standing Calf Raise", 3]]],
+        ["Upper B", "", [["Machine Chest Press", 3], ["Chest-Supported Row", 3], ["DB Shoulder Press", 3], ["Rear Delt Fly", 2], ["Hammer Curl", 2], ["Overhead Triceps Ext", 2]]],
+        ["Lower C", "glutes first", [["Hip Thrust", 3], ["Leg Press", 3], ["Walking Lunge", 3], ["Lying Leg Curl", 3], ["Seated Calf Raise", 2]]]] },
+      6: { title: "Lower body & glutes, 6 days", at: [1, 2, 3, 4, 5, 6], d: [
+        ["Lower A", "glutes & hamstrings", [["Hip Thrust", 4], ["Romanian Deadlift", 3], ["Seated Leg Curl", 3], ["Abduction Machine", 2], ["Cable Crunch", 2]]],
+        ["Upper A", "", [["Lat Pulldown", 3], ["Incline DB Press", 3], ["Seated Cable Row", 3], ["Lateral Raise", 3], ["Cable Curl", 2], ["Triceps Pushdown", 2]]],
+        ["Lower B", "quads", [["Back Squat", 3], ["Leg Extension", 3], ["Lying Leg Curl", 3], ["Standing Calf Raise", 3], ["Hanging Leg Raise", 2]]],
+        ["Upper B", "", [["Machine Chest Press", 3], ["Chest-Supported Row", 3], ["DB Shoulder Press", 3], ["Rear Delt Fly", 2], ["Hammer Curl", 2], ["Overhead Triceps Ext", 2]]],
+        ["Lower C", "glutes & quads", [["Bulgarian Split Squat", 3], ["Leg Press", 3], ["Cable Kickback", 2], ["Seated Leg Curl", 3], ["Seated Calf Raise", 3]]],
+        ["Full", "glutes first", [["Hip Thrust", 3], ["Leg Extension", 2], ["Lat Pulldown", 3], ["Dumbbell Bench Press", 3], ["Lateral Raise", 2]]]] }
+    }
+  };
+  var GP_TIMES = [["30", "30 min"], ["45", "45 min"], ["60", "1 hour"], ["90", "1½ hours"], ["120", "2 hours"], ["ns", "Not sure"]];
+  var GP_GOALS = [["build", "Build muscle"], ["keep", "Keep my muscle"], ["strong", "Get stronger"], ["fat", "Lose fat"]];
+  var GP_FOCI = [["all", "All over"], ["upper", "Upper body"], ["lower", "Lower body & glutes"]];
+  function gpTimeName(t) { for (var i = 0; i < GP_TIMES.length; i++) if (GP_TIMES[i][0] === String(t)) return GP_TIMES[i][1]; return "1 hour"; }
+  // About 3 minutes a set with its rest, and 5 to warm up.
+  function gpMinutes(sets) { return Math.round((5 + 3 * sets) / 5) * 5; }
+  function gpReps(m, goal, isNew) {
+    var k = GP_KIND[m] || "i";
+    if (m === "Plank") return "30–45 sec";
+    if (k === "h" && isNew) k = "c";
+    if (goal === "strong") return { h: "4–6", c: "6–8", i: "8–12", l: "12–15", a: "10–15" }[k];
+    return { h: "6–10", c: "8–12", i: "10–15", l: "12–20", a: "10–15" }[k];
+  }
+  function gpRest(m, goal) {
+    var k = GP_KIND[m] || "i";
+    return { h: goal === "strong" ? "3 min" : "2–3 min", c: "2 min", i: "1–2 min", l: "1–2 min", a: "1 min" }[k];
+  }
+  // Sets a week per group, from a plan's workouts.
+  function gpWeekly(days) {
+    var t = {};
+    GP_GROUPS.forEach(function (g) { t[g[0]] = 0; });
+    days.forEach(function (d) {
+      d.s.forEach(function (x) { GP_GROUPS.forEach(function (g) { t[g[0]] += x.sets * gpCredit(x.m, g[0]); }); });
+    });
+    return t;
+  }
+  // a: { days, time, goal, focus, rest, lifted }. Returns the plan, or null
+  // while an answer is missing.
+  function gpBuild(a) {
+    var n = a.days === "ns" ? 3 : Number(a.days);
+    if (!(n >= 2 && n <= 6) || !a.time || !a.goal || !a.lifted) return null;
+    var focus = a.goal === "keep" ? "all" : a.focus;
+    if (!focus || (focus !== "all" && !a.rest)) return null;
+    var isNew = a.lifted === "new", t = GP_T[focus][n];
+    var days = t.d.map(function (d, i) {
+      var s = d[2].map(function (x) { return { m: x[0], sets: x[1] }; });
+      if (isNew) s.forEach(function (x) {
+        var alts = GP_NEW[x.m];
+        if (!alts) return;
+        for (var j = 0; j < alts.length; j++) {
+          if (!s.some(function (y) { return y.m === alts[j]; })) { x.m = alts[j]; break; }
+        }
+      });
+      return { n: d[0], sub: d[1], dow: t.at[i], s: s };
+    });
+    var grow = focus === "upper" ? GP_UPPER : focus === "lower" ? GP_LOWER : [];
+    function isFocus(x) { return grow.some(function (g) { return gpCredit(x.m, g) === 1; }); }
+    // 1. What each group may have a week. Keeping a muscle takes about a third
+    // of the work of growing it; "keep the rest" holds the rest there too.
+    function cap(g) {
+      if (a.goal === "keep") return 8;
+      if (grow.length && grow.indexOf(g) === -1 && g !== "abs" && a.rest === "keep") return 6;
+      return 22;
+    }
+    for (var guard = 0; guard < 400; guard++) {
+      var wk = gpWeekly(days), over = null;
+      GP_GROUPS.forEach(function (g) { if (!over && wk[g[0]] > cap(g[0]) + 0.01) over = g[0]; });
+      if (!over) break;
+      var trimmingRest = grow.length && grow.indexOf(over) === -1, best = null;
+      days.forEach(function (d, di) {
+        d.s.forEach(function (x, xi) {
+          if (gpCredit(x.m, over) !== 1) return;
+          if (trimmingRest && isFocus(x)) return;
+          if (x.sets <= 1 && d.s.length <= 2) return;
+          var iso = "ila".indexOf(GP_KIND[x.m] || "i") > -1 ? 1 : 0;
+          // The isolations go first, down to nothing: the big movements carry
+          // the workout, and a single set of squats is no way to keep legs.
+          // A compound goes under 2 sets only when nothing else is left.
+          var score = (!iso && x.sets <= 2 ? -5000 : 0) + iso * 1000 + x.sets * 10 + xi;
+          if (!best || score > best.score) best = { d: d, x: x, score: score };
+        });
+      });
+      if (!best) break;
+      best.x.sets--;
+      if (!best.x.sets) best.d.s.splice(best.d.s.indexOf(best.x), 1);
+    }
+    // 2. Time. About 3 minutes a set; past about 20 hard sets a workout more
+    // add little, and someone new lifts about an hour (the owner, 2026-12-06).
+    var mins = a.time === "ns" ? 60 : Number(a.time);
+    var budget = Math.min(Math.floor((mins - 5) / 3), isNew ? 18 : 20);
+    days.forEach(function (d) {
+      for (var g2 = 0; g2 < 200; g2++) {
+        var sets = d.s.reduce(function (s, x) { return s + x.sets; }, 0);
+        if (sets <= budget) break;
+        var pick = null;
+        d.s.forEach(function (x, xi) {
+          var floor = isFocus(x) ? 2 : 1;
+          if (x.sets <= floor) return;
+          // what they want least first, then the small movements, then the last
+          var iso = "ila".indexOf(GP_KIND[x.m] || "i") > -1 ? 1 : 0;
+          var score = (isFocus(x) ? 0 : 1000) + iso * 500 + x.sets * 10 + xi;
+          if (!pick || score > pick.score) pick = { x: x, score: score };
+        });
+        if (pick) { pick.x.sets--; continue; }
+        if (d.s.length <= 2) break;
+        d.s.pop();
+      }
+    });
+    days.forEach(function (d) {
+      d.s.forEach(function (x) { x.reps = gpReps(x.m, a.goal, isNew); x.rest = gpRest(x.m, a.goal); });
+      d.sets = d.s.reduce(function (s, x) { return s + x.sets; }, 0);
+      d.min = gpMinutes(d.sets);
+    });
+    var wk2 = gpWeekly(days);
+    var bars = GP_GROUPS.map(function (g) { return { id: g[0], name: g[1], v: Math.round(wk2[g[0]] * 2) / 2, grow: grow.indexOf(g[0]) > -1 }; });
+    var title = a.goal === "keep" ? "Keep your muscle, " + n + " days" : t.title;
+    return { title: title, n: n, focus: focus, days: days, bars: bars, budget: budget, mins: mins, isNew: isNew,
+      capped: Math.floor((mins - 5) / 3) > budget };
+  }
+  // The training answers on screen, as gpBuild() wants them.
+  function pfGpAns() {
+    return { days: pf.gDays, time: pf.gTime, goal: pf.gGoal, focus: pf.gGoal === "keep" ? "all" : pf.gFocus,
+      rest: pf.gRest, lifted: pf.gLift, long: !!pf.gLong };
+  }
+  function gpWhyBtn(id, open, label) {
+    return '<button class="why-i" id="' + id + '" aria-expanded="' + open + '" aria-label="' + label + '"><span aria-hidden="true">i</span></button>';
+  }
+  // Setup's training questions (b114): the first is how many days, which
+  // decides the shape of the week (the owner, 2026-12-07).
+  function pfGymQHtml() {
+    var h = '<div class="pf-grp"><span class="eyebrow" id="pfGDaysK">How many days a week can you train?</span>' +
+      pfSeg("pfgdays", [["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"], ["ns", "Not sure"]], pf.gDays, "pfGDaysK");
+    if (pf.gDays === "ns") h += '<p class="set-hint">Then the plan uses 3: every muscle twice a week with a day to recover between. Change it any time.</p>';
+    h += '<span class="sec-k" id="pfGTimeK">How long each time?</span>' + pfSeg("pfgtime", GP_TIMES, pf.gTime, "pfGTimeK");
+    if (pf.gTime === "ns") h += '<p class="set-hint">Then the plan uses about an hour. Change it any time.</p>';
+    h += '<span class="sec-k" id="pfGGoalK">What do you want most?</span>' + pfSeg("pfggoal", GP_GOALS, pf.gGoal, "pfGGoalK", "two");
+    if (pf.gGoal && pf.gGoal !== "keep") {
+      h += '<div class="beg-head"><span class="sec-k" id="pfGFocK">What do you want to work on most?</span>' +
+        gpWhyBtn("pfGFocI", pf.gI === "focus", "Why this is asked") + '</div>';
+      if (pf.gI === "focus")
+        h += '<div class="beg-why"><p>Muscle grows from the work you give it. The plan puts most of its sets, about 15–20 a week, into the part you pick, trained twice a week so it has time to grow in between.</p>' +
+          '<p>The rest still gets trained. Keeping a muscle takes about a third of the work of growing it, and strong legs, back and arms help with everyday life.</p>' +
+          '<p>Pick what you want, not what’s expected. Change it any time.</p></div>';
+      h += pfSeg("pfgfocus", GP_FOCI, pf.gFocus, "pfGFocK");
+      if (pf.gFocus === "upper" || pf.gFocus === "lower")
+        h += '<span class="sec-k" id="pfGRestK">And the rest of you?</span>' +
+          pfSeg("pfgrest", [["little", "Grow it a little"], ["keep", "Keep it as it is"]], pf.gRest, "pfGRestK", "two");
+    }
+    h += '<div class="beg-head"><span class="sec-k" id="pfGLiftK">Ever lifted before?</span>' +
+      gpWhyBtn("pfGLiftI", pf.gI === "lift", "What this changes") + '</div>';
+    if (pf.gI === "lift")
+      h += '<div class="beg-why"><p><b>New to it:</b> your first 2 weeks are learning weeks: 2 sets of each movement, lighter, mostly on machines that guide the movement, so you learn how each one feels. From week 3, the full sets.</p>' +
+        '<p><b>Lifted before:</b> the full sets from the first day.</p></div>';
+    h += pfSeg("pfglift", [["new", "New to it"], ["lifted", "I’ve lifted before"]], pf.gLift, "pfGLiftK", "two");
+    // Someone new who picked more than an hour: about an hour is offered,
+    // and keeping the time is theirs (the owner, 2026-12-06). Not unsafe,
+    // so never a block.
+    if (pf.gLift === "new" && (pf.gTime === "90" || pf.gTime === "120")) {
+      var tn = gpTimeName(pf.gTime);
+      h += '<div class="beg-unsafe" id="pfGLong">' + (pf.gLong
+        ? '<p>Keeping ' + tn + ': about an hour of it is lifting, and the rest is a 10-minute warm-up, 2 lighter warm-up sets before each movement, longer rests, and 20 minutes of cardio to finish.</p>' +
+          '<button class="btn ghost" data-pfglong="0">Make it 1 hour</button>'
+        : '<p>For someone new, about an hour of lifting is plenty: past that, more sets add little while you learn the movements. Keep ' + tn + ' if you want it, and the extra time goes to warming up and cardio.</p>' +
+          '<div class="pair"><button class="btn ghost" data-pfglong="0">Make it 1 hour</button><button class="btn ghost" data-pfglong="1">Keep ' + tn + '</button></div>') +
+      '</div>';
+    }
+    return h + '</div>';
+  }
+  function pfGymCheck() {
+    var a = pfGpAns();
+    if (!a.days) return "Pick how many days a week.";
+    if (!a.time) return "Pick how long each time.";
+    if (!a.goal) return "Pick what you want most.";
+    if (a.goal !== "keep" && !a.focus) return "Pick what you want to work on most.";
+    if (a.focus && a.focus !== "all" && !a.rest) return "Pick what the rest of you should do.";
+    if (!a.lifted) return "Say whether you’ve lifted before.";
+    return "";
+  }
+  // What the plan is for, in a sentence or two each.
+  function gpNotes(p, a) {
+    var out = [], kept = a.rest === "keep";
+    if (a.goal === "keep") {
+      out.push('<b>Keeping muscle takes about a third of the work of growing it:</b> about 6 to 8 hard sets a week for each muscle, so the workouts are short.' +
+        (p.n >= 4 ? ' The time to spare is yours for cardio.' : ''));
+    } else if (p.focus === "upper") {
+      out.push('<b>Your upper body comes first</b> on every training day: chest, back and shoulders about twice a week each. Your legs get a little, enough to ' + (kept ? 'keep them.' : 'grow slowly.'));
+    } else if (p.focus === "lower") {
+      var gl = p.days.filter(function (d) { return d.s.length && gpCredit(d.s[0].m, "glutes") > 0; }).length;
+      out.push('<b>Glutes come first on ' + gl + ' of your ' + p.n + ' days</b>, worked from different angles: hip thrusts, squats and lunges, and kickbacks or abduction. Your upper body gets enough to ' + (kept ? 'keep it.' : 'grow slowly.'));
+    } else {
+      out.push('<b>Every muscle is worked about twice a week</b>, with a day or more to recover in between. The big movements come first in each workout, while you’re fresh.');
+    }
+    if (a.goal === "strong") out.push('<b>For strength,</b> the big movements use heavier weights for fewer reps, with longer rests between sets.');
+    if (a.goal === "fat") out.push('<b>Lifting while you lose fat</b> tells your body to keep its muscle, so the workouts stay full. The weight comes off through what you eat.');
+    if (p.isNew) out.push('<b>Your first 2 weeks are learning weeks:</b> 2 sets of each movement, lighter, to learn how each one feels. From week 3, the sets shown here.');
+    if (p.isNew && a.long) out.push('<b>Your ' + gpTimeName(a.time) + ':</b> about an hour of lifting, then a 10-minute warm-up before, 2 lighter warm-up sets on each movement, longer rests, and 20 minutes of cardio to finish.');
+    else {
+      // Time left over: either the workout hit the sets a workout can use,
+      // or every muscle already has the sets it can grow from.
+      var most = Math.max.apply(null, p.days.map(function (d) { return d.min; }));
+      var full = p.days.some(function (d) { return d.sets >= p.budget; });
+      if (p.capped && full) out.push('<b>Past about 20 hard sets a workout, more sets add little.</b> The rest of your ' + gpTimeName(a.time) + ' is warm-up sets, longer rests and cardio.');
+      else if (most <= p.mins - 15) out.push('<b>About ' + most + ' minutes of lifting a workout:</b> each muscle already gets the sets it can grow from, and more add little. The rest of your ' + gpTimeName(a.time) + ' is warm-up sets, longer rests and cardio.');
+    }
+    out.push('<b>A set counts when it’s hard:</b> stop when you have about 2 good reps left in you.');
+    return out;
+  }
+  // The Your plan page: the week, the sets each muscle gets, and why.
+  function pfPlanHtml() {
+    var a = pfGpAns(), p = gpBuild(a);
+    if (!p) return '<p class="set-hint">Answer the questions on the last step to see your plan.</p>';
+    var chips = [p.n + " days", gpTimeName(a.time)];
+    GP_GOALS.forEach(function (g) { if (g[0] === a.goal) chips.push(g[1]); });
+    if (a.goal !== "keep") GP_FOCI.forEach(function (f) { if (f[0] === a.focus) chips.push(f[1] + (f[0] === "all" ? "" : " first")); });
+    if (a.goal !== "keep" && a.focus !== "all") chips.push("the rest: " + (a.rest === "keep" ? "kept" : "grows a little"));
+    chips.push(a.lifted === "new" ? "New to it" : "Lifted before");
+    var by = {};
+    p.days.forEach(function (d, i) { by[d.dow] = i; });
+    var start = weekStartsOn(), rows = "";
+    for (var j = 0; j < 7; j++) {
+      var dow = (start + j) % 7, dn = WEEK_DAYS[dow].slice(0, 3).toUpperCase();
+      if (by[dow] == null) {
+        rows += '<div class="wp-row is-rest"><span class="wp-dow">' + dn + '</span><span class="wp-tag">R</span><span class="wp-what">Rest</span></div>';
+        continue;
+      }
+      var i = by[dow], d = p.days[i], open = pf.gOpen === i;
+      rows += '<div class="wp-day"><button class="wp-row" data-gpday="' + i + '" aria-expanded="' + open + '">' +
+        '<span class="wp-dow">' + dn + '</span><span class="wp-tag" style="--catcolor:' + DAY_COLORS[i % DAY_COLORS.length] + '">' + String.fromCharCode(65 + i) + '</span>' +
+        '<span class="wp-what"><b>' + esc(d.n + (d.sub ? " · " + d.sub : "")) + '</b><span>' + d.s.length + ' movements · ' + d.sets + ' sets · about ' + d.min + ' min</span></span>' +
+        '<svg class="wp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+        (open ? '<ul class="wp-moves">' + d.s.map(function (x) {
+          return '<li><span>' + esc(x.m) + '</span><b>' + x.sets + ' × ' + esc(x.reps) + '</b></li>'; }).join("") + '</ul>' : '') +
+      '</div>';
+    }
+    var bars = p.bars.filter(function (b) { return b.v > 0 || b.grow; }).map(function (b) {
+      return '<div class="wp-bar' + (b.grow ? ' is-grow' : '') + '"><span>' + b.name + '</span>' +
+        '<span class="wp-track" aria-hidden="true"><i style="width:' + Math.min(100, b.v / 24 * 100) + '%"></i></span><b>' + b.v + '</b></div>';
+    }).join("");
+    // What's there now goes; what's logged keeps its name (rule 7).
+    var mine = (store.routine.days || []).filter(function (dy) { return (store.moves[dy.id] || []).length; });
+    var h = '<div class="wp-chips">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join("") + '</div>' +
+      '<button class="pf-link" id="pfGpAgain">Change answers</button>' +
+      '<div class="pf-grp"><div class="beg-head"><span class="eyebrow">Your week</span><span class="set-hint">Tap a day to see it</span></div>' +
+        '<div class="wp-week">' + rows + '</div></div>' +
+      '<div class="pf-grp"><div class="beg-head"><span class="eyebrow">Sets each week</span>' + gpWhyBtn("pfGBarsI", pf.gI === "bars", "How the sets are counted") + '</div>';
+    if (pf.gI === "bars")
+      h += '<div class="beg-why"><p>Each bar is a week of hard sets for that muscle. A movement’s main muscle counts a whole set, and a muscle that helps counts half: a row is a back movement, and it gives your biceps half a set.</p>' +
+        '<p>From published research on training volume: about 10–20 hard sets a week is the usual range for growing a muscle, past about 20 more sets add little, and about a third of that keeps a muscle.</p></div>';
+    h += '<div class="wp-bars">' + bars + '</div>' +
+        '<p class="set-hint">' + (p.focus === "all" || a.goal === "keep" ? 'The marks are at 10 and 20 sets, the usual range for growing.'
+          : 'Teal is what you want to grow most. The marks are at 10 and 20 sets, the usual range for growing.') + '</p></div>' +
+      '<div class="wp-notes">' + gpNotes(p, a).map(function (n) { return '<p>' + n + '</p>'; }).join("") + '</div>' +
+      (mine.length ? '<p class="set-hint">These replace your splits now (' + esc(mine.map(function (dy) { return dy.name; }).join(", ")) + '). Workouts you’ve logged keep their names.</p>' : '') +
+      '<p class="est-note">Built from your answers, from published training guidelines. General information, not medical advice. Nothing here is fixed: on the Gym tab you can move a day, change any movement, add one, or take sets away.</p>';
+    return h;
+  }
+  // Use this plan: its workouts become the splits, its days the week's plan,
+  // and the sets and reps are kept for the Gym tab. Returns what to put back
+  // for Undo; the caller saves.
+  var GP_KEYS = ["routine", "moves", "week", "gymPlan", "retired", "gymGoal"];
+  function gpApply(a) {
+    var p = gpBuild(a);
+    if (!p) return null;
+    var before = {};
+    GP_KEYS.forEach(function (k) { before[k] = store[k] === undefined ? undefined : JSON.parse(JSON.stringify(store[k])); });
+    // The splits it replaces keep their names for what was logged under
+    // them, exactly as deleting one does.
+    store.routine.days.forEach(function (dy) { if (!store.retired[dy.id]) store.retired[dy.id] = dy.name; });
+    var plan = { at: TODAY, ans: a, title: p.title, isNew: p.isNew, days: {} }, week = [PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST];
+    store.routine.days = p.days.map(function (d) {
+      var id = "d" + uid(), name = d.n + (d.sub ? " · " + d.sub : "");
+      store.moves[id] = d.s.map(function (x) { return x.m; });
+      plan.days[id] = d.s.map(function (x) { return { m: x.m, sets: x.sets, reps: x.reps, rest: x.rest }; });
+      week[d.dow] = id;
+      return { id: id, name: name, short: shortName(d.n) };
+    });
+    store.week = week;
+    store.gymPlan = plan;
+    store.gymGoal = p.n;
+    var today = plannedFor(TODAY);
+    activeCat = today && today.c ? today.c.id : store.routine.days[0].id;
+    planPickedFor = null;
+    return before;
+  }
+  function gpRestore(before) {
+    GP_KEYS.forEach(function (k) { if (before[k] === undefined) delete store[k]; else store[k] = before[k]; });
+    if (!cats().some(function (c) { return c.id === activeCat; }) && store.routine.days.length) activeCat = store.routine.days[0].id;
+    planPickedFor = null;
+  }
+  // From the Gym tab: the training questions alone, and Use this plan.
+  function pfPlanUse() {
+    var before = gpApply(pfGpAns());
+    if (!before) return;
+    var ok = save(), title = store.gymPlan.title;
+    closeProfile();
+    setTab("gym");
+    if (ok) offerUndo("Your plan is in · " + title, function () { gpRestore(before); save(); render(); });
+  }
+
+  // ----- the plan on the Gym tab (b114) -----
+  var gpWhy = false;
+  function gpWeekNo(key) {
+    var gp = store.gymPlan;
+    return Math.max(1, Math.floor(Math.round((parseYmd(key) - parseYmd(gp.at)) / 864e5) / 7) + 1);
+  }
+  function gpLineHtml(key) {
+    if (!isBeginner()) return "";
+    var gp = store.gymPlan;
+    if (!gp || !gp.days) return '<div class="wp-line" id="gpLine"><p><b>Your plan</b><span>None yet. A few questions build your week.</span></p>' +
+      '<button class="btn ghost" id="gpBuild">Build my plan</button></div>';
+    var wk = gpWeekNo(key), learn = gp.isNew && wk <= 2;
+    var h = '<div class="wp-line" id="gpLine"><div class="beg-head"><p><b>Your plan · ' + esc(gp.title) + '</b>' +
+      '<span>' + (learn ? 'Week ' + wk + ' of 2 learning weeks' : 'Week ' + wk) + ' · about ' + esc(gpTimeName(gp.ans && gp.ans.time)) + ' a workout</span></p>' +
+      gpWhyBtn("gpI", gpWhy, "How your plan works") + '</div>';
+    if (gpWhy)
+      h += '<div class="beg-why"><p>Built from your answers in setup, from published training guidelines: each muscle about twice a week, with the most sets going where you want to grow.</p>' +
+        (gp.isNew ? '<p>Your first 2 weeks are learning weeks: 2 sets of each movement, lighter, to learn how each one feels. From week 3, the full sets.</p>' : '') +
+        '<p>A set counts when it’s hard: stop when you have about 2 good reps left in you. Missed a day? Do the next one when you can.</p>' +
+        '<p>Change a day by tapping it on the week above, and any movement the same way as always.</p></div>';
+    // The planned workout for the day on screen, with its sets and reps.
+    var pl = plannedFor(key), list = pl && pl.c ? gp.days[pl.c.id] : null;
+    if (list) {
+      var have = store.moves[pl.c.id] || [];
+      list = list.filter(function (x) { return have.indexOf(x.m) > -1; });
+    }
+    if (list && list.length) {
+      h += '<p class="wp-today-k">' + (key === TODAY ? 'Today' : WEEK_DAYS[parseYmd(key).getDay()]) + ' · ' + esc(pl.c.name) + '</p>' +
+        '<ul class="wp-today">' + list.map(function (x) {
+          var sets = learn ? Math.min(2, x.sets) : x.sets;
+          return '<li><span>' + esc(x.m) + '</span><b>' + sets + ' × ' + esc(x.reps) + '<em> · rest ' + esc(x.rest) + '</em></b></li>';
+        }).join("") + '</ul>';
+    } else if (pl && pl.rest) {
+      h += '<p class="wp-today-k">' + (key === TODAY ? 'Today' : WEEK_DAYS[parseYmd(key).getDay()]) + ' · rest day</p>';
+    }
+    return h + '<button class="btn ghost" id="gpChange">Change my plan</button></div>';
+  }
   function num1(v) { var s = String(v == null ? "" : v).trim().replace(",", "."); return s === "" ? null : Number(s); }
   function cardioUnitName(kind) {
     return kind === "min" ? "Minutes" : kind === "dist" ? "Miles" : kind === "cal" ? "Calories" : kind === "steps" ? "Steps" : "Sessions";
@@ -10915,6 +11431,7 @@
     if (metric && !cm && Number(ft)) cm = Math.round((Number(ft) * 12 + (Number(inch) || 0)) * 2.54);
     if (!metric && !Number(ft) && Number(cm)) { var ti = Math.round(Number(cm) / 2.54); ft = Math.floor(ti / 12); inch = String(ti % 12); }
     var water = waterShow(waterGoalMl()).replace(/,/g, ""), bfNow = latestBf();
+    var gpA = (store.gymPlan && store.gymPlan.ans) || {};
     pf = {
       name: pr.name || "", dob: pr.dob || "", dobOpen: !pr.dob, dm: "", dd: "", dy: "",
       sex: pr.sex || "", calcSex: pr.calcSex || "", unit: bwUnit(),
@@ -10935,10 +11452,15 @@
       mode: pr.mode === "beginner" ? "beginner" : pr.mode === "pro" ? "pro" : "",
       bWt: "", bPace: "", bLose: "", bWeeks: "", bDay: pr.day || "",
       bGym: Number(store.gymGoal) > 0 ? String(store.gymGoal) : "", bWhy: false,
+      // The training questions (b114), from the plan in use if there is one
+      gDays: gpA.days || "", gTime: gpA.time || "", gGoal: gpA.goal || "", gFocus: gpA.focus || "", gRest: gpA.rest || "",
+      gLift: gpA.lifted || "", gLong: !!gpA.long, gI: "", gOpen: -1,
       used: false, err: ""
     };
-    // Setup opens on Pro or Beginner; Settings → You on the page itself.
-    pfMode = mode; pfStep = mode === "setup" ? 0 : 1; pfThen = then || null;
+    // Setup opens on Pro or Beginner; Settings → You on the page itself; the
+    // Gym tab's Build my plan on the training questions (b114).
+    if (mode === "plan" && !pf.gDays && Number(store.gymGoal) >= 2 && Number(store.gymGoal) <= 6) pf.gDays = String(store.gymGoal);
+    pfMode = mode; pfStep = mode === "setup" ? 0 : mode === "plan" ? 3 : 1; pfThen = then || null;
     drawProfile();
     profGate.hidden = false;
     profGate.scrollTop = 0;
@@ -11391,29 +11913,45 @@
     return h;
   }
   function drawProfile() {
-    var setup = pfMode === "setup", beg = setup && pf.mode === "beginner";
+    var setup = pfMode === "setup", plan = pfMode === "plan", beg = setup && pf.mode === "beginner";
     // Setup is three steps from b112: Pro or Beginner, About you, then Your
-    // goals (Pro) or Your numbers (Beginner).
-    var h = '<span class="ag-k">' + (setup ? "Set up · " + (pfStep + 1) + " of 3" : "MNTL D&amp;T") + '</span>' +
-      '<h2 id="profTitle">' + (!setup ? "You" : pfStep === 0 ? "How do you want to start?" : pfStep === 1 ? "About you" : beg ? "Your numbers" : "Your goals") + '</h2>' +
-      '<p>' + (!setup ? "Who you are and what you’re aiming for. It all stays on this phone, and it sets the goals across the app."
+    // goals (Pro) or Your numbers (Beginner). From b114 Beginner goes on to
+    // two more: the training questions and Your plan, unless no gym days.
+    // The Gym tab's Build my plan opens on those two alone.
+    var total = beg && pf.bGym !== "0" ? 5 : 3, gp = pfStep === 4 ? gpBuild(pfGpAns()) : null;
+    var title = plan || pfStep >= 3 ? (pfStep === 3 ? "Let’s build your plan" : gp ? gp.title : "Your plan")
+      : !setup ? "You" : pfStep === 0 ? "How do you want to start?" : pfStep === 1 ? "About you" : beg ? "Your numbers" : "Your goals";
+    var h = '<span class="ag-k">' + (plan ? (pfStep === 3 ? "Your training" : "Your plan") : setup ? "Set up · " + (pfStep + 1) + " of " + total : "MNTL D&amp;T") + '</span>' +
+      '<h2 id="profTitle">' + esc(title) + '</h2>' +
+      '<p>' + (pfStep === 3 ? "A plan built from your answers. You can change any of it after."
+        : pfStep === 4 ? "Your week, worked out from your answers. Look it over, then use it."
+        : !setup ? "Who you are and what you’re aiming for. It all stays on this phone, and it sets the goals across the app."
         : pfStep === 0 ? "Pick the one that sounds like you."
         : pfStep === 1 ? "All of it stays on this phone. Skip anything — you can fill it in later from Settings."
         : beg ? "A few questions, and the app works out what to eat each day. Every number can be changed later."
         : "The goals the app counts you toward. Change any of them later from Settings.") + '</p>';
     if (setup && pfStep === 0) h += pfStartHtml();
-    if (!setup) h += pfModeHtml();
-    if (!setup || pfStep === 1) h += (setup ? "" : '<h3>About you</h3>') + pfAboutHtml();
-    if (!setup || pfStep === 2) h += (setup ? "" : '<h3>Your goals</h3>') + (beg ? pfBegHtml() : pfGoalsHtml());
+    if (!setup && !plan) h += pfModeHtml();
+    if ((!setup && !plan) || pfStep === 1) h += (setup ? "" : '<h3>About you</h3>') + pfAboutHtml();
+    if ((!setup && !plan) || pfStep === 2) h += (setup ? "" : '<h3>Your goals</h3>') + (beg ? pfBegHtml() : pfGoalsHtml());
+    if (pfStep === 3) h += pfGymQHtml();
+    if (pfStep === 4) h += pfPlanHtml();
+    var acts = !setup && !plan
+      ? '<button class="btn" id="pfSave">Save</button><button class="btn ghost" id="pfCancel">Cancel</button>'
+      : pfStep === 0
+      ? '<button class="btn ghost" id="pfSkip">Skip for now</button>'
+      : pfStep === 1
+      ? '<button class="btn" id="pfNext">' + (beg ? "Next: your numbers" : "Next: your goals") + '</button><button class="btn ghost" id="pfSkip">Skip for now</button>'
+      : pfStep === 2 && beg && pf.bGym !== "0"
+      ? '<button class="btn" id="pfGymNext">Next: your training</button><button class="btn ghost" id="pfBack">Back</button>'
+      : pfStep === 3
+      ? '<button class="btn" id="pfPlanNext">Next: see your plan</button><button class="btn ghost" id="pfBack">' + (plan ? "Cancel" : "Back") + '</button>' +
+        (setup ? '<button class="btn ghost" id="pfNoPlan">Skip the plan</button>' : '')
+      : pfStep === 4
+      ? '<button class="btn" id="pfPlanUse">Use this plan</button><button class="btn ghost" id="pfBack">Back</button>'
+      : '<button class="btn" id="pfSave">Save and start</button><button class="btn ghost" id="pfBack">Back</button>';
     h += '<p class="ag-err" id="pfErr" role="alert"' + (pf.err ? '' : ' hidden') + '>' + esc(pf.err) + '</p>' +
-      '<div class="ag-acts">' + (!setup
-        ? '<button class="btn" id="pfSave">Save</button><button class="btn ghost" id="pfCancel">Cancel</button>'
-        : pfStep === 0
-        ? '<button class="btn ghost" id="pfSkip">Skip for now</button>'
-        : pfStep === 1
-        ? '<button class="btn" id="pfNext">' + (beg ? "Next: your numbers" : "Next: your goals") + '</button><button class="btn ghost" id="pfSkip">Skip for now</button>'
-        : '<button class="btn" id="pfSave">Save and start</button><button class="btn ghost" id="pfBack">Back</button>') +
-      '</div>';
+      '<div class="ag-acts">' + acts + '</div>';
     if (pf.bfOpen) h += pfBfSheetHtml();
     document.getElementById("profCard").innerHTML = h;
   }
@@ -11571,6 +12109,8 @@
     if (bg) store.bwGoal = Math.round((pf.unit === "kg" ? bg / LB_KG : bg) * 10) / 10; else delete store.bwGoal;
     // Beginner's "by a date" is a plan like Plan it's (b111), kept the same way.
     if (pf.bPlan) store.bwPlan = pf.bPlan;
+    // Beginner's training plan (b114): its splits, its week, its sets.
+    var gpBefore = pf.gUse ? gpApply(pfGpAns()) : null;
 
     var ok = save(), then = pfThen, mode = pfMode;
     closeProfile();
@@ -11579,7 +12119,8 @@
     if (minor) { askAge(newDob); return; }
     render();
     // A save that didn't happen says so on the save bar; no ✓ beside it.
-    if (ok) offerUndo(mode === "setup" ? (isBeginner() ? "You’re all set · your numbers are in" : "You’re all set · your goals are in") : "Saved your profile and goals", function () {
+    if (ok) offerUndo(mode === "setup" ? (gpBefore ? "You’re all set · your numbers and your plan are in" : isBeginner() ? "You’re all set · your numbers are in" : "You’re all set · your goals are in") : "Saved your profile and goals", function () {
+      if (gpBefore) gpRestore(gpBefore);
       PF_KEYS.forEach(function (k) { if (before[k] === undefined) delete store[k]; else store[k] = before[k]; });
       var dd = day(TODAY);
       ["goal", "bw", "bf", "bfBy"].forEach(function (f) { if (todayWas[f] === undefined) delete dd[f]; else dd[f] = todayWas[f]; });
@@ -11632,6 +12173,55 @@
     if (ds.pfbday) { pf.bDay = ds.pfbday; drawProfile(); return; }
     if (ds.pfbgym) { pf.bGym = ds.pfbgym; drawProfile(); return; }
     if (ds.pfbsafelose) { pf.bLose = ds.pfbsafelose; drawProfile(); return; }
+    // The training questions and Your plan (b114). Days here and days in the
+    // gym on Your numbers are one answer, so the two never disagree.
+    if (ds.pfgdays) {
+      pf.gDays = ds.pfgdays;
+      if (pfMode === "setup") pf.bGym = ds.pfgdays === "ns" ? "3" : ds.pfgdays;
+      drawProfile(); return;
+    }
+    if (ds.pfgtime) { pf.gTime = ds.pfgtime; if (!(pf.gTime === "90" || pf.gTime === "120")) pf.gLong = false; drawProfile(); return; }
+    if (ds.pfggoal) { pf.gGoal = ds.pfggoal; drawProfile(); return; }
+    if (ds.pfgfocus) { pf.gFocus = ds.pfgfocus; if (pf.gFocus === "all") pf.gRest = ""; drawProfile(); return; }
+    if (ds.pfgrest) { pf.gRest = ds.pfgrest; drawProfile(); return; }
+    if (ds.pfglift) { pf.gLift = ds.pfglift; drawProfile(); return; }
+    if (ds.pfglong) {
+      if (ds.pfglong === "1") pf.gLong = true; else { pf.gTime = "60"; pf.gLong = false; }
+      drawProfile();
+      var lb = document.querySelector("#pfGLong button"); if (lb) lb.focus({ preventScroll: true });
+      return;
+    }
+    if (b.id === "pfGFocI" || b.id === "pfGLiftI" || b.id === "pfGBarsI") {
+      var which = b.id === "pfGFocI" ? "focus" : b.id === "pfGLiftI" ? "lift" : "bars";
+      pf.gI = pf.gI === which ? "" : which; drawProfile();
+      var ib2 = document.getElementById(b.id); if (ib2) ib2.focus({ preventScroll: true });
+      return;
+    }
+    if (ds.gpday != null) {
+      var gi = Number(ds.gpday);
+      pf.gOpen = pf.gOpen === gi ? -1 : gi; drawProfile();
+      var rb = document.querySelector('[data-gpday="' + gi + '"]'); if (rb) rb.focus({ preventScroll: true });
+      return;
+    }
+    if (b.id === "pfGymNext") {
+      var ge = pfBegApply();
+      if (ge) { pfSay(ge); return; }
+      if (!pf.gDays && Number(pf.bGym) >= 2 && Number(pf.bGym) <= 6) pf.gDays = pf.bGym;
+      pfStep = 3; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
+    }
+    if (b.id === "pfPlanNext") {
+      var pe = pfGymCheck();
+      if (pe) { pfSay(pe); return; }
+      pfStep = 4; pf.err = ""; pf.gOpen = -1; pf.gI = ""; drawProfile(); profGate.scrollTop = 0; return;
+    }
+    if (b.id === "pfGpAgain") { pfStep = 3; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return; }
+    if (b.id === "pfNoPlan") { var ne = pfBegApply(); if (ne) { pfSay(ne); return; } pf.gUse = false; pfSave(); return; }
+    if (b.id === "pfPlanUse") {
+      if (pfMode === "plan") { pfPlanUse(); return; }
+      var ue = pfBegApply();
+      if (ue) { pfSay(ue); return; }
+      pf.gUse = true; pfSave(); return;
+    }
     if (ds.pfbsafe) {
       pf.bWeeks = ds.pfbsafe; drawProfile();
       var wb = document.getElementById("pfBWeeks"); if (wb) wb.focus({ preventScroll: true });
@@ -11676,7 +12266,10 @@
       if (pf.mode !== "beginner" && !pf.used && JSON.stringify(normGoal(store.goal)) === JSON.stringify(normGoal(DEFAULT_GOAL))) pfUseNumbers();
       drawProfile(); profGate.scrollTop = 0; return;
     }
-    if (b.id === "pfBack") { pfStep = 1; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return; }
+    if (b.id === "pfBack") {
+      if (pfMode === "plan" && pfStep === 3) { closeProfile(); return; }
+      pfStep = pfStep >= 3 ? pfStep - 1 : 1; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
+    }
     if (b.id === "pfSkip") { pfSkip(); return; }
     if (b.id === "pfSave") {
       if (pfMode === "setup" && pf.mode === "beginner") { var be = pfBegApply(); if (be) { pfSay(be); return; } }
@@ -14022,6 +14615,7 @@
       '</div>' +
       '<div class="week-board">' + tiles + '</div>' +
       gymGoalHtml(key) +
+      gpLineHtml(key) +
       pickHtml +
     '</div>';
 
@@ -14700,6 +15294,14 @@
     });
     var wbDone = document.getElementById("wbDone");
     if (wbDone) wbDone.addEventListener("click", function () { weekPick = null; render(); });
+    // Beginner's plan line (b114)
+    var gpB = document.getElementById("gpBuild"), gpC = document.getElementById("gpChange"), gpIb = document.getElementById("gpI");
+    if (gpB) gpB.addEventListener("click", function () { showProfile("plan"); });
+    if (gpC) gpC.addEventListener("click", function () { showProfile("plan"); });
+    if (gpIb) gpIb.addEventListener("click", function () {
+      gpWhy = !gpWhy; render();
+      var x = document.getElementById("gpI"); if (x) x.focus({ preventScroll: true });
+    });
     var wbClear = document.getElementById("wbClear");
     if (wbClear) wbClear.addEventListener("click", function () { weekPick = null; clearPlan(); });
     var wbGo = document.getElementById("wbGo");
@@ -20163,6 +20765,8 @@
     }
     // The week's plan names the routine's days by id, so it comes with them.
     if (Array.isArray(incoming.week) && incoming.week.length === 7) store.week = incoming.week;
+    // Beginner's plan (b114) names the same days, so it comes with them too.
+    if (incoming.gymPlan && typeof incoming.gymPlan === "object" && incoming.gymPlan.days) store.gymPlan = incoming.gymPlan;
     // The pantry's sections come with it, the way the routine does: a restored
     // phone files food the way the old one did.
     if (Array.isArray(incoming.panSecs)) store.panSecs = incoming.panSecs;

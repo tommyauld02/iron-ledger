@@ -458,6 +458,65 @@ planned day ahead with a ring in its split's colour. A planned rest day with
 nothing logged says so where the movements would be, and the chips stay there
 for training anyway.
 
+**A plan for a Beginner (b114).** Designed with the owner through
+2026-12-12, who checked the framework against four people of his own and
+said it "matched me completely": a beginner is assumed to know close to
+nothing, so the app builds the week and they change it after. Beginner setup
+goes on from Your numbers to two steps (unless no gym days): the training
+questions, and Your plan. The questions start with **how many days**, which
+decides the shape, and that answer is the same `bGym` as days in the gym on
+Your numbers, so the two never disagree; then how long (30 min to 2 hours, or
+Not sure: 3 days, an hour), what they want most (Build muscle, Keep my
+muscle, Get stronger, Lose fat), what to work on most (All over, Upper body,
+Lower body & glutes), the rest of them (grow a little, or keep), and whether
+they have lifted before. Someone new who picks more than an hour is offered
+*Make it 1 hour*, and keeping it is theirs: the extra time is a warm-up,
+warm-up sets, longer rests and cardio (the owner, 2026-12-06). Never a block,
+because it isn't unsafe.
+
+`gpBuild()` turns the answers into the plan. `GP_T` holds fifteen weeks of
+workouts — 2 to 6 days for each of all over, upper and lower — written for
+building muscle with time to spare: 2–3 days are full body, 4 upper and
+lower or the focus's version, 5 upper/lower plus push, pull, legs, 6 push,
+pull, legs twice, and the four people's plans are among them (`at` says which
+days of the week, rest spread between). Passes then take sets away, never
+add: each muscle group's week has a ceiling — **22**, "near 20" because past
+it more sets add little (the owner chose the trimmed shoulders, 2026-12-12);
+**8** for Keep my muscle, about a third of the work of growing (6–8); **6**
+for the rest when they asked to keep it — trimmed from isolations first, down
+to nothing, then compounds, never under 2 sets while anything else can go (a
+single set of squats is no way to keep legs), and never from a movement for
+what they asked to grow when it is the rest being trimmed. Then
+time: about 3 minutes a set and 5 to warm up, at most 20 hard sets a workout,
+18 for someone new; what they want least and the small movements go first,
+and a movement for what they want to grow keeps 2 sets. Someone new also gets
+a machine for a barbell lift (`GP_NEW`), the heavy reps lighter, and 2
+learning weeks of 2 sets each. Reps and rest come from the movement's kind
+(`GP_KIND`) and the goal: Get stronger is heavier for fewer reps. The bars
+count sets the way the recovery map does, from `worksOf()`, helpers half, in
+ten groups a beginner knows (`GP_GROUPS`); a press's front shoulders are left
+off Shoulders, since pressing covers them and counting them would cut the
+raises. Lose fat keeps the full workouts, said so: lifting keeps the muscle,
+and the weight comes off through what you eat.
+
+Your plan shows the week as rows (a day opens on its sets × reps), the sets
+each week as bars with marks at 10 and 20, and why in a few sentences, all
+worded as information ("from published training guidelines", "not medical
+advice"). It says which splits it replaces. **Use this plan** (`gpApply()`)
+makes each workout a split with its movements on its list, the week's plan
+(`store.week`, the other days Rest), `gymGoal` the days, and keeps the sets,
+reps and rest in `store.gymPlan` (`at`, the answers, `days` by split id) for
+the Gym tab; the splits it replaces keep their names in `store.retired` for
+anything logged under them (rule 7). One Undo puts back the splits, their
+lists, the week, the plan and the gym days. On the Gym tab a Beginner sees,
+under the planned week, *Your plan* with the week it is (*Week 1 of 2
+learning weeks*), an i, and the day's planned movements with sets × reps and
+rest — only those still on the split's list, and 2 sets in learning weeks —
+with *Change my plan*; with no plan, *Build my plan*, both opening the two
+steps alone (`showProfile("plan")`). Pro sees none of it. The plan travels in
+a backup with the routine and the week. Still to come: swaps and the movement
+list, and the card with its rows per planned set.
+
 **A special day is outside the routine on purpose.** Asked for from home:
 two pairs of dumbbells and no machines, so no Back / Bi / Tri day — biceps and
 shoulders instead — and the same for yoga, or a friend's workout. `SPECIAL` is

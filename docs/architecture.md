@@ -209,8 +209,9 @@ wording is information, never advice** (the owner, 2026-12-14, for liability):
 recommend". The working sits behind an i (`.why-i`, 44px), on Your numbers and
 on Macros, where a Beginner sees today's target in words (`begTargetHtml()`);
 a target changed by hand says so rather than explaining numbers it no longer
-has. The rest — the Gym plan, swaps and movement list, Cardio's ways to count,
-Progress's starting check-in and the Log's — comes a tab at a time.
+has. The rest — swaps and the movement list, the Gym card, Cardio's ways to
+count, Progress's starting check-in and the Log's — comes a tab at a time; the
+Gym plan came in b114 (`docs/gym.md`, *A plan for a Beginner*).
 
 **Beginner is tested with made-up people (b113).** The owner isn't a
 beginner and follows his own schedule, so seven test subjects were walked
