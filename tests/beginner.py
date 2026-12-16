@@ -3,7 +3,8 @@
 Asked for by Tommy (2026-12-05) and designed with him tab by tab: setup asks
 how someone wants to start. Pro is the app as it was. Beginner is the same
 app and the same log, with the numbers worked out from plain questions and
-each one explained. This first build covers setup and Macros.
+each one explained. The first build covered setup and Macros; b114 adds the
+Gym tab's plan.
 
 Like tests/profile.py, this suite answers the age check itself. It checks that:
 - setup opens on Pro or Beginner (1 of 3), and Skip for now still gets in
@@ -20,6 +21,14 @@ Like tests/profile.py, this suite answers the age check itself. It checks that:
 - Macros shows a Beginner today's target in words with its own i; Pro and a
   phone from before b112 (no mode) don't
 - Settings, You switches Beginner and Pro, and nothing logged changes
+- the gym plan (b114): Beginner's setup goes on to the training questions
+  (days first, then time, goal, what to work on most, the rest, lifted
+  before) and Your plan (the week, the sets each muscle gets, why); Use this
+  plan makes the splits, the week's plan and the sets and reps, with Undo;
+  the Gym tab says the plan and the day's sets, and builds or changes one
+- every plan the builder can make keeps its rules: no muscle past about 20
+  sets a week (22), 8 to keep, 6 for "keep the rest", the workout
+  inside the time, no movement twice in a workout, every movement known
 - 44px targets, 16px fields, contrast in light and dark, no sideways scroll
 """
 from playwright.sync_api import sync_playwright
@@ -30,6 +39,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = "iron-ledger-v1"
 SRC = io.open(os.path.join(ROOT, "mntl-dt.html"), encoding="utf-8").read()
 BUILD = re.search(r'BUILD = "([^"]+)"', SRC).group(1)
+TERMS = re.search(r'var TERMS = "([^"]+)"', SRC).group(1)
 PHONE = {"width": 393, "height": 852}
 SMALL = {"width": 320, "height": 640}
 TODAY = datetime.date.today()
@@ -70,7 +80,7 @@ def fixture(**more):
     s = {"days": {T: {"food": [{"id": "f1", "cal": 480, "pro": 40, "note": "Eggs and oats"}], "lifts": [], "updated": 1, "goal": G}},
          "moves": {}, "movesOwned": True, "goal": G, "region": "United States",
          "pantry": [], "v": 1, "build": BUILD, "seen": True,
-         "consent": {"adult": True, "terms": "2026-10-30", "termsAt": 1}}
+         "consent": {"adult": True, "terms": TERMS, "termsAt": 1}}
     s.update(more)
     return s
 
@@ -187,14 +197,14 @@ with sync_playwright() as pw:
     targets(p, "#profCard button", "Pro or Beginner")
     contrast(p, "#profCard *", "Pro or Beginner, light")
     p.click("#pfPickBeg"); p.wait_for_timeout(200)
-    check("Beginner: About you, 2 of 3, without How active", text(p, "#profTitle") == "About you"
-          and "SET UP · 2 OF 3" in text(p, "#profCard").upper() and not shown(p, "#pfAct") and text(p, "#pfNext").upper() == "NEXT: YOUR NUMBERS")
+    check("Beginner: About you, 2 of 5, without How active", text(p, "#profTitle") == "About you"
+          and "SET UP · 2 OF 5" in text(p, "#profCard").upper() and not shown(p, "#pfAct") and text(p, "#pfNext").upper() == "NEXT: YOUR NUMBERS")
     about(p)
     p.click("#pfNext"); p.wait_for_timeout(250)
-    check("Beginner: Your numbers, 3 of 3", text(p, "#profTitle") == "Your numbers" and "SET UP · 3 OF 3" in text(p, "#profCard").upper())
+    check("Beginner: Your numbers, 3 of 5", text(p, "#profTitle") == "Your numbers" and "SET UP · 3 OF 5" in text(p, "#profCard").upper())
     check("nothing answered: it says what to do next", "Pick what you want your weight to do" in text(p, "#pfBegSay"), text(p, "#pfBegSay"))
-    p.click("#pfSave"); p.wait_for_timeout(200)
-    check("Save before answering: said, and still here (rule 3)", "Answer each question" in text(p, "#pfErr")
+    p.click("#pfGymNext"); p.wait_for_timeout(200)
+    check("Next before answering: said, and still here (rule 3)", "Answer each question" in text(p, "#pfErr")
           and text(p, "#profTitle") == "Your numbers" and not (saved(p).get("profile") or {}).get("mode"), text(p, "#pfErr"))
     p.click('[data-pfbwt="lose"]'); p.wait_for_timeout(100)
     check("Lose: three ways, each in words", shown(p, '[data-pfbpace="1"]') and shown(p, '[data-pfbpace="0.5"]') and shown(p, '[data-pfbpace="date"]')
@@ -229,16 +239,77 @@ with sync_playwright() as pw:
     check("6 lb in 2 weeks: too much, said, and only the safe weeks offered",
           ("more than 1% of your weight a week" in say or "less than is safe" in say) and shown(p, '[data-pfbsafe="3"]')
           and text(p, '[data-pfbsafe="3"]').upper() == "MAKE IT 3 WEEKS", say)
-    p.click("#pfSave"); p.wait_for_timeout(200)
-    check("an unsafe date can't be saved", "isn’t safe" in text(p, "#pfErr") and text(p, "#profTitle") == "Your numbers", text(p, "#pfErr"))
+    p.click("#pfGymNext"); p.wait_for_timeout(200)
+    check("an unsafe date can't go on", "isn’t safe" in text(p, "#pfErr") and text(p, "#profTitle") == "Your numbers", text(p, "#pfErr"))
     p.click('[data-pfbsafe="3"]'); p.wait_for_timeout(150)
     need = jsround((TDEE - 6 * 3500 / 21) / 10) * 10
     say = text(p, "#pfBegSay")
     check("Make it 3 weeks: the weeks are filled in, and the numbers follow",
           p.input_value("#pfBWeeks") == "3" and ("About %s kcal a day" % format(need, ",")) in say and "To lose 6 lb in 3 weeks" in say, (say, need))
 
-    # ---- Save ----
-    p.click("#pfSave"); p.wait_for_timeout(500)
+    # ---- the training questions (b114) ----
+    p.click("#pfGymNext"); p.wait_for_timeout(250)
+    check("then the training questions, 4 of 5", text(p, "#profTitle") == "Let’s build your plan" and "SET UP · 4 OF 5" in text(p, "#profCard").upper())
+    check("days come first, and the gym days already given are answered", p.evaluate(
+          "() => document.querySelector('#profCard [data-pfgdays]').compareDocumentPosition(document.querySelector('#profCard [data-pfgtime]')) & 4") > 0
+          and p.get_attribute('[data-pfgdays="4"]', "aria-pressed") == "true")
+    p.click("#pfPlanNext"); p.wait_for_timeout(150)
+    check("Next before answering: says what's missing", "how long each time" in text(p, "#pfErr") and text(p, "#profTitle") == "Let’s build your plan", text(p, "#pfErr"))
+    p.click('[data-pfgdays="5"]'); p.wait_for_timeout(100)
+    p.click("#pfBack"); p.wait_for_selector("[data-pfbgym]")
+    check("days here and gym days on Your numbers are one answer", p.get_attribute('[data-pfbgym="5"]', "aria-pressed") == "true")
+    p.click("#pfGymNext"); p.wait_for_selector("[data-pfgdays]")
+    p.click('[data-pfgdays="4"]'); p.click('[data-pfgtime="60"]'); p.wait_for_timeout(100)
+    p.click('[data-pfggoal="keep"]'); p.wait_for_timeout(100)
+    check("Keep my muscle: nothing to grow, so no focus asked", not shown(p, "[data-pfgfocus]"))
+    p.click('[data-pfggoal="build"]'); p.wait_for_timeout(100)
+    p.click('[data-pfgfocus="all"]'); p.wait_for_timeout(100)
+    check("All over: no question about the rest", not shown(p, "[data-pfgrest]"))
+    p.click('[data-pfgfocus="lower"]'); p.wait_for_timeout(100)
+    check("a focus: and the rest of you?", shown(p, '[data-pfgrest="little"]') and shown(p, '[data-pfgrest="keep"]'))
+    p.click("#pfGFocI"); p.wait_for_timeout(100)
+    check("its i says why it's asked, and keeps its place", "about 15–20 a week" in text(p, "#profCard")
+          and p.evaluate("() => document.activeElement && document.activeElement.id") == "pfGFocI")
+    p.click("#pfGFocI")
+    p.click('[data-pfgrest="little"]'); p.click('[data-pfglift="new"]'); p.click('[data-pfgtime="120"]'); p.wait_for_timeout(100)
+    check("new, 2 hours: about an hour is offered, and keeping it is theirs", shown(p, '[data-pfglong="0"]') and shown(p, '[data-pfglong="1"]')
+          and "about an hour of lifting is plenty" in text(p, "#pfGLong"), text(p, "#pfGLong"))
+    p.click('[data-pfglong="1"]'); p.wait_for_timeout(100)
+    check("Keep 2 hours: said what the extra time is", "20 minutes of cardio" in text(p, "#pfGLong"), text(p, "#pfGLong"))
+    p.click('[data-pfglong="0"]'); p.wait_for_timeout(100)
+    check("Make it 1 hour: the time follows", p.get_attribute('[data-pfgtime="60"]', "aria-pressed") == "true" and not shown(p, "#pfGLong"))
+    p.click('[data-pfglift="lifted"]'); p.wait_for_timeout(100)
+    targets(p, "#profCard button", "the training questions")
+    contrast(p, "#profCard *", "the training questions, light")
+    no_sideways(p, "the training questions")
+
+    # ---- Your plan ----
+    p.click("#pfPlanNext"); p.wait_for_timeout(250)
+    card = text(p, "#profCard")
+    check("Your plan, 5 of 5: named for what they asked", text(p, "#profTitle") == "Lower body & glutes, 4 days" and "SET UP · 5 OF 5" in card.upper(), text(p, "#profTitle"))
+    check("the week: 4 workouts and 3 rest days", p.evaluate("() => document.querySelectorAll('#profCard .wp-week [data-gpday]').length") == 4
+          and p.evaluate("() => document.querySelectorAll('#profCard .wp-week .wp-row.is-rest').length") == 3)
+    p.click('[data-gpday="0"]'); p.wait_for_timeout(100)
+    moves = p.evaluate("() => [...document.querySelectorAll('#profCard .wp-moves li')].map(l => l.innerText)")
+    check("a day opens on its movements, with sets × reps", len(moves) >= 3 and all("×" in m for m in moves) and "Hip Thrust" in moves[0], moves)
+    check("the day keeps its place", p.evaluate("() => document.activeElement && document.activeElement.dataset.gpday") == "0")
+    bars = p.evaluate("() => Object.fromEntries([...document.querySelectorAll('#profCard .wp-bar')].map(b => [b.children[0].innerText, parseFloat(b.querySelector('b').innerText)]))")
+    check("the sets each week: glutes, quads and hamstrings grow most, nothing past 22", bars.get("Glutes", 0) >= 15 and bars.get("Quads", 0) >= 12
+          and bars.get("Hamstrings", 0) >= 12 and max(bars.values()) <= 22 and bars.get("Chest", 0) < bars.get("Glutes", 0), bars)
+    check("why, in words: glutes come first, and a set counts when it's hard", "Glutes come first on" in card and "about 2 good reps left" in card)
+    check("worded as information, never a recommendation", "not medical advice" in card and "recommend" not in card.lower())
+    p.click("#pfGBarsI"); p.wait_for_timeout(100)
+    check("the bars' i: helpers count half", "counts half" in text(p, "#profCard"))
+    targets(p, "#profCard button", "Your plan")
+    contrast(p, "#profCard *", "Your plan, light")
+    no_sideways(p, "Your plan")
+    p.click("#pfGpAgain"); p.wait_for_timeout(150)
+    check("Change answers goes back with the answers kept", text(p, "#profTitle") == "Let’s build your plan"
+          and p.get_attribute('[data-pfgfocus="lower"]', "aria-pressed") == "true")
+    p.click("#pfPlanNext"); p.wait_for_timeout(200)
+
+    # ---- Use this plan ----
+    p.click("#pfPlanUse"); p.wait_for_timeout(500)
     s = saved(p)
     pr = s.get("profile") or {}
     check("saved: Beginner, the day and its activity level", pr.get("mode") == "beginner" and pr.get("day") == "sit" and pr.get("act") == "1.55", pr)
@@ -250,7 +321,35 @@ with sync_playwright() as pw:
     check("saved: a plan kept as Plan it keeps one (b111)", plan.get("from") == T and plan.get("by") == by and plan.get("start") == 206
           and plan.get("goal") == 200 and plan.get("cal") == need and s.get("bwGoal") == 200, plan)
     check("saved: today's weigh-in", s["days"][T].get("bw") == 206)
-    check("saved, and it says so, with Undo", not shown(p, "#profGate") and bar(p) == "You’re all set · your numbers are in", bar(p))
+    check("saved, and it says so, with Undo", not shown(p, "#profGate") and bar(p) == "You’re all set · your numbers and your plan are in", bar(p))
+    days = (s.get("routine") or {}).get("days") or []
+    ids = [d["id"] for d in days]
+    check("the plan's workouts are the splits now", [d["name"].split(" · ")[0] for d in days] == ["Lower A", "Upper", "Lower B", "Full"], [d["name"] for d in days])
+    check("each with its movements on its list", all(len((s.get("moves") or {}).get(i) or []) >= 3 for i in ids) and "Hip Thrust" in s["moves"][ids[0]])
+    wk = s.get("week") or []
+    check("the week's plan: each workout on its day, the rest rest days", sorted(x for x in wk if x != "~rest") == sorted(ids) and wk.count("~rest") == 3, wk)
+    gp = s.get("gymPlan") or {}
+    check("the sets and reps are kept for the Gym tab", gp.get("at") == T and set((gp.get("days") or {}).keys()) == set(ids)
+          and all("sets" in x and "reps" in x and "rest" in x for x in gp["days"][ids[0]]), gp)
+    check("the old splits keep their names for anything logged (rule 7)", (s.get("retired") or {}).get("back") == "Back / Bi / Rear Delt", s.get("retired"))
+
+    # ---- the plan on the Gym tab ----
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(400)
+    line = text(p, "#gpLine")
+    check("Gym: the plan's line under the week", "Your plan · Lower body & glutes, 4 days" in line and "Week 1" in line, line)
+    dow = (TODAY.weekday() + 1) % 7
+    on = wk[dow] if len(wk) == 7 else None
+    if on and on != "~rest":
+        first = gp["days"][on][0]
+        check("Gym: today's workout with its sets and reps", first["m"] in line and ("%d × %s" % (first["sets"], first["reps"])) in line, line)
+    else:
+        check("Gym: today is a rest day, and it says so", "rest day" in line.lower(), line)
+    p.click("#gpI"); p.wait_for_timeout(200)
+    check("Gym: the plan's i explains it, and keeps its place", "Missed a day?" in text(p, "#gpLine")
+          and p.evaluate("() => document.activeElement && document.activeElement.id") == "gpI")
+    targets(p, "#gpLine button", "Gym: the plan's line")
+    contrast(p, "#gpLine *", "Gym: the plan's line, light")
+    p.click('[data-tab="macros"]'); p.wait_for_timeout(300)
 
     # ---- Macros: today's target in words ----
     if not shown(p, "#begTarget"):
@@ -316,6 +415,81 @@ with sync_playwright() as pw:
     check("Gain: two paces, no date", shown(p, '[data-pfbpace="1"]') and shown(p, '[data-pfbpace="0.5"]') and not shown(p, '[data-pfbpace="date"]'))
     ctx.close()
 
+    # ---- Build my plan from the Gym tab, with Undo; Pro has no line ----
+    ctx, p = open_phone(b, stored=fixture(profile={"name": "Sam", "sex": "m", "dob": "1992-03-14", "setup": True, "mode": "beginner"},
+                                         moves={"back": ["Deadlift"], "push": [], "legs": []}, week=["~rest", "back", None, None, None, None, None]))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    check("Gym, Beginner without a plan: Build my plan", shown(p, "#gpBuild") and "None yet" in text(p, "#gpLine"))
+    p.click("#gpBuild"); p.wait_for_timeout(250)
+    check("it opens on the training questions alone", text(p, "#profTitle") == "Let’s build your plan" and "YOUR TRAINING" in text(p, "#profCard").upper()
+          and not shown(p, "#pfNoPlan") and text(p, "#pfBack").upper() == "CANCEL")
+    p.click("#pfBack"); p.wait_for_timeout(200)
+    check("Cancel: closed, nothing changed", not shown(p, "#profGate") and "gymPlan" not in saved(p))
+    p.click("#gpBuild"); p.wait_for_timeout(250)
+    for sel in ['[data-pfgdays="3"]', '[data-pfgtime="45"]', '[data-pfggoal="keep"]', '[data-pfglift="lifted"]', "#pfPlanNext"]:
+        p.click(sel); p.wait_for_timeout(60)
+    card = text(p, "#profCard")
+    check("Keep my muscle, 3 days: named, and about 6 sets a muscle", text(p, "#profTitle") == "Keep your muscle, 3 days" and "about 6 to 8 hard sets" in card, text(p, "#profTitle"))
+    check("it says the splits it replaces, and that logged workouts keep their names", "These replace your splits now (Back / Bi / Rear Delt)" in card, card[-600:])
+    p.click("#pfPlanUse"); p.wait_for_timeout(500)
+    s = saved(p)
+    check("used: said, with Undo, and the Gym tab shows it", bar(p) == "Your plan is in · Keep your muscle, 3 days" and "Keep your muscle, 3 days" in text(p, "#gpLine"), bar(p))
+    check("used: 3 splits, 3 workout days, gym days 3", len(s["routine"]["days"]) == 3 and len([x for x in s["week"] if x != "~rest"]) == 3 and s.get("gymGoal") == 3)
+    p.click("#undoBtn"); p.wait_for_timeout(400)
+    s = saved(p)
+    check("Undo: the splits, their lists and the week are back, and no plan",
+          [d["id"] for d in s["routine"]["days"]] == ["back", "push", "legs"] and s["moves"]["back"] == ["Deadlift"]
+          and s.get("week") == ["~rest", "back", None, None, None, None, None] and "gymPlan" not in s and "gymGoal" not in s, s.get("week"))
+    check("Undo: the Gym tab is back to Build my plan", shown(p, "#gpBuild"))
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(profile={"name": "Tommy", "sex": "m", "dob": "1992-03-14", "setup": True}))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    check("Pro: no plan line on the Gym tab", not shown(p, "#gpLine"))
+    ctx.close()
+
+    # ---- every plan the builder can make keeps its rules ----
+    ctx, p = open_phone(b)
+    a = SRC.index("  var MUSCLES = [")
+    w = SRC.index("  function worksOf(name)")
+    w = SRC.index("\n  }\n", w) + 4
+    c = SRC.index("  // ----- Beginner's gym plan (b114) -----")
+    d = SRC.index("  var GP_TIMES", c)
+    d = SRC.index("  // The training answers on screen", d)
+    every = p.evaluate("() => { var store = {}; " + SRC[a:w] + SRC[c:d] + """
+      var bad = [], n = 0;
+      ["2","3","4","5","6","ns"].forEach(function (days) { ["30","45","60","90","120","ns"].forEach(function (time) {
+      ["build","keep","strong","fat"].forEach(function (goal) { ["all","upper","lower"].forEach(function (focus) {
+      ["little","keep"].forEach(function (rest) { ["new","lifted"].forEach(function (lifted) {
+        if (focus === "all" && rest === "keep") return;
+        var a = { days: days, time: time, goal: goal, focus: focus, rest: rest, lifted: lifted }, p = gpBuild(a), id = JSON.stringify(a);
+        n++;
+        if (!p) { bad.push(id + " no plan"); return; }
+        var grow = p.focus === "upper" ? GP_UPPER : p.focus === "lower" ? GP_LOWER : [];
+        p.bars.forEach(function (b) {
+          var cap = goal === "keep" ? 8 : grow.length && grow.indexOf(b.id) === -1 && b.id !== "abs" && rest === "keep" ? 6 : 22;
+          if (b.v > cap + 0.01) bad.push(id + " " + b.name + " " + b.v + " > " + cap);
+        });
+        p.days.forEach(function (d) {
+          if (d.sets > p.budget) bad.push(id + " " + d.n + " " + d.sets + " sets > " + p.budget);
+          if (d.s.length < 2) bad.push(id + " " + d.n + " has " + d.s.length + " movement");
+          var seen = {};
+          d.s.forEach(function (x) {
+            if (seen[x.m]) bad.push(id + " " + d.n + " has " + x.m + " twice");
+            seen[x.m] = 1;
+            if (worksOf(x.m).how !== "list" || !GP_KIND[x.m]) bad.push(id + " " + x.m + " not known");
+            if (!(x.sets >= 1) || !x.reps || !x.rest) bad.push(id + " " + x.m + " incomplete");
+          });
+        });
+        if (goal !== "keep" && grow.length && (days === "4" || days === "5" || days === "6") && Number(time) >= 60)
+          p.bars.forEach(function (b) { if (b.grow && b.id !== "calves" && b.v < 10) bad.push(id + " " + b.name + " grows on only " + b.v); });
+        var dows = p.days.map(function (d) { return d.dow; });
+        if (dows.length !== (days === "ns" ? 3 : Number(days)) || dows.some(function (x, i) { return dows.indexOf(x) !== i; })) bad.push(id + " days " + dows);
+      }); }); }); }); }); });
+      return { n: n, bad: bad.slice(0, 12), count: bad.length };
+    }""")
+    check("every plan the builder can make (%d) keeps its rules" % every["n"], every["n"] >= 1440 and not every["count"], every)
+    ctx.close()
+
     # ---- the test subjects' finds (b113) ----
     # Priya: kilograms, by a date. Before b113 setup showed pounds with "kg"
     # after them and saved the goal weight 2.2 times too big.
@@ -333,7 +507,10 @@ with sync_playwright() as pw:
           and "1.9 g for every kilo you weigh" in text(p, "#pfBegWhy"), text(p, "#pfBegWhy"))
     p.click('[data-pfbpace="date"]'); p.fill("#pfBLose", "4"); p.fill("#pfBWeeks", "8"); p.wait_for_timeout(150)
     check("kg, by a date: 4 kg in 8 weeks, said in kilos", "To lose 4 kg in 8 weeks, about 0.5 kg a week" in text(p, "#pfBegSay"), text(p, "#pfBegSay"))
-    p.click("#pfSave"); p.wait_for_timeout(600)
+    p.click("#pfGymNext"); p.wait_for_timeout(200)
+    p.click("#pfNoPlan"); p.wait_for_timeout(600)
+    check("Skip the plan: saved, no plan, the splits as they were", not shown(p, "#profGate") and "gymPlan" not in saved(p)
+          and [d["id"] for d in (saved(p).get("routine") or {}).get("days") or []] == ["back", "push", "legs"])
     s = saved(p)
     goal = round((70 / LB_KG - 4 / LB_KG) * 10) / 10
     check("kg, by a date: the goal weight saved right (66 kg), not 2.2 times over",
@@ -376,6 +553,16 @@ with sync_playwright() as pw:
     p.wait_for_timeout(150)
     targets(p, "#profCard button, #profCard input, #profCard select", "Your numbers at 320px")
     no_sideways(p, "Your numbers at 320px")
+    p.click('[data-pfbpace="1"]'); p.click("#pfGymNext"); p.wait_for_timeout(200)
+    for sel in ['[data-pfgdays="6"]', '[data-pfgtime="90"]', '[data-pfggoal="build"]', '[data-pfgfocus="upper"]', '[data-pfgrest="little"]', '[data-pfglift="new"]']:
+        p.click(sel)
+    p.wait_for_timeout(150)
+    targets(p, "#profCard button", "the training questions at 320px")
+    no_sideways(p, "the training questions at 320px")
+    p.click("#pfPlanNext"); p.wait_for_timeout(200)
+    p.click('[data-gpday="2"]'); p.wait_for_timeout(100)
+    targets(p, "#profCard button", "Your plan at 320px")
+    no_sideways(p, "Your plan at 320px")
     ctx.close()
     ctx, p = open_phone(b, scheme="dark")
     born(p)
@@ -386,7 +573,20 @@ with sync_playwright() as pw:
     p.click('[data-pfbwt="lose"]'); p.click('[data-pfbpace="1"]'); p.click('[data-pfbday="work"]'); p.click('[data-pfbgym="5"]')
     p.wait_for_timeout(150); p.click("#pfBegI"); p.wait_for_timeout(150)
     contrast(p, "#profCard *", "Your numbers, dark")
-    p.click("#pfSave"); p.wait_for_timeout(500)
+    p.click("#pfGymNext"); p.wait_for_timeout(200)
+    for sel in ['[data-pfgtime="45"]', '[data-pfggoal="strong"]', '[data-pfgfocus="upper"]', '[data-pfgrest="keep"]', '[data-pfglift="new"]', "#pfGLiftI"]:
+        p.click(sel)
+    p.wait_for_timeout(150)
+    contrast(p, "#profCard *", "the training questions, dark")
+    p.click("#pfPlanNext"); p.wait_for_timeout(200)
+    p.click('[data-gpday="1"]'); p.click("#pfGBarsI"); p.wait_for_timeout(150)
+    contrast(p, "#profCard *", "Your plan, dark")
+    check("new and stronger: the learning weeks are said", "learning weeks" in text(p, "#profCard"))
+    p.click("#pfPlanUse"); p.wait_for_timeout(500)
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    check("new: the Gym tab counts the learning weeks", "Week 1 of 2 learning weeks" in text(p, "#gpLine"), text(p, "#gpLine"))
+    p.click("#gpI"); p.wait_for_timeout(150)
+    contrast(p, "#gpLine *", "Gym: the plan's line, dark")
     s = saved(p)
     check("physical work and 5 gym days: the highest activity level", (s.get("profile") or {}).get("act") == "1.9", s.get("profile"))
     if not shown(p, "#begTarget"):

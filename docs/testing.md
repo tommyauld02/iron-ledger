@@ -121,7 +121,18 @@ gym days, the target and a b111 plan, with *your numbers are in*. Macros'
 target line and its i, Settings → You switching back to Pro with the log
 untouched, Pro with no line; 44px, 16px, 320px, both themes. From b113 the
 test subjects' finds: kilograms said in kilos and a goal weight saved right,
-the most that's safe for a small person filled in and saved.
+the most that's safe for a small person filled in and saved. From b114 the
+gym plan: the main walk goes on through the training questions (days first and
+the same answer as gym days, Keep my muscle and All over asking less, the i's,
+someone new offered an hour) and Your plan (4 workouts and 3 rest days, a day
+opening on sets × reps, the bars, no "recommend"), then Use this plan's splits,
+week, `gymPlan` and Undo-able toast, and the Gym tab's line; Build my plan from
+the Gym tab with Cancel and an Undo that puts the old splits, lists and week
+back; Pro with no line. And every plan the builder can make — all 1,440 sets
+of answers, run in the page from the source — checked against its rules: no
+muscle past 22 sets a week, 8 to keep, 6 for "keep the rest", the workout
+inside its time, two movements at least, none twice, every one known to
+`MOVE_WORKS` and `GP_KIND`, and what they asked to grow at 10 sets or more.
 
 **`goalplan` covers get there by a date (b111).** Pinned to Sunday
 2026-12-06, so the dates in the words are exact, with every number worked out
@@ -170,7 +181,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112) and its gym plan (b114) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine
