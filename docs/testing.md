@@ -142,6 +142,13 @@ plan's list with no question why, the pain line, Just today (the day's swaps,
 the list showing it, Add movement offering it, Undo) and From now on (the
 split and the plan, Undo); find by what it works, adding with a toast; Swap
 from a card with nothing logged; Pro with neither; 44px, 320px, both themes.
+From b116 the Beginner card: the planned sets × reps and rest, 2 in the
+learning weeks; the first-weight tip and no second first-time line; How to do
+it open in the learning weeks and closing; Swap beside it; a row a planned
+set; the technique box hidden; a hold timed in seconds; the i; the rest timer
+starting on a tick; go up only when all 4 sets reached 12 (one at 11 waits),
+with 105 in every row; a movement added by hand at 3 sets; Pro's card as it
+was; 44px, 320px, both themes.
 
 **`goalplan` covers get there by a date (b111).** Pinned to Sunday
 2026-12-06, so the dates in the words are exact, with every number worked out
@@ -190,7 +197,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114) and Swap (b115) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115) and card (b116) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine

@@ -146,7 +146,8 @@ Everything else:
   Beginner*); the gym plan it builds from setup's training questions (b114) →
   `docs/gym.md` (*A plan for a Beginner*); the movement list (~150, with
   how-tos), Swap and finding a movement by what it works (b115) →
-  `docs/gym.md` (*The movement list*, *Swap*)
+  `docs/gym.md` (*The movement list*, *Swap*); the card with its plan line,
+  how-to and time to go up (b116) → `docs/gym.md` (*A Beginner's card*)
 - **What's new and `NEWS`** — an entry with every build a person would notice
   → `docs/architecture.md`
 - **Rendering** — the full redraw into `#view`, delegated handlers →
