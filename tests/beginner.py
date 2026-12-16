@@ -256,9 +256,9 @@ with sync_playwright() as pw:
     p.click("#pfPlanNext"); p.wait_for_timeout(150)
     check("Next before answering: says what's missing", "how long each time" in text(p, "#pfErr") and text(p, "#profTitle") == "Let’s build your plan", text(p, "#pfErr"))
     p.click('[data-pfgdays="5"]'); p.wait_for_timeout(100)
-    p.click("#pfBack"); p.wait_for_timeout(150)
+    p.click("#pfBack"); p.wait_for_selector("[data-pfbgym]")
     check("days here and gym days on Your numbers are one answer", p.get_attribute('[data-pfbgym="5"]', "aria-pressed") == "true")
-    p.click("#pfGymNext"); p.wait_for_timeout(150)
+    p.click("#pfGymNext"); p.wait_for_selector("[data-pfgdays]")
     p.click('[data-pfgdays="4"]'); p.click('[data-pfgtime="60"]'); p.wait_for_timeout(100)
     p.click('[data-pfggoal="keep"]'); p.wait_for_timeout(100)
     check("Keep my muscle: nothing to grow, so no focus asked", not shown(p, "[data-pfgfocus]"))
@@ -343,7 +343,7 @@ with sync_playwright() as pw:
         first = gp["days"][on][0]
         check("Gym: today's workout with its sets and reps", first["m"] in line and ("%d × %s" % (first["sets"], first["reps"])) in line, line)
     else:
-        check("Gym: today is a rest day, and it says so", "rest day" in line, line)
+        check("Gym: today is a rest day, and it says so", "rest day" in line.lower(), line)
     p.click("#gpI"); p.wait_for_timeout(200)
     check("Gym: the plan's i explains it, and keeps its place", "Missed a day?" in text(p, "#gpLine")
           and p.evaluate("() => document.activeElement && document.activeElement.id") == "gpI")
