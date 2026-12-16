@@ -144,7 +144,9 @@ Everything else:
   numbers from plain questions, offers only safe paces, and explains each
   number behind an i; built a tab at a time → `docs/architecture.md` (*Pro or
   Beginner*); the gym plan it builds from setup's training questions (b114) →
-  `docs/gym.md` (*A plan for a Beginner*)
+  `docs/gym.md` (*A plan for a Beginner*); the movement list (~150, with
+  how-tos), Swap and finding a movement by what it works (b115) →
+  `docs/gym.md` (*The movement list*, *Swap*)
 - **What's new and `NEWS`** — an entry with every build a person would notice
   → `docs/architecture.md`
 - **Rendering** — the full redraw into `#view`, delegated handlers →

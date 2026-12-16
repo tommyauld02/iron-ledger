@@ -133,6 +133,15 @@ of answers, run in the page from the source — checked against its rules: no
 muscle past 22 sets a week, 8 to keep, 6 for "keep the rest", the workout
 inside its time, two movements at least, none twice, every one known to
 `MOVE_WORKS` and `GP_KIND`, and what they asked to grow at 10 sets or more.
+From b115 the movement list and Swap: every movement on it complete (fields,
+kind, level, equipment, a three-part how-to, its muscles) and every plan
+movement on it with 3 swaps or more, read in the page from the source; Swap's
+options sound for every movement (same means the same pattern, close shares a
+main muscle, never itself, no hold for reps); on the Gym tab, Swap on the
+plan's list with no question why, the pain line, Just today (the day's swaps,
+the list showing it, Add movement offering it, Undo) and From now on (the
+split and the plan, Undo); find by what it works, adding with a toast; Swap
+from a card with nothing logged; Pro with neither; 44px, 320px, both themes.
 
 **`goalplan` covers get there by a date (b111).** Pinned to Sunday
 2026-12-06, so the dates in the words are exact, with every number worked out
@@ -181,7 +190,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112) and its gym plan (b114) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114) and Swap (b115) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine

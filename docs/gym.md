@@ -514,8 +514,50 @@ learning weeks*), an i, and the day's planned movements with sets × reps and
 rest — only those still on the split's list, and 2 sets in learning weeks —
 with *Change my plan*; with no plan, *Build my plan*, both opening the two
 steps alone (`showProfile("plan")`). Pro sees none of it. The plan travels in
-a backup with the routine and the week. Still to come: swaps and the movement
-list, and the card with its rows per planned set.
+a backup with the routine and the week. Swaps and the movement list came in
+b115 (below); still to come, the card with its rows per planned set.
+
+**The movement list (b115).** Asked for by the owner on 2026-12-08: assume
+a beginner knows little to nothing about movements, so the app keeps its own
+list of about 150 common ones, offline, and he reviewed it before it shipped.
+`MOVE_INFO` holds each one's pattern (the way the body moves, which is what
+makes two give the same result: a hip thrust and a glute bridge both drive
+the hips up), kind (the reps: heavy, compound, isolation, light, abs, or a
+hold that is timed), level (1 a machine or the floor, 2 some balance or
+control, 3 a barbell lift or a hard bodyweight one), equipment and what you
+need in words, and whether it is one side at a time (its reps are then *each
+side*). `MOVE_HOW` is the how-to in three parts — the steps, where you should
+feel it, the one thing to watch for — for the card in a later build. Every
+movement on it is in `MOVE_WORKS` too, and `GP_KIND`, the plan's kinds, is
+read from it. Conditioning stays off it: cardio is its own tab. A name the
+list doesn't know stays the owner's own and is never matched to it by guess.
+
+**Swap (b115).** A Beginner's plan on the Gym tab has *Swap* on each of the
+day's movements, and a card with nothing logged on it has *Swap* beside
+Remove. There is no question about why: no machine, it's taken, it hurts or
+you don't like it all get the same list (the owner, 2026-12-08), and one quiet
+line says what to do about pain. `swapOptions()` puts the same pattern first,
+tagged *Same result* — up to four from the gym, then one needing nothing or a
+band, so someone with no machine free still has a way — then movements for
+the same main muscles, tagged *Close*, the more of them shared the closer;
+never the movement itself, never one already in that workout, and no timed
+hold standing in for reps outside the abs. Each keeps the planned sets; one
+done with a band or your body alone gets the light reps (12–20) instead.
+*Just today* (or *Just Saturday*, for a day ahead) is the day's: `d.swaps`
+maps the planned name to the new one, the plan's list shows it in its place
+(*instead of Hip Thrust*), and Add movement offers it without adding it to
+the split. *From now on* changes the split's list in place and the plan's
+sets and reps. Either way a card for it that day with nothing on it takes the
+new name; sets already logged keep theirs (rule 7). The toast puts when
+first — *Today: Glute Bridge for Hip Thrust* — so it says it before it runs
+out of room, and one Undo puts it all back. Pro sees none of it.
+
+**Finding a movement by what it works (b115).** Under Add movement a Beginner
+also gets *Or find one by what it works*: ten chips, the groups of the plan's
+bars, and a tap lists that group's movements — those working it most, alone,
+first, then the easiest to learn — each with what it needs and how hard it is
+to learn. A tap adds it to the day and to the split's list, says so, and the
+card appears just above the box.
 
 **A special day is outside the routine on purpose.** Asked for from home:
 two pairs of dumbbells and no machines, so no Back / Bi / Tri day — biceps and
