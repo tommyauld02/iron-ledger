@@ -948,6 +948,28 @@
   .mv-find { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
   .mv-q { margin: 0; font-weight: 700; font-size: 15px; color: var(--ink); }
   .mv-groups { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* The Beginner card (b116). The technique box stays out of the way. */
+  .lift.is-beg .trow.is-plan .tech { visibility: hidden; }
+  .bc-plan { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+  .bc-plan p { margin: 0; font-size: 16px; color: var(--ink); }
+  .bc-plan b { font-weight: 700; }
+  .bc-rest { white-space: nowrap; }
+  .bc-why { margin-top: 8px; }
+  .bc-small { font-size: 13px !important; color: var(--ink-2) !important; }
+  .bc-first { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+  .bc-first b { color: var(--ink); }
+  .bc-up { margin-top: 10px; padding: 12px 14px; border: 2px solid var(--accent); border-radius: 14px; }
+  .bc-up p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+  .bc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .bc-btns button { min-height: 44px; border: 1px solid var(--rule-hard); border-radius: 12px; background: var(--surface);
+    color: var(--accent); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .bc-btns button:only-child { grid-column: 1 / -1; }
+  .bc-how[aria-expanded="true"] { border-color: var(--accent); }
+  .bc-howto { margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
+  .bc-howto ol { margin: 0 0 8px; padding-left: 22px; }
+  .bc-howto li { margin: 0 0 6px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+  .bc-howto p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+  .bc-howto p:last-child { margin: 0; }
   .pf-dob { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); }
   .pf-link {
     min-height: 44px; min-width: 44px; padding: 0 6px; background: none; border: 0;
@@ -5193,7 +5215,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-16.115";
+  var BUILD = "2026-12-16.116";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6042,6 +6064,10 @@
   // Swap's sheet (b115): which movement, from which split, and for how long;
   // and the group Beginner's Add movement is showing.
   var swapFor = null, swapWhen = "today", mvGroup = "";
+  // The Beginner card (b116): a card's i (what the numbers mean) and its
+  // How to do it, by the movement's id. How to do it starts open in the
+  // learning weeks, so `howOpen` holds only what was tapped.
+  var numsOpen = {}, howOpen = {};
   var splitAdding = false;
   // Coach inline editing, same idea: which day is being renamed, which is
   // taking a custom movement, and whether a new day is being named.
@@ -6711,6 +6737,11 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-16.116", t: "A Beginner\u2019s movement card", items: [
+      "Each movement now says what today asks of it, like 4 sets \u00d7 8\u201312 reps \u00b7 rest 2\u20133 min, and its i explains what those numbers mean.",
+      "First time doing one? A tip for picking the weight. How to do it opens the steps, where you should feel it and what to watch for; in the learning weeks it starts open.",
+      "Today has a row for each planned set, and when every set reached the top of its reps last time, the card says it\u2019s time to go up, and by how much.",
+      "For a Beginner the rest timer starts on its own when you tick a set. Settings can turn that off." ] },
     { b: "2026-12-16.115", t: "Swap, and a list of movements", items: [
       "The app now knows about 150 common movements: what each works, what you need for it, and how to do it.",
       "For Beginners, every movement on today\u2019s plan, and every card with nothing logged yet, has Swap: no machine, it\u2019s taken, or it doesn\u2019t feel right, and it shows what works the same muscles the same way, closest first, with sets and reps to match. Swap it just for the day, or from now on, with Undo.",
@@ -8969,7 +9000,7 @@
   // numbers, so what was typed into it stays put while the grey numbers
   // around it follow the new last time.
   var ROWS_MAX = 20;
-  function todayRows(l, plan, adj) {
+  function todayRows(l, plan, adj, want) {
     var rows = [], partner = {};
     if (plan) plan.rows.forEach(function (r) { if (r.today) partner[l.sets.indexOf(r.today)] = r; });
     l.sets.forEach(function (s, si) {
@@ -8980,7 +9011,9 @@
     if (plan && plan.next !== null) {
       for (var k = plan.next; k < plan.rows.length; k++) ahead.push(plan.rows[k]);
     }
-    var ready = plan ? ahead.length : 1;
+    // With no last time, one row; for a Beginner's planned movement, one for
+    // each set the plan asks for (b116).
+    var ready = plan ? ahead.length : want ? Math.max(want - l.sets.length, 0) : 1;
     adj = Math.min(Number(adj) || 0, ROWS_MAX - l.sets.length - ready);
     adj = Math.max(adj, -ready);
     for (var j = 0; j < ready + adj; j++) {
@@ -15147,16 +15180,95 @@
         (w.how === "guess" ? ' <span class="wk-g">a guess from “' + esc(w.word) + '”</span>' : '') +
         '</span><button class="wk-ed" data-works="' + i + '" aria-label="Change what ' + esc(l.movement) + ' works">Change</button></p>';
     }
+    // The Beginner card (b116): what the plan asks of this movement today,
+    // what the numbers mean, a first weight, how to do it, Swap beside it,
+    // and, when every set reached the top of its reps last time, the weight
+    // to go up to. Any movement on the list gets it; one the plan has keeps
+    // the plan's sets, one added by hand gets 3.
+    function begCardPlan(l, prev) {
+      var mi = moveInfo(l.movement);
+      if (!mi) return null;
+      var gp = store.gymPlan, goal = (gp && gp.ans && gp.ans.goal) || "build", isNew = !!(gp && gp.isNew);
+      var learn = isNew && gpWeekNo(key) <= 2, pe = null;
+      if (gp && gp.days && gp.days[l.cat]) gp.days[l.cat].forEach(function (x) {
+        if (!pe && (x.m === l.movement || (d.swaps && d.swaps[x.m] === l.movement))) pe = x;
+      });
+      var sets = pe ? pe.sets : 3;
+      if (learn) sets = Math.min(2, sets);
+      var reps = pe && pe.m === l.movement ? pe.reps : gpReps(l.movement, goal, isNew);
+      var rest = pe && pe.m === l.movement ? pe.rest : gpRest(l.movement, goal);
+      var top = Number((String(reps).match(/(\d+)\D*$/) || [])[1]) || 0;
+      if (/sec/.test(reps)) top = 0;
+      var bp = { mi: mi, sets: sets, reps: reps, rest: rest, top: top, learn: learn, upTo: 0, upFrom: 0, upN: 0 };
+      // Time to go up: every working set last time at one weight, each at
+      // the top of the range. Barbell lifts for the legs and hips go up 10 lb,
+      // everything else 5, the smallest steps most gyms have.
+      if (prev && top && !l.sets.length) {
+        var ws = prev.lift.sets.filter(function (x) { return x.tech !== "warmup"; });
+        var w0 = ws.length ? Number(ws[0].w) : 0;
+        if (w0 > 0 && ws.length >= Math.min(sets, 2) && ws.every(function (x) { return Number(x.w) === w0 && Number(x.r) >= top; })) {
+          var big = mi.eq === "b" && "squat hinge bridge lunge".indexOf(mi.pat) > -1;
+          bp.upFrom = w0; bp.upN = ws.length; bp.upTo = w0 + (big ? 10 : 5);
+        }
+      }
+      return bp;
+    }
+    function begCardHtml(l, i, prev, bp, locked) {
+      if (!bp) return "";
+      var id = rowId(l), mi = bp.mi;
+      var nums = !!numsOpen[id];
+      var how = howOpen[id] !== undefined ? howOpen[id] : bp.learn && !l.sets.length;
+      var hold = !bp.top && /sec/.test(bp.reps);
+      var side = / each side$/.test(bp.reps), rr = bp.reps.replace(/ each side$/, "");
+      var h = '<div class="bc-plan"><p><b>' + bp.sets + (bp.sets === 1 ? ' set' : ' sets') + ' × ' + esc(rr) + '</b>' +
+          (hold ? '' : ' reps') + (side ? ' each side' : '') + ' <span class="bc-rest">· rest ' + esc(bp.rest) + '</span></p>' +
+        '<button class="why-i" data-bcnums="' + i + '" aria-expanded="' + nums + '" aria-label="What the numbers mean"><span aria-hidden="true">i</span></button></div>';
+      if (nums) {
+        var r = esc(rr);
+        h += '<div class="beg-why bc-why"><p><b>What the numbers mean</b></p>' +
+          (hold
+            ? '<p><b>' + r + ':</b> hold it that long, then rest. That’s one set.</p>'
+            : '<p><b>' + r + ' reps' + (side ? ' each side' : '') + ':</b> do it ' + r.replace("–", " to ") + ' times' +
+                (mi.one ? ' on each side' : '') + ', then rest. That’s one set. Pick a weight where the last two or three are hard but you can still do them well.</p>') +
+          '<p><b>' + bp.sets + (bp.sets === 1 ? ' set' : ' sets') + ':</b> ' + (bp.sets === 1 ? 'do that once.' : 'do that ' + bp.sets + ' times.') +
+            (restAutoOn() ? ' Your rest timer starts on its own when you tick a set.' : '') + '</p>' +
+          '<p><b>Rest ' + esc(bp.rest) + ':</b> ' + (/2/.test(bp.rest) && !/1–2/.test(bp.rest) ? 'bigger movements need longer to recover between sets.' : 'enough to catch your breath before the next set.') + '</p>' +
+          (bp.learn ? '<p>These are learning weeks: ' + bp.sets + ' sets while you learn how it feels. From week 3, the full sets.</p>' : '') +
+          (bp.top ? '<p class="bc-small">When every set reaches ' + bp.top + ', the app tells you it’s time to go up.</p>' : '') +
+        '</div>';
+      }
+      if (bp.upTo) {
+        h += '<div class="bc-up"><p><b>Last time all ' + bp.upN + ' sets reached ' + bp.top + ' at ' + bp.upFrom + ' lb.</b> ' +
+          'Today, go up to <b>' + bp.upTo + ' lb</b>. You’ll likely get a few fewer; stay at ' + bp.upTo + ' until all ' + bp.upN +
+          ' reach ' + bp.top + ' again. That’s how you get stronger.</p></div>';
+      } else if (!prev && !l.sets.length) {
+        h += '<p class="bc-first"><b>First time?</b> ' + (hold
+          ? 'Hold it as long as you can keep good form, up to the top of the time. Shaking a little is normal.'
+          : mi.eq === "w" || mi.eq === "r"
+            ? 'Stop when you have 2 or 3 good reps left in you. Too easy? Add a pause or slow down.'
+            : 'Pick a weight you could lift about ' + (bp.top + 3) + ' times, and stop at ' + bp.top + '. Too easy? Go up on the next set.') + '</p>';
+      }
+      h += '<div class="bc-btns"><button class="bc-how" data-bchow="' + i + '" aria-expanded="' + how + '">How to do it <span aria-hidden="true">' + (how ? '▴' : '▾') + '</span></button>' +
+        (!l.sets.length ? '<button class="bc-swap" data-swaplift="' + i + '" aria-label="Swap ' + esc(l.movement) + '">Swap</button>' : '') + '</div>';
+      if (how) {
+        var steps = mi.steps.split(/\.\s+(?=[A-Z])/).map(function (x, k, all) { return k < all.length - 1 ? x + '.' : x; });
+        h += '<div class="bc-howto"><ol>' + steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' +
+          '<p><b>Where you should feel it:</b> ' + esc(mi.feel) + '</p>' +
+          '<p><b>Watch for:</b> ' + esc(mi.watch) + '</p>' +
+          '<p class="bc-small">Not sure how to set it up? Ask the staff. Showing you is part of their job.</p></div>';
+      }
+      return h;
+    }
     // Today, as rows (b99, the owner's layout): the sets logged, in order,
     // each beside how it went against the set of last time it pairs with,
     // then one row for each set still to do, holding last time's numbers in
     // grey. A row still to do is a plan and nothing more. It is not in the
     // log until its ✓, which is one tap when the set went as it did last
     // time. − Set and + Set change how many rows there are.
-    function todayHtml(l, i, plan, locked) {
+    function todayHtml(l, i, plan, locked, bp) {
       if (locked && !l.sets.length) return "";
       var id = rowId(l);
-      var tr = todayRows(l, plan, rowAdj[id]);
+      var tr = todayRows(l, plan, rowAdj[id], bp ? bp.sets : 0);
       rowAdj[id] = tr.adj;
       var drafts = rowDraft[id] || {};
       var name = esc(l.movement);
@@ -15180,7 +15292,7 @@
         // them, the row above's, because sets so often repeat. How a set is
         // done comes from last time's matching set only, never the set
         // before, so a drop tag does not ride along onto every set after it.
-        var phW = row.from ? String(row.from.w) : upW;
+        var phW = bp && bp.upTo && !row.extra ? String(bp.upTo) : row.from ? String(row.from.w) : upW;
         var phR = row.from ? String(row.from.r) : upR;
         var dr = drafts[row.key] || {};
         var t = dr.t !== undefined ? dr.t : (row.from && row.from.tech) || "";
@@ -15200,7 +15312,7 @@
           '<input class="tw" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="' + esc(phW || 'lb') +
             '" data-ph="' + esc(phW) + '" value="' + esc(dr.w || '') + '" aria-label="Weight for set ' + no + ' of ' + name + '">' +
           '<span class="tx" aria-hidden="true">×</span>' +
-          '<input class="tr" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="' + esc(phR || 'reps') +
+          '<input class="tr" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="' + esc(phR || (bp && /sec/.test(bp.reps) ? 'sec' : 'reps')) +
             '" data-ph="' + esc(phR) + '" value="' + esc(dr.r || '') + '" aria-label="Reps for set ' + no + ' of ' + name + '">' +
           '<span class="tech' + (t ? ' is-set' : '') + '"><span class="tech-show">' + esc(t ? techShort(t) : 'normal') + '</span>' +
             '<select class="tt" aria-label="How set ' + no + ' of ' + name + ' is done">' + opts + '</select></span>' +
@@ -15259,6 +15371,7 @@
             (shared ? 'every gym' : esc(gymTagOf(hereInfo)) + ' only') + '. Tap to change">' + tagWord + '</button>'
         : gymTag;
       var plan = locked ? null : lastPlan(prev, l);
+      var bp = isBeginner() && !locked ? begCardPlan(l, prev) : null;
       // Never done here, or never done: one line, as it always was. Another
       // gym's numbers are a reference, so they are never laid out as rows.
       var lastLine = away
@@ -15307,7 +15420,8 @@
             (prev.lift.note ? '<p class="lb-note">“' + esc(clip(prev.lift.note, 140)) + '”</p>' : '') +
             '<div class="lb-foot">' + beatLine + histBtn + '</div>' +
           '</div>'
-        : '<p class="last">' + lastLine + '</p>' + beatLine +
+        // A Beginner's card says first time in its own words, just above.
+        : (isBeginner() && !away && !locked && moveInfo(l.movement) ? '' : '<p class="last">' + lastLine + '</p>') + beatLine +
           (histBtn ? '<div class="lb-foot">' + histBtn + '</div>' : '');
 
       // Finished: what you did and how long it took, and nothing on it to hit
@@ -15359,7 +15473,7 @@
             esc(l.movement) + '">' + esc(l.movement) + '<span class="chev" aria-hidden="true">▾</span>' +
           '</button>' + gymTagBtn + '</h3>';
 
-      return '<article class="lift" data-li="' + i + '" style="--catcolor:' + lc.color + '">' +
+      return '<article class="lift' + (bp ? ' is-beg' : '') + '" data-li="' + i + '" style="--catcolor:' + lc.color + '">' +
         '<div class="spine"></div>' +
         '<div class="body">' +
           (editing
@@ -15378,8 +15492,9 @@
               lc.tag + '</span>' + grip + '</div>' + zone + worksLine(l, i) +
           (lc.gone ? '<p class="last">Logged under <em>' + esc(lc.name) +
                      '</em> — a day you no longer train.</p>' : '') +
+          begCardHtml(l, i, prev || away, bp, locked) +
           lastBox +
-          todayHtml(l, i, plan, locked) +
+          todayHtml(l, i, plan, locked, bp) +
           // Nothing to be done with until there is a set. Full width and away
           // from Remove, because the whole point is ending a movement cleanly.
           // a superset is finished as a whole, from the group, not per member
@@ -15392,7 +15507,7 @@
               ? v.sets + (v.sets === 1 ? ' set · ' : ' sets · ') + v.reps + ' reps · ' + fmt(v.vol) + ' lb volume'
               : (locked ? 'No sets logged' : '✓ logs a set — tap a logged set to change or remove it')) + '</span>' +
             (locked ? '' : '<span class="lf-btns">' +
-              (isBeginner() && !l.sets.length ? '<button data-swaplift="' + i + '" aria-label="Swap ' + esc(l.movement) + '">Swap</button>' : '') +
+              (isBeginner() && !bp && !l.sets.length ? '<button data-swaplift="' + i + '" aria-label="Swap ' + esc(l.movement) + '">Swap</button>' : '') +
               '<button data-rmlift="' + i + '">Remove</button></span>') +
           '</div>' +
         '</div>' +
@@ -15830,6 +15945,19 @@
         save(); render();
       });
     }
+    // The Beginner card's i and How to do it.
+    view.querySelectorAll("[data-bcnums]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var lf = d.lifts[Number(b.dataset.bcnums)]; if (!lf) return;
+        numsOpen[rowId(lf)] = !numsOpen[rowId(lf)]; render();
+      });
+    });
+    view.querySelectorAll("[data-bchow]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var lf = d.lifts[Number(b.dataset.bchow)]; if (!lf) return;
+        howOpen[rowId(lf)] = b.getAttribute("aria-expanded") !== "true"; render();
+      });
+    });
     // Beginner's Add movement, by what it works.
     view.querySelectorAll("[data-mvgroup]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -19857,7 +19985,9 @@
   }
 
   // Started by its button, or by each set logged today (b108, Settings).
-  function restAutoOn() { return store.restAuto === true; }
+  // A Beginner's starts on its own (b116) until they say otherwise: one less
+  // thing to know about on a first workout.
+  function restAutoOn() { return store.restAuto === true || (store.restAuto === undefined && isBeginner()); }
   function restGo(on) {
     if (!on) {
       restStart = 0;

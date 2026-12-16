@@ -515,7 +515,7 @@ rest — only those still on the split's list, and 2 sets in learning weeks —
 with *Change my plan*; with no plan, *Build my plan*, both opening the two
 steps alone (`showProfile("plan")`). Pro sees none of it. The plan travels in
 a backup with the routine and the week. Swaps and the movement list came in
-b115 (below); still to come, the card with its rows per planned set.
+b115 and the card in b116 (below).
 
 **The movement list (b115).** Asked for by the owner on 2026-12-08: assume
 a beginner knows little to nothing about movements, so the app keeps its own
@@ -558,6 +558,27 @@ bars, and a tap lists that group's movements — those working it most, alone,
 first, then the easiest to learn — each with what it needs and how hard it is
 to learn. A tap adds it to the day and to the split's list, says so, and the
 card appears just above the box.
+
+**A Beginner's card (b116).** Any movement on the list gets it, for a
+Beginner, on a day not locked in (`begCardPlan()`, `begCardHtml()`). Under
+what it works: the plan's sets × reps and rest (a movement added by hand gets
+3 sets of the list's reps; in the learning weeks, 2), with an i saying what
+the numbers mean. Then, never done before, a tip for the first weight —
+about three reps past the top of the range, stopping at the top — or, for a
+hold or a bodyweight movement, its own words; the card's old *First time
+logging this one* line goes, since the tip says it. *How to do it* and *Swap*
+sit side by side; the how-to is `MOVE_HOW`'s steps as a list, where you
+should feel it, what to watch for, and to ask the staff, and it starts open
+in the learning weeks (`howOpen` keeps what was tapped). Today starts with a
+row for each planned set (`todayRows`'s `want`), the technique box hidden
+(still there, for a card's sets to keep theirs), and a hold's row asks for
+*sec*. **Time to go up:** when every working set last time was at one
+weight, at least the planned count (two in the learning weeks), each at the
+top of the reps, the card says so and fills the rows with the next weight: 10
+lb more for a barbell squat, hinge, hip thrust or lunge, 5 for the rest, the
+smallest steps most gyms have. One set short of the top, and it waits. **The
+rest timer starts on its own** for a Beginner (`restAutoOn()`) until they
+choose in Settings; Pro's default stays off. Pro's card is unchanged.
 
 **A special day is outside the routine on purpose.** Asked for from home:
 two pairs of dumbbells and no machines, so no Back / Bi / Tri day — biceps and

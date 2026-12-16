@@ -36,6 +36,11 @@ Like tests/profile.py, this suite answers the age check itself. It checks that:
   no timed hold for reps; Just today swaps the day and From now on the
   split's list and the plan, each with Undo; a card with nothing logged
   offers Swap; Add movement finds one by what it works; Pro sees none of it
+- the Beginner card (b116): the planned sets × reps and rest, its i, a
+  first-weight tip, How to do it (open in the learning weeks) and Swap side by
+  side, a row for each planned set, the technique box out of the way, time to
+  go up when every set reached the top last time, the rest timer on its own,
+  and Pro's card unchanged
 - 44px targets, 16px fields, contrast in light and dark, no sideways scroll
 """
 from playwright.sync_api import sync_playwright
@@ -587,6 +592,80 @@ with sync_playwright() as pw:
     p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
     p.click('[data-gymway="move"]'); p.wait_for_timeout(200)
     check("Pro: no Swap and no find by what it works", not shown(p, "[data-swaplift]") and not shown(p, "[data-mvgroup]"))
+    ctx.close()
+
+    # ---- the Beginner card (b116) ----
+    W7 = (TODAY - datetime.timedelta(days=7)).isoformat()
+    cardplan = dict(plan); cardplan["isNew"] = True; cardplan["at"] = T
+    new = dict(sam); new["gymPlan"] = cardplan
+    new["days"] = {T: {"lifts": [{"id": "h1", "cat": "legs", "movement": "Hip Thrust", "sets": []},
+                                 {"id": "p1", "cat": "legs", "movement": "Plank", "sets": []}], "updated": 1, "goal": G}}
+    ctx, p = open_phone(b, stored=fixture(**new))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    c0 = text(p, 'article.lift[data-li="0"]')
+    check("card: the planned sets × reps and rest (learning weeks: 2 sets)", "2 sets × 8–12 reps" in c0 and "rest 2 min" in c0, c0[:200])
+    check("card: a first-weight tip, and no second first-time line", "First time? Pick a weight you could lift about 15 times, and stop at 12" in c0
+          and "First time logging this one" not in c0, c0[:300])
+    check("card: How to do it open in the learning weeks, with where to feel it and the staff",
+          p.get_attribute('[data-bchow="0"]', "aria-expanded") == "true" and "Where you should feel it:" in c0 and "Ask the staff" in c0)
+    check("card: Swap beside it, not in the foot", shown(p, 'article.lift[data-li="0"] .bc-btns [data-swaplift="0"]')
+          and not shown(p, 'article.lift[data-li="0"] .lift-foot [data-swaplift]'))
+    rows = p.evaluate("() => document.querySelectorAll('article.lift[data-li=\"0\"] .trow.is-plan').length")
+    check("card: a row for each planned set", rows == 2, rows)
+    check("card: the technique box out of the way", not p.evaluate("() => { const t = document.querySelector('article.lift[data-li=\"0\"] .trow .tech'); return t && getComputedStyle(t).visibility === 'visible'; }"))
+    c1 = text(p, 'article.lift[data-li="1"]')
+    check("card: a hold is timed, and says so", "30–45 sec" in c1 and "Hold it as long as you can keep good form" in c1
+          and p.get_attribute('article.lift[data-li="1"] .trow.is-plan .tr', "placeholder") == "sec", c1[:200])
+    p.click('[data-bcnums="0"]'); p.wait_for_timeout(250)
+    c0 = text(p, 'article.lift[data-li="0"]')
+    check("card: its i says what the numbers mean", "What the numbers mean" in c0 and "do it 8 to 12 times" in c0 and "learning weeks" in c0
+          and "rest timer starts on its own" in c0, c0[:400])
+    p.click('[data-bchow="0"]'); p.wait_for_timeout(250)
+    check("card: How to do it closes", p.get_attribute('[data-bchow="0"]', "aria-expanded") == "false" and "Where you should feel it" not in text(p, 'article.lift[data-li="0"]'))
+    targets(p, "article.lift button", "the Beginner card")
+    contrast(p, "article.lift *", "the Beginner card, light")
+    p.fill('article.lift[data-li="0"] .trow.is-plan .tw', "95"); p.fill('article.lift[data-li="0"] .trow.is-plan .tr', "12")
+    p.click('article.lift[data-li="0"] .trow.is-plan .tlog'); p.wait_for_timeout(400)
+    check("a Beginner's rest timer starts on its own when a set is ticked", saved(p).get("restAuto") is None
+          and p.evaluate("() => document.getElementById('restbar').classList.contains('is-running')"))
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**new), scheme="dark")
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    p.click('[data-bcnums="0"]'); p.wait_for_timeout(250)
+    contrast(p, "article.lift *", "the Beginner card, dark")
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**new), size=SMALL)
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    no_sideways(p, "the Beginner card at 320px")
+    targets(p, "article.lift button", "the Beginner card at 320px")
+    ctx.close()
+    up = dict(sam)
+    up["days"] = {W7: {"lifts": [{"id": "h0", "cat": "legs", "movement": "Hip Thrust", "sets": [{"w": 95, "r": 12}] * 4}], "updated": 1, "goal": G},
+                  T: {"lifts": [{"id": "h1", "cat": "legs", "movement": "Hip Thrust", "sets": []},
+                                {"id": "l1", "cat": "legs", "movement": "Leg Press", "sets": []}], "updated": 1, "goal": G}}
+    up["days"][W7]["lifts"][0]["sets"] = [{"w": 95, "r": 12}, {"w": 95, "r": 12}, {"w": 95, "r": 11}, {"w": 95, "r": 12}]
+    ctx, p = open_phone(b, stored=fixture(**up))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    check("go up: not while a set fell short of 12", "go up to" not in text(p, 'article.lift[data-li="0"]'))
+    ctx.close()
+    up["days"][W7]["lifts"][0]["sets"] = [{"w": 95, "r": 12}] * 4
+    ctx, p = open_phone(b, stored=fixture(**up))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    c0 = text(p, 'article.lift[data-li="0"]')
+    ph = p.evaluate("() => [...document.querySelectorAll('article.lift[data-li=\"0\"] .trow.is-plan .tw')].map(i => i.placeholder)")
+    check("go up: every set reached 12, so 10 lb more on a barbell hip thrust, rows filled in",
+          "Last time all 4 sets reached 12 at 95 lb" in c0 and "go up to 105 lb" in c0 and ph == ["105"] * 4, (c0[:300], ph))
+    check("go up: last time's box stays", "Set 4 · 95×12" in c0)
+    c1 = text(p, 'article.lift[data-li="1"]')
+    check("a movement added by hand gets 3 sets of the list's reps", "3 sets × 8–12 reps" in c1, c1[:120])
+    ctx.close()
+    pro2 = dict(up); pro2["profile"] = {"name": "Tommy", "sex": "m", "dob": "1992-03-14", "setup": True}
+    ctx, p = open_phone(b, stored=fixture(**pro2))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    c0 = text(p, 'article.lift[data-li="0"]')
+    check("Pro: the card as it was, the technique box shown, no rest timer on its own",
+          "go up to" not in c0 and "How to do it" not in c0 and not shown(p, "[data-bcnums]")
+          and p.evaluate("() => getComputedStyle(document.querySelector('.trow.is-plan .tech')).visibility") == "visible", c0[:200])
     ctx.close()
 
     # The list, read in the page from the source.
