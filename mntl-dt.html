@@ -948,6 +948,14 @@
   .mv-find { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
   .mv-q { margin: 0; font-weight: 700; font-size: 15px; color: var(--ink); }
   .mv-groups { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cl-up, .cl-offer { margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule); }
+  .cl-up { border-color: var(--gold); display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .cl-up p, .cl-offer > p { margin: 0; }
+  .cl-up p b, .cl-offer > p b { display: block; }
+  .cl-up p > span, .cl-offer > p > span { display: block; color: var(--ink-2); font-size: 15px; margin-top: 2px; }
+  .cl-star { color: var(--gold-ink); }
+  .cl-up .btn { min-height: 44px; padding: 0 16px; }
+  .cl-offer .sw-list { margin-top: 10px; }
   .pf-cardio { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
   .bc-line { margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--rule); border-top: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
   .bc-line .wp-today-k { margin-top: 4px; }
@@ -5219,7 +5227,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-16.117";
+  var BUILD = "2026-12-16.118";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6694,6 +6702,133 @@
     return goal.kind === "cal" ? roundBurn(goal.v / n) : Math.max(10, Math.round(goal.v / n / 5) * 5);
   }
 
+  // ----- The goal follows what they do (b118) -----
+  // Approved 2026-12-14: losing weight, minutes build from 150 toward 250 (20
+  // more after each week they reach the goal) and calories toward 250
+  // minutes' worth; steps build from 8,000 toward 10,000 for everyone, 500 at
+  // a time. Each rise is said on Your cardio, with Keep. Two short weeks in a
+  // row (under two-thirds of the goal) offer to start from what they really
+  // did and build back up; losing, with the food choice: eat a little less to
+  // keep the pace, or go a little slower. The food comes back as the cardio
+  // does. Only while the goal is still the kind setup gave it: a goal
+  // changed by hand under the lap is theirs.
+  function bcLosing() { return Number((store.profile || {}).aim) < 0 || !!planActive(); }
+  function bcOurs(g, cp) { var w = bcGoalFor(cp.count, 1); return g.kind === w.kind && g.period === w.period; }
+  function bcMinKcal() { var kg = burnKg(TODAY); return kg ? bcWeekKcal(kg) / 150 : 0; }
+  // kcal a week for one of the goal's units: a minute, or a kcal.
+  function bcUnitKcal(g) { return g.kind === "cal" ? 1 : g.kind === "min" ? bcMinKcal() : 0; }
+  function bcStep(g) { return g.kind === "steps" ? 500 : g.kind === "cal" ? Math.max(10, roundBurn(20 * bcMinKcal())) : 20; }
+  function bcCap(cp, g) {
+    if (g.kind === "steps") return 10000;
+    var base = g.kind === "cal" ? roundBurn(150 * bcMinKcal()) : 150;
+    if (bcLosing()) return g.kind === "cal" ? roundBurn(250 * bcMinKcal()) : 250;
+    return Math.max(cp.home || 0, base);
+  }
+  function bcLeast(g) { return g.kind === "steps" ? 4000 : g.kind === "cal" ? Math.max(10, roundBurn(30 * bcMinKcal())) : 30; }
+  function bcRoundDown(g, v) { var u = g.kind === "steps" ? 500 : 10; return Math.floor(v / u) * u; }
+  // What a week (its seven keys) did in the goal's units, or null when there
+  // is nothing to judge: steps need four days with a number.
+  function bcDid(g, keys) {
+    var t = cardioTotals(keys[0], "week");
+    if (g.kind === "steps") return t.stepDays >= 4 ? Math.round(t.steps / t.stepDays) : null;
+    return t[g.kind];
+  }
+  function bcAmt(g, v) {
+    return g.kind === "steps" ? fmt(v) + " steps a day" : g.kind === "cal" ? fmt(v) + " kcal a week" : fmt(v) + " min a week";
+  }
+  function bcNum(g, v) { return g.kind === "steps" ? fmt(v) : g.kind === "cal" ? fmt(v) + " kcal" : fmt(v) + " min"; }
+  function bcFloor() {
+    var pr = store.profile || {};
+    return pr.sex === "m" || (pr.sex === "o" && pr.calcSex === "m") ? 1500 : 1200;
+  }
+  function bcAddWeek(key, n) { var dt = parseYmd(weekStart(key)); dt.setDate(dt.getDate() + 7 * n); return ymd(dt); }
+  // The calorie target from today on, as Save target does.
+  function bcSetCal(v) {
+    var g = normGoal(store.goal), next = JSON.parse(JSON.stringify(store.goal || g));
+    next.cal = { dir: g.cal.dir, v: v };
+    store.goal = next;
+    day(TODAY).goal = JSON.parse(JSON.stringify(next));
+    touch(TODAY);
+    if (store.bwPlan && planActive()) store.bwPlan.cal = v;
+  }
+  function bcSnap() {
+    return JSON.stringify({ cg: store.cardioGoal, cp: store.cardioPlan, g: store.goal, bp: store.bwPlan, dg: (store.days[TODAY] || {}).goal });
+  }
+  function bcRestore(snap) {
+    var o = JSON.parse(snap);
+    ["cardioGoal", "cardioPlan", "goal", "bwPlan"].forEach(function (k, i) {
+      var v = [o.cg, o.cp, o.g, o.bp][i];
+      if (v === undefined) delete store[k]; else store[k] = v;
+    });
+    if (store.days[TODAY]) { if (o.dg === undefined) delete store.days[TODAY].goal; else store.days[TODAY].goal = o.dg; touch(TODAY); }
+    save(); render();
+  }
+  // Once a week, at the first look after it starts.
+  function bcWeekly() {
+    var cp = store.cardioPlan;
+    if (!isBeginner() || !cp || cp.count === "none") return;
+    var wk = weekStart(TODAY);
+    if (cp.seen === wk) return;
+    cp.seen = wk;
+    delete cp.up; delete cp.offer;
+    var g = cardioGoal(), since = cp.since || bcAddWeek(cp.at || TODAY, 1);
+    var l1 = lastWeekKeys(TODAY), l2 = lastWeekKeys(TODAY, 2);
+    if (!bcOurs(g, cp) || l1[0] < since) { save(); return; }
+    var did1 = bcDid(g, l1), cap = bcCap(cp, g);
+    if (did1 !== null && did1 >= g.v) {
+      if (!cp.noUp && g.v < cap) {
+        var to = Math.min(cap, g.v + bcStep(g)), give = 0;
+        if (cp.less > 0 && g.kind !== "steps") {
+          give = to >= (cp.home || cap) ? cp.less : Math.min(cp.less, roundBurn((to - g.v) * bcUnitKcal(g) / 7));
+          if (give > 0) { bcSetCal(normGoal(store.goal).cal.v + give); cp.less -= give; }
+          if (!(cp.less > 0)) delete cp.less;
+        }
+        store.cardioGoal = { kind: g.kind, period: g.period, v: to };
+        cp.up = { wk: wk, from: g.v, to: to, food: give };
+        cp.since = wk;
+      }
+    } else if (did1 !== null && l2[0] >= since && !(cp.quiet && wk < cp.quiet)) {
+      var did2 = bcDid(g, l2);
+      if (did2 !== null && did1 < g.v * 2 / 3 && did2 < g.v * 2 / 3) {
+        var from = Math.max(bcLeast(g), bcRoundDown(g, (did1 + did2) / 2));
+        if (from < g.v) cp.offer = { wk: wk, from: from, did: Math.round((did1 + did2) / 2) };
+      }
+    }
+    save();
+  }
+  // What starting lower takes off the food a day, or 0 when it doesn't
+  // apply: losing, minutes or calories, and a weight to work it out.
+  function bcLessFor(g, from) {
+    if (!bcLosing() || g.kind === "steps" || normGoal(store.goal).cal.dir !== "-") return 0;
+    return roundBurn((g.v - from) * bcUnitKcal(g) / 7);
+  }
+  function bcUpHtml(cp, g) {
+    var u = cp.up;
+    if (!u || u.wk !== weekStart(TODAY)) return "";
+    return '<div class="cl-up" id="bcUp"><p><b><span class="cl-star" aria-hidden="true">★</span> You reached ' + bcNum(g, u.from) + ' last week.</b>' +
+      '<span>Your goal is now ' + bcAmt(g, u.to) + (u.food ? ', and your food goes up ' + fmt(u.food) + ' kcal a day' : '') + '.</span></p>' +
+      '<button class="btn ghost" id="bcKeep">Keep ' + bcNum(g, u.from) + '</button></div>';
+  }
+  function bcOfferHtml(cp, g) {
+    var o = cp.offer;
+    if (!o) return "";
+    var less = bcLessFor(g, o.from), cal = normGoal(store.goal).cal.v, step = bcStep(g);
+    var h = '<div class="cl-offer" id="bcOffer"><p><b>Your last 2 weeks: about ' + bcNum(g, o.did) + (g.kind === "steps" ? ' a day' : ' a week') + '.</b>' +
+      '<span>Start from ' + bcNum(g, o.from) + ' and go up ' + bcNum(g, step) + ' after each week you reach it, back to ' + bcNum(g, g.v) + '?</span></p>' +
+      '<div class="sw-list">';
+    if (less > 0) {
+      var lb = less * 7 / 3500, kgU = bwUnit() === "kg";
+      if (cal - less >= bcFloor())
+        h += '<button class="sw-opt" data-bcfrom="less"><b>Start from ' + bcNum(g, o.from) + ', eat a little less</b>' +
+          '<span class="need">' + fmt(cal - less) + ' kcal a day instead of ' + fmt(cal) + ', and the same pace. Your food goes back up as your cardio does.</span></button>';
+      h += '<button class="sw-opt" data-bcfrom="slower"><b>Start from ' + bcNum(g, o.from) + ', go a little slower</b>' +
+        '<span class="need">Keep ' + fmt(cal) + ' a day, about ' + (kgU ? (lb * LB_KG).toFixed(1) + ' kg' : lb.toFixed(1) + ' lb') + ' a week less while you build up</span></button>';
+    } else {
+      h += '<button class="sw-opt" data-bcfrom="go"><b>Start from ' + bcNum(g, o.from) + '</b><span class="need">Build back up from what you do now</span></button>';
+    }
+    return h + '<button class="sw-opt" data-bcfrom="keep"><b>Keep ' + bcNum(g, g.v) + '</b><span class="need">This won’t be asked again for 4 weeks</span></button></div></div>';
+  }
+
   // What a session counts as burned: the typed number, else the estimate.
   function cardioBurn(c, key) {
     var typed = Number(c.cal) || 0;
@@ -6784,6 +6919,10 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-16.118", t: "Your cardio goal follows you", items: [
+      "Losing weight? Your minutes go up 20 after each week you reach them, to 250. Steps go up 500 at a time, to 10,000.",
+      "Each rise is said on Your cardio, with Keep if you’d rather stay where you are.",
+      "Two short weeks in a row? The app offers to start from what you really did and build back up. Losing weight, you choose: eat a little less, or go a little slower." ] },
     { b: "2026-12-16.117", t: "Cardio for Beginners", items: [
       "Setup now asks about cardio: count it in minutes, steps or calories, or no cardio at all. Nothing is picked for you.",
       "Pick the kinds you like and when they suit you. Calories turn into minutes of each kind at your weight, so harder cardio takes fewer minutes.",
@@ -13247,7 +13386,7 @@
     var aim = Number(pr.aim) || 0;
     var r = planMeReady(me) ? calcNumbers(me.male, me.age, me.lb * LB_KG, me.cm, me.act, aim, { bf: me.bf, real: me.real, proPer: me.proPer }) : null;
     var kg = u === "kg", wk = function (lb) { return begAmt(lb, kg); };
-    var why, sub;
+    var why, sub, cpL, cpX;
     if (plan) {
       sub = "Your plan: " + wk(plan.goal) + " by " + planDay(plan.by) + ".";
       why = '<p>This comes from your plan to reach ' + wk(plan.goal) + ' by ' + planDay(plan.by) + ', worked out from your profile. ' +
@@ -13255,12 +13394,13 @@
     } else if (r && Math.abs(r.cal - g.cal.v) <= 20) {
       sub = aim === 0 ? "To stay about where you are." : (aim < 0 ? "To lose" : "To gain") + " about " + wk(Math.abs(aim) * 7 / 3500) + " a week.";
       why = begWhyHtml(r, aim, kg);
-    } else if (r && aim < 0 && store.cardioPlan && store.cardioPlan.none === "less" &&
-               Math.abs(r.cal - roundBurn(bcWeekKcal(me.lb * LB_KG) / 7) - g.cal.v) <= 20) {
-      // No cardio, eat a little less (b117): the same pace, from less food.
-      sub = "To lose about " + wk(Math.abs(aim) * 7 / 3500) + " a week, with no cardio.";
-      why = begWhyHtml(r, aim, kg) + '<p>With no cardio in your week, it’s about ' + fmt(roundBurn(bcWeekKcal(me.lb * LB_KG) / 7)) +
-        ' kcal a day less than that, so the pace stays the same.</p>';
+    } else if (r && aim < 0 && (cpL = store.cardioPlan) && (cpX = (cpL.none === "less" ? roundBurn(bcWeekKcal(me.lb * LB_KG) / 7) : 0) + (Number(cpL.less) || 0)) > 0 &&
+               Math.abs(r.cal - cpX - g.cal.v) <= 20) {
+      // Less food for less cardio (b117, b118): the same pace.
+      sub = "To lose about " + wk(Math.abs(aim) * 7 / 3500) + " a week" + (cpL.none === "less" ? ", with no cardio." : ", while your cardio builds up.");
+      why = begWhyHtml(r, aim, kg) + (cpL.none === "less"
+        ? '<p>With no cardio in your week, it’s about ' + fmt(cpX) + ' kcal a day less than that, so the pace stays the same.</p>'
+        : '<p>While your cardio builds back up, it’s about ' + fmt(cpX) + ' kcal a day less than that, so the pace stays the same. It goes back up as your cardio does.</p>');
     } else {
       sub = "";
       why = '<p>You set this target yourself. To work it out again from your answers, open Settings → You.</p>';
@@ -14384,15 +14524,23 @@
     if (cp.count === "none")
       return '<div class="wp-line bc-line" id="bcLine"><p><b>Your cardio</b><span>None planned. Add some any time: it’s the best thing for your heart.</span></p></div>';
     var head = g.kind === "steps" ? fmt(g.v) + ' steps a day' : g.kind === "cal" ? fmt(g.v) + ' kcal a week' : fmt(g.v) + ' min a week';
+    var ours = bcOurs(g, cp), cap = ours ? bcCap(cp, g) : 0;
+    var sub = ours && !cp.noUp && g.v < cap
+      ? 'Goes up ' + bcNum(g, bcStep(g)) + ' after each week you reach it, to ' + bcNum(g, cap) + '.'
+      : 'From published guidelines. Change the goal under the lap below.';
     var h = '<div class="wp-line bc-line" id="bcLine"><div class="beg-head"><p><b>Your cardio · ' + head + '</b>' +
-      '<span>From published guidelines. Change the goal under the lap below.</span></p>' + gpWhyBtn("bcI", bcWhy, "Where your cardio goal comes from") + '</div>';
+      '<span>' + sub + '</span></p>' + gpWhyBtn("bcI", bcWhy, "Where your cardio goal comes from") + '</div>';
     if (bcWhy)
       h += '<div class="beg-why">' + (g.kind === "steps"
           ? '<p>In published step research the benefit keeps growing up to about 8,000–10,000 steps a day. Every step counts, at work too.</p>'
           : '<p>Published guidelines (WHO, ACSM) give adults 150 minutes a week of moderate cardio: hard enough that you can talk, but not sing.</p>' +
             (g.kind === "cal" ? '<p>Your goal is what those minutes burn at your weight. Harder cardio burns it in fewer minutes, so each kind shows its own time.</p>' : '') +
             '<p>It’s spread over the days you said suit you' + (cp.when === "after" ? ', after your workouts: lift first, then cardio, so your legs are fresh for lifting.' : '.') + '</p>') +
+        (ours && cap > g.v && !cp.noUp ? '<p>' + (g.kind === "steps"
+            ? 'It starts at 8,000 and goes up 500 after each week your steps average the goal, to 10,000.'
+            : 'While you’re losing weight it builds toward 250 minutes' + (g.kind === "cal" ? '’ worth' : '') + ' a week, the amount published guidelines (ACSM) give for weight loss, a little after each week you reach it.') + '</p>' : '') +
         '<p>Estimates from your weight, not medical advice.</p></div>';
+    h += bcUpHtml(cp, g) + bcOfferHtml(cp, g);
     if (g.kind === "steps") return h + '</div>';
     var days = bcDays(cp.when, bcWeekGym()), on = days.indexOf(parseYmd(key).getDay()) > -1;
     if (!on) return h + '<p class="wp-today-k">' + dn + ' · no cardio planned</p></div>';
@@ -14407,6 +14555,7 @@
     return h + '</div>';
   }
   function renderCardio(key, d) {
+    bcWeekly();
     var list = d.cardio || [];
     var done = !!d.cardioDone;
     var types = cardioTypes();
@@ -14727,6 +14876,42 @@
     });
     var bcI = document.getElementById("bcI");
     if (bcI) bcI.addEventListener("click", function () { bcWhy = !bcWhy; render(); });
+    // The goal went up: Keep the old one, and it stops going up by itself.
+    var bcKeep = document.getElementById("bcKeep");
+    if (bcKeep) bcKeep.addEventListener("click", function () {
+      var cp = store.cardioPlan, u = cp && cp.up, g = cardioGoal(), snap = bcSnap();
+      if (!u) return;
+      store.cardioGoal = { kind: g.kind, period: g.period, v: u.from };
+      if (u.food) { bcSetCal(normGoal(store.goal).cal.v - u.food); cp.less = (cp.less || 0) + u.food; }
+      cp.noUp = true; delete cp.up;
+      save(); render();
+      offerUndo("Kept " + bcAmt(g, u.from) + " — it won’t go up by itself", function () { bcRestore(snap); });
+    });
+    // Two short weeks: start from what they did, or keep the goal.
+    view.querySelectorAll("[data-bcfrom]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var cp = store.cardioPlan, o = cp && cp.offer, g = cardioGoal(), how = b.dataset.bcfrom, snap = bcSnap();
+        if (!o) return;
+        delete cp.offer;
+        if (how === "keep") {
+          cp.quiet = bcAddWeek(TODAY, 4);
+          save(); render();
+          offerUndo("Kept " + bcAmt(g, g.v) + " — not asked again for 4 weeks", function () { bcRestore(snap); });
+          return;
+        }
+        var less = how === "less" ? bcLessFor(g, o.from) : 0, said = "";
+        if (less > 0 && normGoal(store.goal).cal.v - less >= bcFloor()) {
+          bcSetCal(normGoal(store.goal).cal.v - less);
+          cp.less = (cp.less || 0) + less;
+          said = ", food " + fmt(normGoal(store.goal).cal.v) + " a day";
+        }
+        cp.home = Math.max(cp.home || 0, g.v);
+        cp.since = weekStart(TODAY); cp.noUp = false; delete cp.noUp;
+        store.cardioGoal = { kind: g.kind, period: g.period, v: o.from };
+        save(); render();
+        offerUndo("Your cardio: " + bcAmt(g, o.from) + ", going up as you reach it" + said, function () { bcRestore(snap); });
+      });
+    });
     function typeFrom(sel, neu) {
       var name = sel.value === "__new" ? neu.value.trim() : sel.value;
       return name;

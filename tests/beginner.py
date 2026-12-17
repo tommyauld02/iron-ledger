@@ -47,6 +47,11 @@ Like tests/profile.py, this suite answers the age check itself. It checks that:
   less (never under the floor) or go a little slower; saved as the cardio
   goal and plan; the Cardio tab's Your cardio line, today's planned cardio
   and Start; Pro sees none of it
+- The goal follows what they do (b118): a week reached raises it (losing:
+  minutes +20 to 250; steps +500 to 10,000) with Keep; two short weeks offer
+  to start from what they did, losing with eat a little less or go a little
+  slower, and the food comes back as the cardio builds; Keep stays quiet for
+  4 weeks; Pro and a goal changed by hand are left alone
 - 44px targets, 16px fields, contrast in light and dark, no sideways scroll
 """
 from playwright.sync_api import sync_playwright
@@ -740,6 +745,123 @@ with sync_playwright() as pw:
     ctx, p = open_phone(b, stored=fixture(**procd))
     p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
     check("Pro: no Your cardio line", not shown(p, "#bcLine"))
+    ctx.close()
+
+    # ---- the goal follows what they do (b118) ----
+    WS = TODAY - datetime.timedelta(days=(TODAY.weekday() + 1) % 7)       # weeks start on Sunday
+    L1 = [(WS - datetime.timedelta(days=7 - i)).isoformat() for i in range(7)]
+    L2 = [(WS - datetime.timedelta(days=14 - i)).isoformat() for i in range(7)]
+    AT = (WS - datetime.timedelta(days=21)).isoformat()
+    def cdays(spec):
+        d = {L2[0]: {"lifts": [], "updated": 1, "goal": G, "bw": 206}}
+        for k, mins in spec:
+            d.setdefault(k, {"lifts": [], "updated": 1, "goal": G})["cardio"] = [{"id": "c" + k, "type": "Walking", "min": mins, "t": 1}]
+        return d
+    loser = {"name": "Dan", "sex": "m", "dob": "1990-01-01", "setup": True, "mode": "beginner", "aim": -500}
+    up = dict(profile=loser, cardioGoal={"kind": "min", "period": "week", "v": 150}, week=["~rest"] * 7,
+              cardioPlan={"count": "min", "likes": ["Walking"], "when": "both", "at": AT}, days=cdays([(L1[1], 90), (L1[3], 70)]))
+    ctx, p = open_phone(b, stored=fixture(**up))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    s = saved(p)
+    check("a week reached while losing: the goal goes up 20, and says so", (s.get("cardioGoal") or {}).get("v") == 170
+          and "You reached 150 min last week" in text(p, "#bcUp") and "now 170 min a week" in text(p, "#bcUp"), text(p, "#bcLine"))
+    check("Your cardio says how it builds", "Goes up 20 min after each week you reach it, to 250 min" in text(p, "#bcLine"))
+    targets(p, "#bcLine button", "Your cardio, gone up")
+    contrast(p, "#bcLine *", "Your cardio, gone up, light")
+    p.reload(); p.wait_for_timeout(600); p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("once a week: opening it again doesn't raise it twice", (saved(p).get("cardioGoal") or {}).get("v") == 170 and shown(p, "#bcUp"))
+    p.click("#bcKeep"); p.wait_for_timeout(300)
+    s = saved(p)
+    check("Keep: back to 150, and it stops going up by itself", (s.get("cardioGoal") or {}).get("v") == 150 and (s.get("cardioPlan") or {}).get("noUp")
+          and "Kept 150 min a week" in bar(p) and not shown(p, "#bcUp"), bar(p))
+    p.click("#undoBtn"); p.wait_for_timeout(300)
+    check("Undo: 170 again", (saved(p).get("cardioGoal") or {}).get("v") == 170 and shown(p, "#bcUp"))
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**up), scheme="dark")
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    contrast(p, "#bcLine *", "Your cardio, gone up, dark")
+    ctx.close()
+
+    short = dict(up); short["days"] = cdays([(L1[2], 60), (L2[3], 80)])
+    ctx, p = open_phone(b, stored=fixture(**short))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    off = text(p, "#bcOffer")
+    check("two short weeks: start from what they did (70), losing with both food choices", "about 70 min a week" in off
+          and "Start from 70 min, eat a little less" in off and "1,930 kcal a day instead of 2,000" in off and "go a little slower" in off
+          and "Keep 150 min" in off and (saved(p).get("cardioGoal") or {}).get("v") == 150, off)
+    targets(p, "#bcLine button", "Your cardio, the offer")
+    contrast(p, "#bcLine *", "Your cardio, the offer, light")
+    p.click('[data-bcfrom="less"]'); p.wait_for_timeout(300)
+    s = saved(p)
+    check("eat a little less: 70 min a week, the food 70 less from today, kept to give back",
+          (s.get("cardioGoal") or {}).get("v") == 70 and s["goal"]["cal"]["v"] == 1930 and s["days"][T]["goal"]["cal"]["v"] == 1930
+          and (s.get("cardioPlan") or {}).get("less") == 70 and (s.get("cardioPlan") or {}).get("home") == 150
+          and "Your cardio: 70 min a week" in bar(p) and "food 1,930" in bar(p), (s.get("cardioGoal"), s["goal"], s.get("cardioPlan"), bar(p)))
+    p.click("#undoBtn"); p.wait_for_timeout(300)
+    s = saved(p)
+    check("Undo: the goal, the food and the offer come back", (s.get("cardioGoal") or {}).get("v") == 150 and s["goal"]["cal"]["v"] == 2000 and shown(p, "#bcOffer"))
+    p.click('[data-bcfrom="keep"]'); p.wait_for_timeout(300)
+    s = saved(p)
+    check("Keep 150: not asked again for 4 weeks", (s.get("cardioGoal") or {}).get("v") == 150 and (s.get("cardioPlan") or {}).get("quiet")
+          and "not asked again for 4 weeks" in bar(p) and not shown(p, "#bcOffer"), bar(p))
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**short), scheme="dark")
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    contrast(p, "#bcLine *", "Your cardio, the offer, dark")
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**short), size=SMALL)
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    no_sideways(p, "Your cardio's offer at 320px")
+    ctx.close()
+
+    back = dict(up); back["cardioGoal"] = {"kind": "min", "period": "week", "v": 70}
+    back["cardioPlan"] = {"count": "min", "likes": ["Walking"], "when": "both", "at": AT, "since": L1[0], "less": 70, "home": 150}
+    back["goal"] = {"cal": {"dir": "-", "v": 1930}, "pro": {"dir": "+", "v": 150}}
+    back["days"] = cdays([(L1[1], 80)])
+    ctx, p = open_phone(b, stored=fixture(**back))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    s = saved(p)
+    check("building back: 70 reached, 90 now, and 20 of the food comes back", (s.get("cardioGoal") or {}).get("v") == 90
+          and s["goal"]["cal"]["v"] == 1950 and (s.get("cardioPlan") or {}).get("less") == 50
+          and "your food goes up 20 kcal a day" in text(p, "#bcUp"), (s.get("cardioGoal"), s["goal"], s.get("cardioPlan")))
+    ctx.close()
+
+    stp = dict(up); stp["cardioGoal"] = {"kind": "steps", "period": "day", "v": 8000}
+    stp["cardioPlan"] = {"count": "steps", "likes": [], "when": "", "at": AT}
+    sd = {L2[0]: {"lifts": [], "updated": 1, "goal": G, "bw": 206}}
+    for i in range(5):
+        sd.setdefault(L1[i], {"lifts": [], "updated": 1, "goal": G})["steps"] = 4000
+        sd.setdefault(L2[i + 1], {"lifts": [], "updated": 1, "goal": G})["steps"] = 4500
+    stp["days"] = sd
+    ctx, p = open_phone(b, stored=fixture(**stp))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    off = text(p, "#bcOffer")
+    check("steps, two short weeks: start from 4,000, no food choice", "Start from 4,000" in off and "eat a little less" not in off, off)
+    p.click('[data-bcfrom="go"]'); p.wait_for_timeout(300)
+    check("started from 4,000 steps a day", (saved(p).get("cardioGoal") or {}).get("v") == 4000 and "4,000 steps a day" in bar(p), bar(p))
+    ctx.close()
+    stp2 = dict(stp); sd2 = {L2[0]: {"lifts": [], "updated": 1, "goal": G, "bw": 206}}
+    for i in range(5): sd2.setdefault(L1[i], {"lifts": [], "updated": 1, "goal": G})["steps"] = 9000
+    stp2["days"] = sd2
+    ctx, p = open_phone(b, stored=fixture(**stp2))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("steps reached: 8,500 a day", (saved(p).get("cardioGoal") or {}).get("v") == 8500 and "now 8,500 steps a day" in text(p, "#bcUp"))
+    ctx.close()
+
+    keepm = dict(up); keepm["profile"] = dict(loser, aim=0)
+    ctx, p = open_phone(b, stored=fixture(**keepm))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("not losing: 150 reached stays 150", (saved(p).get("cardioGoal") or {}).get("v") == 150 and not shown(p, "#bcUp"))
+    ctx.close()
+    hand = dict(up); hand["cardioGoal"] = {"kind": "sessions", "period": "week", "v": 3}
+    ctx, p = open_phone(b, stored=fixture(**hand))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("a goal changed by hand is left alone", (saved(p).get("cardioGoal") or {}).get("v") == 3 and not shown(p, "#bcUp"))
+    ctx.close()
+    prou = dict(up); prou["profile"] = dict(loser, mode="pro")
+    ctx, p = open_phone(b, stored=fixture(**prou))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("Pro: the goal isn't moved", (saved(p).get("cardioGoal") or {}).get("v") == 150)
     ctx.close()
 
     # The list, read in the page from the source.

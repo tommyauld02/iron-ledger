@@ -149,6 +149,33 @@ they like with its minutes and, on today, a *Start* that runs the clock
 straight away, with the same toast as the plate's. On a day without, *no
 cardio planned*. Steps show the goal alone. Pro sees none of it.
 
+**The goal follows what they do (b118).** Approved 2026-12-14. Once a
+week, at the first look at the Cardio tab after the week starts
+(`bcWeekly()`, `cardioPlan.seen`), last week is judged against the goal —
+only while the goal is still the kind setup gave it (`bcOurs()`), so a goal
+changed by hand under the lap is theirs, and only for weeks wholly after
+setup or the last change (`cardioPlan.since`). Steps need four days with a
+number and are judged on their average. **Reached:** losing weight
+(`profile.aim` below 0, or a plan to a date), minutes go up 20 to 250 (ACSM's
+amount for weight loss) and calories 20 minutes' worth to 250 minutes'
+worth; steps go up 500 to 10,000 for everyone; otherwise it stays. The rise
+is said on Your cardio in gold (earned), *You reached 150 min last week*,
+with **Keep 150**, which puts it back and stops it going up by itself
+(`cardioPlan.noUp`), with Undo. **Two short weeks in a row** (each under
+two-thirds of the goal) offer to start from what they really did — the two
+weeks' average rounded down, never under 30 min, 30 minutes' worth or 4,000
+steps — and go up a step after each week they reach it, back to the goal
+(`cardioPlan.home`). Losing, on minutes or calories, the offer is the food
+choice from setup: **eat a little less** (what the missing cardio burned, a
+day, off the target from today; not offered under the 1,200 / 1,500 floor)
+or **go a little slower** (the same food, so much a week less). The amount
+taken off is `cardioPlan.less`, and each rise gives back its share, all of
+it on reaching the old goal — the owner's *"your food goes back up"*.
+**Keep** instead says it won't be asked for 4 weeks (`cardioPlan.quiet`).
+Macros' i explains a target lowered this way. The Macros missed-cardio line
+was folded into this offer (the owner, 2026-12-14), so it is not a second
+line. Pro's goal is never moved.
+
 **Calories burned are estimated (b106).** Asked for by the owner
 (2026-11-20): what a workout, each cardio session and the day's steps burned,
 everywhere it fits. Shown with a proposal page of mock-ups first; he chose
