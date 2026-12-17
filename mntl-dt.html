@@ -5227,7 +5227,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-16.118";
+  var BUILD = "2026-12-17.119";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6731,7 +6731,7 @@
   function bcDid(g, keys) {
     var t = cardioTotals(keys[0], "week");
     if (g.kind === "steps") return t.stepDays >= 4 ? Math.round(t.steps / t.stepDays) : null;
-    return t[g.kind];
+    return cgHave(t, g.kind);
   }
   function bcAmt(g, v) {
     return g.kind === "steps" ? fmt(v) + " steps a day" : g.kind === "cal" ? fmt(v) + " kcal a week" : fmt(v) + " min a week";
@@ -6854,8 +6854,20 @@
 
   // Totals over the period a day falls in: the day, its week or its month.
   // Calories are burned calories: typed, or estimated where none were typed.
+  // A Beginner counting cardio in calories, with their usual day from Apple
+  // Health (b119): steps above that usual day count toward the goal, the
+  // sessions' own walking and running taken off first so nothing counts
+  // twice. Their usual day is already in the food target, so it never does.
+  // Kept apart (stepCal) from the sessions' calories, which the wrap-up's
+  // burned line adds to the day's whole steps itself.
+  function bcStepBase() {
+    var pr = store.profile || {}, cp = store.cardioPlan;
+    return isBeginner() && cp && cp.count === "cal" && pr.dayBy === "health" && Number(pr.daySteps) > 0 ? Number(pr.daySteps) : 0;
+  }
+  function cgHave(t, kind) { return kind === "cal" ? t.cal + (t.stepCal || 0) : t[kind]; }
   function cardioTotals(key, period) {
-    var t = { min: 0, sessions: 0, dist: 0, cal: 0, calEst: false, steps: 0, stepDays: 0 }, s0 = parseYmd(periodStart(key, period));
+    var t = { min: 0, sessions: 0, dist: 0, cal: 0, calEst: false, steps: 0, stepDays: 0, stepCal: 0 }, s0 = parseYmd(periodStart(key, period));
+    var base = bcStepBase();
     var n = period === "day" ? 1 : period === "week" ? 7 : new Date(s0.getFullYear(), s0.getMonth() + 1, 0).getDate();
     for (var i = 0; i < n; i++) {
       var dt = new Date(s0); dt.setDate(s0.getDate() + i);
@@ -6865,6 +6877,7 @@
         if (cardioIsEst(c, dk)) t.calEst = true;
       });
       if (Number(dd.steps) > 0) { t.steps += Number(dd.steps); t.stepDays++; }
+      if (base && Number(dd.steps) > base) t.stepCal += stepsBurn({ steps: Number(dd.steps) - base, cardio: dd.cardio }, dk) || 0;
     }
     return t;
   }
@@ -6919,6 +6932,10 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-17.119", t: "Your day from Apple Health", items: [
+      "In the iPhone app, Beginner setup can connect Apple Health: your last 4 weeks of steps pick your usual day, and steps and weigh-ins fill in.",
+      "If your steps change for a few weeks, Macros offers to update your day and your numbers.",
+      "Counting cardio in calories? Steps above your usual day count toward the goal." ] },
     { b: "2026-12-16.118", t: "Your cardio goal follows you", items: [
       "Losing weight? Your minutes go up 20 after each week you reach them, to 250. Steps go up 500 at a time, to 10,000.",
       "Each rise is said on Your cardio, with Keep if you’d rather stay where you are.",
@@ -9600,10 +9617,10 @@
           return k <= endKey && (steps ? Number(d.steps) > 0 : !!(d.cardio && d.cardio.length));
         });
       };
-      var weekOf = function (keys) { return cardioTotals(keys[0], "week")[cg.kind]; };
+      var weekOf = function (keys) { return cgHave(cardioTotals(keys[0], "week"), cg.kind); };
       if (cg.period === "day") {
         var hit = 0, any = 0;
-        last.forEach(function (k) { var v = cardioTotals(k, "day")[cg.kind]; if (v > 0) any++; if (v >= cg.v) hit++; });
+        last.forEach(function (k) { var v = cgHave(cardioTotals(k, "day"), cg.kind); if (v > 0) any++; if (v >= cg.v) hit++; });
         if (any) {
           if (7 - hit >= 2) miss("week:" + wk, name + " goal missed " + (7 - hit) + " of 7 days last week.", getIn + "this week.");
           else win("week:" + wk, name + " goal hit " + hit + " of 7 days last week.");
@@ -9621,7 +9638,7 @@
         }
       } else {
         var m0 = parseYmd(today.slice(0, 8) + "01"); m0.setDate(0);          // the last day of last month
-        var lastMonthEnd = ymd(m0), haveM = cardioTotals(lastMonthEnd, "month")[cg.kind];
+        var lastMonthEnd = ymd(m0), haveM = cgHave(cardioTotals(lastMonthEnd, "month"), cg.kind);
         if (usedBy(lastMonthEnd)) {
           if (haveM < cg.v) miss("month:" + today.slice(0, 7), "Last month: " + of(haveM) + ".", getIn + "this month.");
           else win("month:" + today.slice(0, 7), name + " goal hit last month: " + of(haveM) + ".");
@@ -9909,8 +9926,8 @@
     // The cardio goal, by the day or the week (a month's is not a week's to
     // say), judged as it stands now: it is not stamped on a day.
     var cg = cardioGoal();
-    f.goal = cg.period === "month" ? null : { kind: cg.kind, period: cg.period, v: cg.v, have: ct[cg.kind],
-      hit: cg.period === "day" ? keys.filter(function (k) { return cardioTotals(k, "day")[cg.kind] >= cg.v; }).length : null };
+    f.goal = cg.period === "month" ? null : { kind: cg.kind, period: cg.period, v: cg.v, have: cgHave(ct, cg.kind),
+      hit: cg.period === "day" ? keys.filter(function (k) { return cgHave(cardioTotals(k, "day"), cg.kind) >= cg.v; }).length : null };
     // Body weight: the week's first weigh-in and its last.
     var bws = keys.filter(function (k) { return typeof on(k).bw === "number"; });
     f.bw = bws.length ? { first: on(bws[0]).bw, last: on(bws[bws.length - 1]).bw, n: bws.length } : null;
@@ -11554,6 +11571,18 @@
   // 1,500 / 1,200 kcal, only the safe alternatives show (2026-12-06).
   function isBeginner() { return (store.profile || {}).mode === "beginner"; }
   var BEG_DAYS = [["sit", "Mostly sitting"], ["feet", "On your feet"], ["work", "Physical work"]];
+  // A usual day from steps (b119), by Tudor-Locke's bands: under 7,500 a day
+  // is mostly sitting, 7,500–12,500 on your feet, over 12,500 physical work.
+  function begBand(avg) { return avg > 12500 ? "work" : avg >= 7500 ? "feet" : "sit"; }
+  function begDayName(k) { var o = BEG_DAYS.filter(function (x) { return x[0] === k; })[0]; return o ? o[1] : ""; }
+  function begStepsWanted() { return isBeginner() && (store.profile || {}).dayBy === "health"; }
+  // The last 28 days before today from the log, any source: 14 days with
+  // steps or it says nothing.
+  function begStepsLately() {
+    var sum = 0, n = 0;
+    for (var i = 1; i <= 28; i++) { var d = store.days[addDays(TODAY, -i)], v = Number(d && d.steps) || 0; if (v > 0) { sum += v; n++; } }
+    return n >= 14 ? { avg: Math.round(sum / n / 100) * 100, n: n } : null;
+  }
   // Your day outside the gym and the days in it, onto the calculator's
   // ACTIVITY levels: an office day with 4 gym days is 1.55, physical work
   // with the same 4 is 1.9 (the owner's construction worker, 2026-12-14).
@@ -12574,11 +12603,27 @@
     }
     h += '</div><div class="pf-grp"><span class="eyebrow" id="pfDayK">Your day</span>' +
       '<p class="set-hint">Outside the gym, what is a usual day like? A job on your feet burns far more than a desk.</p>' +
+      pfHsDayHtml() +
       pfSeg("pfbday", BEG_DAYS, pf.bDay, "pfDayK") +
       '<span class="sec-k" id="pfBGymK">Days in the gym a week</span>' +
       pfSeg("pfbgym", [["0", "None"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"], ["7", "7"]], pf.bGym, "pfBGymK", "four") +
       '</div><div id="pfBegOut">' + pfBegOutHtml() + '</div>';
     return h;
+  }
+  // Count my steps for me (b119): in the iPhone app, Apple Health's last 4
+  // weeks pick the usual day; they can still change it.
+  function pfHsDayHtml() {
+    if (!healthSteps.can()) return "";
+    var hs = pf.hs;
+    if (pf.hsBusy) return '<div class="beg-why" id="pfHsDay"><p>Reading Apple Health…</p></div>';
+    if (!hs) return '<div class="beg-why" id="pfHsDay"><p><b>Count my steps for me</b><br>Your iPhone already counts your steps. Connect Apple Health and it picks your usual day from the last 4 weeks, and keeps your steps and weigh-ins filled in. Read only, and nothing is sent anywhere.</p>' +
+      '<button class="btn" id="pfHsGo">Connect Apple Health</button></div>';
+    if (hs.fail) return '<div class="beg-why" id="pfHsDay"><p>Couldn’t reach Apple Health. Pick your day below; you can connect it later on the Cardio tab.</p></div>';
+    if (hs.n < 7) return '<div class="beg-why" id="pfHsDay"><p>Apple Health has steps on ' + hs.n + (hs.n === 1 ? ' day' : ' days') +
+      ' of the last 4 weeks, not enough to tell. Pick your day below; it keeps counting from now.</p></div>';
+    var band = begBand(hs.avg);
+    return '<div class="beg-why" id="pfHsDay"><p><b>From Apple Health: about ' + fmt(hs.avg) + ' steps a day</b><br>Over the last 4 weeks, so ' +
+      begDayName(band) + ' is picked. Change it if that isn’t a usual day for you.</p></div>';
   }
   // Only the answer is redrawn while typing, so the box keeps its place.
   function pfBegDraw() {
@@ -12808,6 +12853,9 @@
     pr.setup = true;
     if (pf.mode) pr.mode = pf.mode;
     if (pf.bDay) pr.day = pf.bDay;
+    // The usual day from Apple Health (b119): what it said, even if they
+    // picked another, so a later change in their steps is what's noticed.
+    if (pf.hs && pf.hs.n >= 7) { pr.dayBy = "health"; pr.daySteps = pf.hs.avg; pr.dayHs = begBand(pf.hs.avg); }
     // Body fat (b107): a new number is today's reading, kept with where it
     // came from, as a weight is today's weigh-in. Emptied, the app stops
     // using it, and the readings stay in the log.
@@ -13038,6 +13086,25 @@
       pfStep = pfStep >= 3 ? pfStep - 1 : 1; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfSkip") { pfSkip(); return; }
+    if (b.id === "pfHsGo") {
+      pf.hsBusy = true; drawProfile();
+      var hsPf = pf;
+      healthSteps.begin().then(function () {
+        return healthWeight.can() ? healthWeight.begin().catch(function () {}) : null;
+      }).then(function () { return healthSteps.recent(); }).then(function (res) {
+        if (pf !== hsPf) return;
+        pf.hsBusy = false; pf.hs = res;
+        if (res.n >= 7) pf.bDay = begBand(res.avg);
+        drawProfile();
+        notify(res.n >= 7 ? "Apple Health: about " + fmt(res.avg) + " steps a day · " + begDayName(begBand(res.avg)) : "Apple Health is on · pick your day");
+      }, function (e) {
+        lastError = "health: " + (e && e.message ? e.message : String(e));
+        if (pf !== hsPf) return;
+        pf.hsBusy = false; pf.hs = { fail: true }; drawProfile();
+        notify("Couldn’t reach Apple Health · pick your day");
+      });
+      return;
+    }
     if (b.id === "pfSave") {
       if (pfMode === "setup" && pf.mode === "beginner") { var be = pfBegApply(); if (be) { pfSay(be); return; } }
       pfSave(); return;
@@ -13380,6 +13447,34 @@
   // Beginner (b112): today's target in words, with how it was worked out
   // behind an i. Not on a day gone by, and not while the target is open.
   var begTargetWhy = false;
+  // Steps lately say another usual day (b119): offered on Macros, once for
+  // each change, with the numbers it would give.
+  function begDayShift() {
+    var pr = store.profile || {};
+    if (!begStepsWanted() || !healthSteps.on() || !pr.day) return null;
+    var l = begStepsLately();
+    if (!l) return null;
+    var band = begBand(l.avg);
+    if (band === pr.day || band === pr.dayHs) return null;
+    var me = planMe(), act = begAct(band, store.gymGoal), cal = 0;
+    if (planMeReady(me) && act && !planActive()) {
+      var r = calcNumbers(me.male, me.age, me.lb * LB_KG, me.cm, Number(act), Number(pr.aim) || 0, { bf: me.bf, real: me.real, proPer: me.proPer });
+      var cp = store.cardioPlan || {}, x = (cp.none === "less" ? roundBurn(bcWeekKcal(me.lb * LB_KG) / 7) : 0) + (Number(cp.less) || 0);
+      cal = r.cal - x;
+      if (Math.abs(cal - normGoal(store.goal).cal.v) <= 20) cal = 0;
+    }
+    return { band: band, avg: l.avg, act: act, cal: cal };
+  }
+  function begShiftHtml() {
+    var sh = begDayShift(), pr = store.profile || {};
+    if (!sh) return "";
+    var g = normGoal(store.goal);
+    return '<div class="cl-offer" id="begShift"><p><b>Your steps lately: about ' + fmt(sh.avg) + ' a day.</b>' +
+      '<span>That’s more like ' + begDayName(sh.band) + ' than ' + begDayName(pr.day) + '. Your day changes how much you burn.</span></p>' +
+      '<div class="sw-list"><button class="sw-opt" data-begshift="use"><b>Make it ' + begDayName(sh.band) + '</b><span class="need">' +
+        (sh.cal ? fmt(sh.cal) + ' kcal a day instead of ' + fmt(g.cal.v) + ', from today' : 'Your target stays ' + fmt(g.cal.v) + (planActive() ? ': your plan to a date sets it' : '')) + '</span></button>' +
+      '<button class="sw-opt" data-begshift="keep"><b>Keep ' + begDayName(pr.day) + '</b><span class="need">Not asked again unless your steps change again</span></button></div></div>';
+  }
   function begTargetHtml(key) {
     if (!isBeginner() || key !== TODAY || editingGoal) return "";
     var g = goalFor(key), pr = store.profile || {}, me = planMe(), plan = planActive(), u = bwUnit();
@@ -13405,11 +13500,13 @@
       sub = "";
       why = '<p>You set this target yourself. To work it out again from your answers, open Settings → You.</p>';
     }
+    var shift = begShiftHtml();
     return '<section class="beg-tgt" id="begTarget"><div class="beg-head"><p><b>' +
         (g.cal.dir === "+" ? "At least " : "Up to ") + fmt(g.cal.v) + ' kcal and ' + (g.pro.dir === "-" ? "at most " : "at least ") + fmt(g.pro.v) + ' g of protein a day.</b>' +
         (sub ? '<span>' + esc(sub) + '</span>' : '') + '</p>' +
         '<button class="why-i" id="begTgtI" aria-expanded="' + begTargetWhy + '" aria-label="How your target was worked out"><span aria-hidden="true">i</span></button></div>' +
       (begTargetWhy ? '<div class="beg-why">' + why + '<p class="est-note">Estimates only, not medical advice.</p></div>' : '') +
+      shift +
     '</section>';
   }
 
@@ -13823,6 +13920,29 @@
     // Closing a pop-up is folding its box: an estimate showing in it is put
     // aside, not lost. Its Cancel / Close, or a tap on the dimmed page.
     function foldWay() { if (est) estShut = est; logWay = null; render(); }
+    view.querySelectorAll("[data-begshift]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var sh = begDayShift(), pr = store.profile || {}, was = pr.day, snap = JSON.stringify({ pr: store.profile, g: store.goal, dg: (store.days[TODAY] || {}).goal });
+        if (!sh) return;
+        var undo = function () {
+          var o = JSON.parse(snap);
+          store.profile = o.pr; store.goal = o.g;
+          if (store.days[TODAY]) { if (o.dg === undefined) delete store.days[TODAY].goal; else store.days[TODAY].goal = o.dg; }
+          save(); render();
+        };
+        pr.dayHs = sh.band; pr.daySteps = sh.avg;
+        if (b.dataset.begshift === "keep") {
+          save(); render();
+          offerUndo("Kept " + begDayName(was), undo);
+          return;
+        }
+        pr.day = sh.band;
+        if (sh.act) pr.act = sh.act;
+        if (sh.cal) bcSetCal(sh.cal);
+        save(); render();
+        offerUndo("Your day: " + begDayName(sh.band) + (sh.cal ? " · " + fmt(sh.cal) + " kcal a day" : ""), undo);
+      });
+    });
     var bti = document.getElementById("begTgtI");
     if (bti) bti.addEventListener("click", function () {
       begTargetWhy = !begTargetWhy; render();
@@ -14278,6 +14398,9 @@
       avail = !!(r && r.available);
       if (!avail) quietRedraw();
     }, function () {});
+    // A Beginner whose usual day came from Health (b119) keeps reading steps
+    // whatever the goal counts, four weeks back, for the day and the goal.
+    function wanted() { return cardioGoal().kind === "steps" || begStepsWanted(); }
     // Eight of the goal's periods, as the Log's tracker draws them, and the
     // period of the day on show; never more than 400 days, never past today.
     function span() {
@@ -14288,6 +14411,7 @@
       if (shown < k) k = shown;
       var floor = parseYmd(TODAY); floor.setDate(floor.getDate() - 399);
       if (k < ymd(floor)) k = ymd(floor);
+      if (begStepsWanted()) { var f28 = addDays(TODAY, -28); if (f28 < k) k = f28; }
       return { from: k, to: TODAY };
     }
     function fill(got, r) {
@@ -14310,7 +14434,7 @@
     // Only once the app is open (never behind the age check), only while the
     // goal counts steps, and at most once a minute unless asked.
     function read(force) {
-      if (!on() || !appOpen || cardioGoal().kind !== "steps") return Promise.resolve(null);
+      if (!on() || !appOpen || !wanted()) return Promise.resolve(null);
       if (busy) return busy;
       if (!force && Date.now() - lastRead < READ_EVERY) return Promise.resolve(null);
       lastRead = Date.now();
@@ -14354,6 +14478,22 @@
     }
     return {
       on: on,
+      // Setup's Count my steps for me (b119): iOS's own sheet, then the last
+      // 28 days before today, averaged over the days with steps.
+      begin: function () {
+        return call("connect").then(function () { store.healthSteps = { on: true, at: Date.now() }; save(); });
+      },
+      recent: function () {
+        var r = { from: addDays(TODAY, -28), to: addDays(TODAY, -1) };
+        return call("days", r).then(function (out) {
+          var got = (out && out.days) || {}, sum = 0, n = 0;
+          Object.keys(got).forEach(function (k) {
+            var v = Math.round(Number(got[k]));
+            if (v > 0 && k >= r.from && k <= r.to) { sum += v; n++; }
+          });
+          return { avg: n ? Math.round(sum / n / 100) * 100 : 0, n: n };
+        });
+      },
       // the one-time card: the shell can, Health is there, nothing answered yet
       offer: function () { return has && avail !== false && !store.healthSteps; },
       // the steps box's way back in, after Not now or Stop
@@ -14452,6 +14592,9 @@
     }
     return {
       on: on,
+      begin: function () {
+        return call("connect").then(function () { store.healthWeight = { on: true, at: Date.now() }; save(); });
+      },
       offer: function () { return has && avail !== false && !store.healthWeight; },
       can: function () { return has && avail !== false; },
       empty: function () { return on() && lastOk > 0 && !gotAny; },
@@ -14534,7 +14677,8 @@
       h += '<div class="beg-why">' + (g.kind === "steps"
           ? '<p>In published step research the benefit keeps growing up to about 8,000–10,000 steps a day. Every step counts, at work too.</p>'
           : '<p>Published guidelines (WHO, ACSM) give adults 150 minutes a week of moderate cardio: hard enough that you can talk, but not sing.</p>' +
-            (g.kind === "cal" ? '<p>Your goal is what those minutes burn at your weight. Harder cardio burns it in fewer minutes, so each kind shows its own time.</p>' : '') +
+            (g.kind === "cal" ? '<p>Your goal is what those minutes burn at your weight. Harder cardio burns it in fewer minutes, so each kind shows its own time.</p>' +
+              (bcStepBase() ? '<p>Steps above your usual day (about ' + fmt(bcStepBase()) + ' a day, from Apple Health) count too. Your usual day is already in your food, so it doesn’t.</p>' : '') : '') +
             '<p>It’s spread over the days you said suit you' + (cp.when === "after" ? ', after your workouts: lift first, then cardio, so your legs are fresh for lifting.' : '.') + '</p>') +
         (ours && cap > g.v && !cp.noUp ? '<p>' + (g.kind === "steps"
             ? 'It starts at 8,000 and goes up 500 after each week your steps average the goal, to 10,000.'
@@ -14560,7 +14704,7 @@
     var done = !!d.cardioDone;
     var types = cardioTypes();
     var g = cardioGoal(), wk = cardioTotals(key, g.period);
-    var have = wk[g.kind];
+    var have = cgHave(wk, g.kind);
     var met = have >= g.v;
     var running = !!d.cardioStart, stale = running && cardioMs(d) > MAX_SESSION_MS;
     var liveKind = g.kind === "min" || g.kind === "sessions";
@@ -15292,7 +15436,7 @@
       var w = new Date(s0);
       if (g.period === "month") w = new Date(s0.getFullYear(), s0.getMonth() - i, 1);
       else w.setDate(s0.getDate() - (g.period === "day" ? 1 : 7) * i);
-      weeks.push({ key: ymd(w), v: cardioTotals(ymd(w), g.period)[g.kind] });
+      weeks.push({ key: ymd(w), v: cgHave(cardioTotals(ymd(w), g.period), g.kind) });
     }
     var plural = g.period === "day" ? "days" : g.period === "month" ? "months" : "weeks";
     function pLabel(k) {

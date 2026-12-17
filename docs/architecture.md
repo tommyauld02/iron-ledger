@@ -209,13 +209,14 @@ wording is information, never advice** (the owner, 2026-12-14, for liability):
 recommend". The working sits behind an i (`.why-i`, 44px), on Your numbers and
 on Macros, where a Beginner sees today's target in words (`begTargetHtml()`);
 a target changed by hand says so rather than explaining numbers it no longer
-has. The rest — Apple Health's usual day, Progress's starting
+has. The rest — Progress's starting
 check-in and the Log's — comes a tab at a time; the Gym plan came in b114
 (`docs/gym.md`, *A plan for a Beginner*), Swap and the movement list in b115
 (`docs/gym.md`, *The movement list*, *Swap*), the card in b116 (*A Beginner's
 card*); Cardio's questions and line in b117 (`docs/cardio.md`, *Cardio for a
 Beginner*); the goal following what they do in b118 (*The goal follows what
-they do*).
+they do*); the usual day from Apple Health in b119 (*Your day from Apple
+Health*).
 
 **Beginner is tested with made-up people (b113).** The owner isn't a
 beginner and follows his own schedule, so seven test subjects were walked
