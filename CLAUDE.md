@@ -208,7 +208,9 @@ Everything else:
   five pounds a rep, gyms, last time set by set → `docs/gym.md`
 - **Cardio tab and cardio goals**, steps typed in or from Apple Health →
   `docs/cardio.md`; a Beginner's cardio questions, the eat-less-or-slower
-  choice and Your cardio (b117) → `docs/cardio.md` (*Cardio for a Beginner*)
+  choice and Your cardio (b117) → `docs/cardio.md` (*Cardio for a Beginner*);
+  the goal building up and the two-short-weeks offer (b118) → `docs/cardio.md`
+  (*The goal follows what they do*)
 - **Calories burned** (b106) — an estimate for the gym, each cardio session
   and the day's steps, shown only and never added to the food target; how
   hard a cardio name the app doesn't know is → `docs/cardio.md` (*Calories
