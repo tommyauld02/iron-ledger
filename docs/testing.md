@@ -165,6 +165,13 @@ back, Undo, Keep stays quiet; building back from 70 to 90 gives 20 of the
 food back; steps offer 4,000 with no food choice and a reached week makes
 8,500; not losing stays, a goal changed by hand and Pro are left alone;
 44px, 320px, both themes.
+From b119, with a stand-in shell (native storage, HealthSteps and
+HealthWeight in Python, as `native` does): Count my steps for me reads the
+28 days before today and picks Mostly sitting at 4,300, asks for steps and
+weigh-ins, says so, saves where it came from; 5 days can't tell; no Health
+says so; the web shows none of it. Macros offers On your feet at 11,000 with
+the target it gives; Make it, Undo, Keep. 5,000 steps above a 4,300 day
+count toward a calorie goal, and the i says so; Pro doesn't count them.
 
 **`goalplan` covers get there by a date (b111).** Pinned to Sunday
 2026-12-06, so the dates in the words are exact, with every number worked out
@@ -213,7 +220,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117) and its build-up (b118) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118) and Apple Health's day (b119) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine

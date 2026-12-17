@@ -176,6 +176,31 @@ Macros' i explains a target lowered this way. The Macros missed-cardio line
 was folded into this offer (the owner, 2026-12-14), so it is not a second
 line. Pro's goal is never moved.
 
+**Your day from Apple Health (b119).** Approved 2026-12-14 with the
+owner's construction worker and office manager: in the iPhone app, Beginner
+setup's *Your day* has **Count my steps for me**. Connect Apple Health asks
+iOS for steps, then weigh-ins (two sheets, the shell's two plugins), reads
+the 28 days before today (`healthSteps.recent()`, today being half a day)
+and picks the usual day from the average over the days with steps, by
+Tudor-Locke's bands (`begBand()`): under 7,500 mostly sitting, 7,500–12,500
+on your feet, over 12,500 physical work. Fewer than 7 days says it can't
+tell and picks nothing; no Health says so. They can still pick another day.
+Saved: `profile.day`, and `dayBy: "health"`, `daySteps`, `dayHs` (what
+Health said, even if they picked another). From then on steps are read
+whatever the goal counts (`begStepsWanted()`), 28 days back. **When it
+shifts:** with 14 days of steps in the last 28, a band that is neither their
+day nor what Health last said (`begDayShift()`) is offered on Macros, under
+the target: *Make it On your feet* with the target it gives from today
+(the calculator at the new activity, less any cardio food taken off; the
+target stays when a plan to a date sets it), or *Keep*, which isn't asked
+again for that change. Both with Undo. **Steps toward a calorie goal:**
+counting cardio in calories with a usual day from Health, steps above
+`daySteps` count toward the goal (`bcStepBase()`, `stepCal`), the sessions'
+walking and running taken off first. Kept apart from the sessions' own
+calories, which the wrap-up's burned line adds to the whole day's steps
+itself, so nothing is counted twice; the goal's lap, the daily line and the
+wrap-up read it through `cgHave()`. Pro never counts it.
+
 **Calories burned are estimated (b106).** Asked for by the owner
 (2026-11-20): what a workout, each cardio session and the day's steps burned,
 everywhere it fits. Shown with a proposal page of mock-ups first; he chose

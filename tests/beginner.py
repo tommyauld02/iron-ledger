@@ -52,6 +52,12 @@ Like tests/profile.py, this suite answers the age check itself. It checks that:
   to start from what they did, losing with eat a little less or go a little
   slower, and the food comes back as the cardio builds; Keep stays quiet for
   4 weeks; Pro and a goal changed by hand are left alone
+- Your day from Apple Health (b119), with a stand-in for the shell's
+  HealthSteps and HealthWeight: setup's Count my steps for me picks the
+  usual day from the last 4 weeks and saves where it came from; too few
+  days or no Health says so; the web shows none of it; a change in steps
+  offers Make it / Keep on Macros with the numbers; steps above the usual
+  day count toward a calorie goal, and never toward the wrap-up's burned twice
 - 44px targets, 16px fields, contrast in light and dark, no sideways scroll
 """
 from playwright.sync_api import sync_playwright
@@ -135,6 +141,12 @@ def bar(p):
 def born(p, y="1992", m="3", dd="14"):
     p.select_option("#dobM", m); p.fill("#dobD", dd); p.fill("#dobY", y)
     p.click("#ageGo"); p.wait_for_timeout(400)
+
+
+def NATIVE_OK(p):
+    ok = p.evaluate("() => !!(window.Capacitor && window.Capacitor.isPluginAvailable('HealthSteps'))")
+    check("the Apple Health stand-in is in place", ok)
+    return ok
 
 
 def about(p, sex="m", wt="206", ft="5", inch="11"):
@@ -862,6 +874,131 @@ with sync_playwright() as pw:
     ctx, p = open_phone(b, stored=fixture(**prou))
     p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
     check("Pro: the goal isn't moved", (saved(p).get("cardioGoal") or {}).get("v") == 150)
+    ctx.close()
+
+    # ---- your day from Apple Health (b119) ----
+    HS = {"days": {}, "fail": None, "calls": []}
+    PREFS = {}
+    def hbridge(plugin, method, opts):
+        HS["calls"].append((plugin, method))
+        if plugin == "Preferences":
+            k = opts.get("key", "")
+            if method == "get": return {"value": PREFS.get(k)}
+            if method == "set": PREFS[k] = opts.get("value", ""); return {}
+            if method == "remove": PREFS.pop(k, None); return {}
+            return {"error": "?"}
+        if plugin not in ("HealthSteps", "HealthWeight"): return {"error": "no such plugin"}
+        if method == "status": return {"available": True, "asked": False}
+        if method == "connect": return {"error": HS["fail"]} if HS["fail"] else {"asked": True}
+        if method == "days":
+            src = HS["days"] if plugin == "HealthSteps" else {}
+            return {"days": {k: v for k, v in src.items() if opts["from"] <= k <= opts["to"]}}
+        return {"error": "?"}
+    HSHELL = """(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios',
+      isPluginAvailable: (n) => ['Preferences', 'HealthSteps', 'HealthWeight'].includes(n),
+      nativePromise: (pl, m, o) => window.__native(pl, m, o || {}).then(r => { if (r && r.error) throw Object.assign(new Error(r.error), { code: r.code }); return r; }) }; })();"""
+    def open_shell(b, stored=None, scheme=None):
+        ctx = b.new_context(viewport=PHONE, has_touch=True, is_mobile=True, color_scheme=scheme or "light")
+        ctx.expose_function("__native", hbridge)
+        ctx.add_init_script("delete window.claude;")
+        ctx.add_init_script(HSHELL)
+        PREFS.clear()
+        if stored is not None: PREFS[KEY] = json.dumps(stored)
+        p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
+        p.goto(BASE); p.wait_for_timeout(800)
+        return ctx, p
+    def hsaved(): return json.loads(PREFS.get(KEY) or "{}")
+    def ago(n): return (TODAY - datetime.timedelta(days=n)).isoformat()
+    def to_numbers(p, sex="f"):
+        born(p); p.click("#pfPickBeg"); p.wait_for_timeout(150); about(p, sex=sex)
+        p.click("#pfNext"); p.wait_for_timeout(200)
+    HS["days"] = {ago(i): 4300 for i in range(1, 25)}
+    HS["days"][T] = 900
+    ctx, p = open_shell(b)
+    if NATIVE_OK(p):
+        to_numbers(p, "m")
+        check("Health: Count my steps for me, in the iPhone app", "Count my steps for me" in text(p, "#pfHsDay") and shown(p, "#pfHsGo"))
+        targets(p, "#pfHsDay button", "Count my steps for me")
+        p.click("#pfHsGo"); p.wait_for_timeout(600)
+        hd = text(p, "#pfHsDay")
+        check("Health: the last 4 weeks, not today, pick Mostly sitting", "about 4,300 steps a day" in hd and "Mostly sitting is picked" in hd
+              and p.get_attribute('[data-pfbday="sit"]', "aria-pressed") == "true", hd)
+        check("Health: steps and weigh-ins both asked", ("HealthSteps", "connect") in HS["calls"] and ("HealthWeight", "connect") in HS["calls"])
+        check("Health: it says so", "4,300 steps a day" in bar(p), bar(p))
+        contrast(p, "#profCard *", "Your numbers with Apple Health, light")
+        p.click('[data-pfbwt="lose"]'); p.click('[data-pfbpace="1"]'); p.click('[data-pfbgym="0"]'); p.wait_for_timeout(150)
+        p.click("#pfSave"); p.wait_for_timeout(500)
+        pr = hsaved().get("profile") or {}
+        check("saved: the day, and that Apple Health said it", pr.get("day") == "sit" and pr.get("dayBy") == "health" and pr.get("daySteps") == 4300
+              and pr.get("dayHs") == "sit" and (hsaved().get("healthSteps") or {}).get("on"), pr)
+    ctx.close()
+    HS["days"] = {ago(i): 14200 for i in range(1, 6)}
+    ctx, p = open_shell(b)
+    if NATIVE_OK(p):
+        to_numbers(p)
+        p.click("#pfHsGo"); p.wait_for_timeout(600)
+        check("Health: 5 days isn't enough to tell, and nothing is picked", "not enough to tell" in text(p, "#pfHsDay")
+              and p.get_attribute('[data-pfbday="work"]', "aria-pressed") == "false", text(p, "#pfHsDay"))
+    ctx.close()
+    HS["fail"] = "denied"
+    ctx, p = open_shell(b)
+    if NATIVE_OK(p):
+        to_numbers(p)
+        p.click("#pfHsGo"); p.wait_for_timeout(600)
+        check("Health: can't be reached, says so", "Couldn’t reach Apple Health" in text(p, "#pfHsDay"))
+    ctx.close()
+    HS["fail"] = None
+    ctx, p = open_phone(b)
+    born(p); p.click("#pfPickBeg"); p.wait_for_timeout(150); about(p); p.click("#pfNext"); p.wait_for_timeout(200)
+    check("the web: no Apple Health in setup", not shown(p, "#pfHsDay"))
+    ctx.close()
+
+    # steps lately say another day: Macros offers it
+    walker = {"name": "Mo", "sex": "m", "dob": "1990-01-01", "setup": True, "mode": "beginner", "aim": "-500", "act": "1.375",
+              "day": "sit", "dayBy": "health", "daySteps": 4300, "dayHs": "sit", "ft": "6", "inch": "0"}
+    days = {ago(i): {"lifts": [], "updated": 1, "goal": G, "steps": 11000, "stepsBy": "health"} for i in range(1, 22)}
+    days[ago(21)]["bw"] = 206
+    sh = dict(profile=walker, days=days, healthSteps={"on": True, "at": 1}, gymGoal=3)
+    HS["days"] = {}
+    ctx, p = open_shell(b, stored=fixture(**sh))
+    if NATIVE_OK(p):
+        st = text(p, "#begShift")
+        check("steps lately: Macros offers On your feet, with the numbers", "about 11,000 a day" in st and "more like On your feet than Mostly sitting" in st
+              and "Make it On your feet" in st and "kcal a day instead of 2,000" in st, st)
+        targets(p, "#begShift button", "Macros' day offer")
+        contrast(p, "#begTarget *", "Macros' day offer, light")
+        p.click('[data-begshift="use"]'); p.wait_for_timeout(300)
+        pr = hsaved()["profile"]; g = hsaved()["goal"]["cal"]["v"]
+        check("Make it: the day, the activity and the target from today, said with Undo", pr["day"] == "feet" and pr["act"] == "1.725" and g > 2000
+              and "Your day: On your feet" in bar(p) and not shown(p, "#begShift"), (pr, g, bar(p)))
+        p.click("#undoBtn"); p.wait_for_timeout(300)
+        check("Undo: back, and offered again", hsaved()["profile"]["day"] == "sit" and hsaved()["goal"]["cal"]["v"] == 2000 and shown(p, "#begShift"))
+        p.click('[data-begshift="keep"]'); p.wait_for_timeout(300)
+        check("Keep: not asked again for the same change", hsaved()["profile"]["dayHs"] == "feet" and not shown(p, "#begShift") and "Kept Mostly sitting" in bar(p))
+    ctx.close()
+    ctx, p = open_shell(b, stored=fixture(**sh), scheme="dark")
+    if NATIVE_OK(p): contrast(p, "#begTarget *", "Macros' day offer, dark")
+    ctx.close()
+
+    # steps above the usual day count toward a calorie goal
+    cs = dict(sh); cs["profile"] = dict(walker, dayHs="feet")
+    cs["cardioGoal"] = {"kind": "cal", "period": "week", "v": 930}
+    cs["cardioPlan"] = {"count": "cal", "likes": ["Walking"], "when": "both", "at": T, "seen": "x"}
+    cs["days"] = {T: {"lifts": [], "updated": 1, "goal": G, "steps": 9300, "stepsBy": "health", "bw": 206}}
+    ctx, p = open_shell(b, stored=fixture(**cs))
+    if NATIVE_OK(p):
+        p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+        have = p.evaluate("() => { const t = document.querySelector('.cardio-page').innerText.match(/(\\d[\\d,]*)\\s*of 930 kcal/); return t ? t[1] : null }")
+        check("5,000 steps above a 4,300 day count toward the calorie goal", have is not None and 150 <= int(have.replace(",", "")) <= 260, have)
+        p.click("#bcI"); p.wait_for_timeout(150)
+        check("Your cardio's i says steps above your usual day count", "Steps above your usual day (about 4,300 a day" in text(p, "#bcLine"))
+    ctx.close()
+    pro = dict(cs); pro["profile"] = dict(walker, mode="pro")
+    ctx, p = open_shell(b, stored=fixture(**pro))
+    if NATIVE_OK(p):
+        p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+        have = p.evaluate("() => { const t = document.querySelector('.cardio-page').innerText.match(/(\\d[\\d,]*)\\s*of 930 kcal/); return t ? t[1] : null }")
+        check("Pro: steps don't count toward a calorie goal", have == "0", have)
     ctx.close()
 
     # The list, read in the page from the source.
