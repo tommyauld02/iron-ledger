@@ -114,6 +114,41 @@ its own permission.
   at the next look. A log that says yes on a phone iOS never asked (the log
   came over in the phone's own backup) gets the card again.
 
+**Cardio for a Beginner (b117).** Setup's training step ends with the
+cardio questions (setup only; *Build my plan* from the Gym tab leaves cardio
+be). *Count it in*: Minutes, Steps, Calories or No cardio, nothing chosen for
+them (the owner, 2026-12-14), each explained behind an i. The goal comes from
+published guidelines: 150 minutes a week of moderate cardio (WHO, ACSM) for
+every goal; 8,000 steps a day (Paluch et al. 2022); or calories, what those
+150 minutes burn at their weight at a net 4 MET (`bcWeekKcal()`, about 930 a
+week at 206 lb, inside ACSM 2009's 1,200–2,000 for weight loss). Minutes and
+Calories go on to *What cardio do you like?* (any of `BC_TYPES`, named so
+`CARDIO_BY_NAME` knows them) and *When suits you?*: after workouts, on rest
+days (one kept free), or both (`bcDays()`). Calories shows what a session
+takes in minutes of each kind picked (`bcKcalMin()`, the same costs as
+`cardioEst()`), so harder cardio takes fewer minutes — the owner's
+replacement (2026-12-13) for counting hard minutes double. Saved, the answer
+is `store.cardioPlan` `{count, likes, when, at, none?}`, the goal is the
+ordinary `store.cardioGoal`, so the lap and the Log count it as they always
+have, and the kinds join `store.cardioTypes`.
+
+**No cardio while losing.** The owner's point (2026-12-12): cardio is an
+alternative to eating less. Picked with *Lose* on Your numbers, No cardio
+says what 150 minutes would have burned and offers *Eat a little less* (the
+target less that a day, same pace; not offered under the 1,200 / 1,500
+floor, and it says so) or *Go a little slower* (the same food, and how much
+slower a week). One of them is needed to go on. Other goals get one line:
+fine for your muscles, and cardio is still the best thing for your heart.
+
+**Your cardio on the Cardio tab.** For a Beginner with a cardio plan,
+`bcLineHtml()` puts the goal in words above the lap, *From published
+guidelines*, with an i (the talk test; at your weight; lift first, then
+cardio, when it's after workouts). On a day the plan has cardio, it shows
+that day's share — minutes, or about so many kcal — and a row for each kind
+they like with its minutes and, on today, a *Start* that runs the clock
+straight away, with the same toast as the plate's. On a day without, *no
+cardio planned*. Steps show the goal alone. Pro sees none of it.
+
 **Calories burned are estimated (b106).** Asked for by the owner
 (2026-11-20): what a workout, each cardio session and the day's steps burned,
 everywhere it fits. Shown with a proposal page of mock-ups first; he chose

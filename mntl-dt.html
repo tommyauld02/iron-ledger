@@ -948,6 +948,10 @@
   .mv-find { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
   .mv-q { margin: 0; font-weight: 700; font-size: 15px; color: var(--ink); }
   .mv-groups { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pf-cardio { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .bc-line { margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--rule); border-top: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
+  .bc-line .wp-today-k { margin-top: 4px; }
+  .sw-opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   /* The Beginner card (b116). The technique box stays out of the way. */
   .lift.is-beg .trow.is-plan .tech { visibility: hidden; }
   .bc-plan { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
@@ -5215,7 +5219,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-16.116";
+  var BUILD = "2026-12-16.117";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6647,6 +6651,49 @@
     var met = k ? k[2] : (effortOf(c.type) || [])[2];
     return met ? roundBurn((met - 1) * kg * min / 60) : null;
   }
+  // ----- Beginner's cardio (b117) -----
+  // Setup asks what to count it in (nothing chosen for them: the owner,
+  // 2026-12-14), what they like and when it suits them; the goal comes from
+  // published guidelines (150 min a week of moderate cardio, WHO and ACSM;
+  // 8,000 steps a day, Paluch et al. 2022) and calories are what those 150
+  // minutes burn at their weight (net 4 MET, ACSM 2009's 1,200–2,000 kcal a
+  // week for weight loss). Kept as store.cardioPlan; the goal itself is the
+  // ordinary store.cardioGoal, so Pro's lap counts it.
+  var BC_TYPES = ["Walking", "Incline walk", "Bike", "Stairs", "Elliptical", "Rowing", "Running", "Swimming"];
+  var BC_COUNTS = [["min", "Minutes"], ["steps", "Steps"], ["cal", "Calories"], ["none", "No cardio"]];
+  var BC_WHEN = [["after", "After workouts"], ["rest", "On rest days"], ["both", "Both"]];
+  // Burned a minute, kcal, at a weight: the walk and run by ACSM's cost per
+  // km at the app's usual pace, anything else by its MET, as cardioEst().
+  function bcKcalMin(type, kg) {
+    var k = cardioKindOf(type);
+    if (!k || !kg) return 0;
+    if (k[1] === "walk" || k[1] === "run") return (k[1] === "run" ? 1 : 0.5) * kg * FOOT_KMH[k[1]] / 60;
+    return (k[2] - 1) * kg / 60;
+  }
+  function bcWeekKcal(kg) { return roundBurn(kg * 4 * 2.5); }
+  function bcGoalFor(count, kg) {
+    return count === "steps" ? { kind: "steps", period: "day", v: 8000 }
+      : count === "cal" ? { kind: "cal", period: "week", v: bcWeekKcal(kg) }
+      : { kind: "min", period: "week", v: 150 };
+  }
+  // Which days of the week have cardio: after each workout, on rest days
+  // (one kept free), or both. No gym days planned: every day can.
+  function bcDays(when, gymDow) {
+    var start = weekStartsOn(), gym = [], rest = [];
+    for (var j = 0; j < 7; j++) { var dw = (start + j) % 7; (gymDow[dw] ? gym : rest).push(dw); }
+    if (!gym.length) return rest;
+    var free = rest.slice(0, Math.max(rest.length - 1, 0));
+    return when === "after" ? gym : when === "rest" ? (free.length ? free : rest) : gym.concat(free);
+  }
+  function bcWeekGym() {
+    var g = [];
+    for (var i = 0; i < 7; i++) { var pl = plannedFor(i); g.push(!!(pl && pl.c)); }
+    return g;
+  }
+  function bcSession(cp, goal, n) {
+    return goal.kind === "cal" ? roundBurn(goal.v / n) : Math.max(10, Math.round(goal.v / n / 5) * 5);
+  }
+
   // What a session counts as burned: the typed number, else the estimate.
   function cardioBurn(c, key) {
     var typed = Number(c.cal) || 0;
@@ -6737,6 +6784,11 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-16.117", t: "Cardio for Beginners", items: [
+      "Setup now asks about cardio: count it in minutes, steps or calories, or no cardio at all. Nothing is picked for you.",
+      "Pick the kinds you like and when they suit you. Calories turn into minutes of each kind at your weight, so harder cardio takes fewer minutes.",
+      "Losing weight with no cardio? Eat a little less to keep your pace, or go a little slower and keep your food.",
+      "The Cardio tab shows Your cardio: the goal in words, today\u2019s planned share, and a Start for each kind you like." ] },
     { b: "2026-12-16.116", t: "A Beginner\u2019s movement card", items: [
       "Each movement now says what today asks of it, like 4 sets \u00d7 8\u201312 reps \u00b7 rest 2\u20133 min, and its i explains what those numbers mean.",
       "First time doing one? A tip for picking the weight. How to do it opens the steps, where you should feel it and what to watch for; in the learning weeks it starts open.",
@@ -11707,6 +11759,7 @@
       h += '<div class="beg-why"><p><b>New to it:</b> your first 2 weeks are learning weeks: 2 sets of each movement, lighter, mostly on machines that guide the movement, so you learn how each one feels. From week 3, the full sets.</p>' +
         '<p><b>Lifted before:</b> the full sets from the first day.</p></div>';
     h += pfSeg("pfglift", [["new", "New to it"], ["lifted", "I’ve lifted before"]], pf.gLift, "pfGLiftK", "two");
+    if (pfMode === "setup") h += pfCardioQHtml();
     // Someone new who picked more than an hour: about an hour is offered,
     // and keeping the time is theirs (the owner, 2026-12-06). Not unsafe,
     // so never a block.
@@ -11721,6 +11774,70 @@
     }
     return h + '</div>';
   }
+  // Setup's cardio questions (b117).
+  function pfKg() { var w = num1(pf.wt); return w ? (pf.unit === "kg" ? w : w * LB_KG) : 0; }
+  function pfLose() { return pf.bWt === "lose"; }
+  function pfCardioNone() {
+    var kg = pfKg(), wk = kg ? bcWeekKcal(kg) : 0, perDay = roundBurn(wk / 7), cal = num1(pf.cal) || 0;
+    var male = pf.sex === "m" || (pf.sex === "o" && pf.calcSex === "m");
+    return { wk: wk, perDay: perDay, cal: cal, less: cal - perDay, floor: male ? 1500 : 1200 };
+  }
+  function pfCardioQHtml() {
+    var h = '<div class="beg-head pf-cardio"><span class="eyebrow" id="pfCCountK">Your cardio: count it in</span>' +
+      gpWhyBtn("pfCCountI", pf.gI === "cardio", "What each one means") + '</div>';
+    var kg = pfKg();
+    if (pf.gI === "cardio")
+      h += '<div class="beg-why"><p><b>Minutes:</b> 150 a week, the amount published guidelines (WHO, ACSM) give adults for heart health, whatever the goal.</p>' +
+        '<p><b>Steps:</b> 8,000 a day to start. In published step research the benefit keeps growing to about 8,000–10,000 a day. Every step counts, at work too.</p>' +
+        '<p><b>Calories:</b> what those 150 minutes burn at your weight' + (kg ? ', about ' + fmt(bcWeekKcal(kg)) + ' kcal a week' : '') +
+          '. The app turns it into minutes of the cardio you like, so harder cardio takes fewer minutes.</p>' +
+        '<p><b>No cardio:</b> fine too. Lifting still trains your heart a little, and you can add cardio any time.</p></div>';
+    h += pfSeg("pfccount", BC_COUNTS, pf.cCount, "pfCCountK", "two");
+    if (pf.cCount === "min" || pf.cCount === "cal") {
+      var likes = pf.cLikes || [];
+      h += '<span class="sec-k" id="pfCLikeK">What cardio do you like? Pick any</span>' +
+        '<div class="mv-groups" role="group" aria-labelledby="pfCLikeK">' + BC_TYPES.map(function (t) {
+          return '<button data-pfclike="' + esc(t) + '" aria-pressed="' + (likes.indexOf(t) > -1) + '">' + esc(t) + '</button>';
+        }).join("") + '</div>' +
+        '<span class="sec-k" id="pfCWhenK">When suits you?</span>' + pfSeg("pfcwhen", BC_WHEN, pf.cWhen, "pfCWhenK");
+      if (pf.cCount === "cal" && likes.length && kg) {
+        var gd = Number(pf.gDays === "ns" ? 3 : pf.gDays) || 0, gym = [0, 0, 0, 0, 0, 0, 0];
+        for (var i = 0; i < gd; i++) gym[(weekStartsOn() + Math.round(i * 7 / gd)) % 7] = 1;
+        var n = bcDays(pf.cWhen || "after", gym).length || 3, goal = bcGoalFor("cal", kg), per = bcSession({}, goal, n);
+        h += '<p class="set-hint">About ' + fmt(goal.v) + ' kcal a week' + (pf.cWhen ? ', about ' + fmt(per) + ' a time over ' + n + ' days' : '') + '. ' +
+          (pf.cWhen ? fmt(per) + ' kcal is about ' + likes.slice(0, 4).map(function (t) {
+            return Math.max(5, Math.round(per / bcKcalMin(t, kg))) + ' min of ' + t.toLowerCase(); }).join(', ') + '.' : '') + '</p>';
+      }
+    } else if (pf.cCount === "steps") {
+      h += '<p class="set-hint">8,000 steps a day to start. Your phone or watch counts them; type in the day’s number on the Cardio tab.</p>';
+    } else if (pf.cCount === "none") {
+      var nn = pfCardioNone();
+      if (pfLose() && nn.wk && nn.cal) {
+        var lessOk = nn.less >= nn.floor, wkLess = nn.perDay * 7 / 3500;
+        h += '<div class="beg-why" id="pfCNone"><p>Your numbers count on some cardio in your week: 150 minutes would burn about ' + fmt(nn.wk) +
+            ' kcal, about ' + fmt(nn.perDay) + ' a day. Without it:</p>' +
+          '<div class="sw-list">' +
+            (lessOk ? '<button class="sw-opt" data-pfcnone="less" aria-pressed="' + (pf.cNone === "less") + '"><b>Eat a little less</b>' +
+              '<span class="need">' + fmt(nn.less) + ' kcal a day instead of ' + fmt(nn.cal) + ', and the same pace</span></button>' : '') +
+            '<button class="sw-opt" data-pfcnone="slower" aria-pressed="' + (pf.cNone === "slower") + '"><b>Go a little slower</b>' +
+              '<span class="need">Keep ' + fmt(nn.cal) + ' a day, about ' + (pf.unit === "kg" ? (wkLess * LB_KG).toFixed(1) + ' kg' : wkLess.toFixed(1) + ' lb') + ' a week less</span></button>' +
+          '</div>' +
+          (lessOk ? '' : '<p class="set-hint">Eating less would take you under ' + fmt(nn.floor) + ' a day, the least the app will set, so it isn’t offered.</p>') +
+        '</div>';
+      } else {
+        h += '<p class="set-hint">Fine for your muscles. Cardio is still the best thing for your heart, so add some any time.</p>';
+      }
+    }
+    return h;
+  }
+  function pfCardioCheck() {
+    if (pfMode !== "setup") return "";
+    if (!pf.cCount) return "Pick what to count your cardio in, or No cardio.";
+    if ((pf.cCount === "min" || pf.cCount === "cal") && !(pf.cLikes || []).length) return "Pick at least one kind of cardio you like.";
+    if ((pf.cCount === "min" || pf.cCount === "cal") && !pf.cWhen) return "Pick when cardio suits you.";
+    if (pf.cCount === "none" && pfLose() && pfCardioNone().wk && pfCardioNone().cal && !pf.cNone) return "Pick eat a little less or go a little slower.";
+    return "";
+  }
   function pfGymCheck() {
     var a = pfGpAns();
     if (!a.days) return "Pick how many days a week.";
@@ -11729,7 +11846,7 @@
     if (a.goal !== "keep" && !a.focus) return "Pick what you want to work on most.";
     if (a.focus && a.focus !== "all" && !a.rest) return "Pick what the rest of you should do.";
     if (!a.lifted) return "Say whether you’ve lifted before.";
-    return "";
+    return pfCardioCheck();
   }
   // What the plan is for, in a sentence or two each.
   function gpNotes(p, a) {
@@ -12524,7 +12641,7 @@
     notify("You’re in · fill in your profile any time from Settings");
     if (then) then();
   }
-  var PF_KEYS = ["profile", "goal", "bwUnit", "waterOn", "waterGoalMl", "gymGoal", "cardioGoal", "bwGoal", "bwPlan"];
+  var PF_KEYS = ["profile", "goal", "bwUnit", "waterOn", "waterGoalMl", "gymGoal", "cardioGoal", "bwGoal", "bwPlan", "cardioPlan", "cardioTypes"];
   function pfSave() {
     var err = pfCheck("all");
     if (err) { pfSay(err); return; }
@@ -12572,6 +12689,14 @@
       delete day(TODAY).bwBy;        // typed (b109)
       touch(TODAY);
     }
+    // Beginner's cardio (b117): no cardio while losing, and eat a little less
+    // to keep the pace. Never under the floor: the choice isn't offered then.
+    var cardioLess = pfMode === "setup" && pf.mode === "beginner" && pf.cCount === "none" && pf.cNone === "less" && pfLose()
+      ? pfCardioNone() : null;
+    if (cardioLess && cardioLess.less >= cardioLess.floor) {
+      pf.cal = String(cardioLess.less);
+      if (pf.bPlan) pf.bPlan.cal = cardioLess.less;
+    }
     // Calories and protein from today on, as Save target does: the days
     // already logged keep the target they were judged against.
     var next = { cal: { dir: pf.calDir, v: num1(pf.cal) }, pro: { dir: pf.proDir, v: num1(pf.pro) } };
@@ -12590,6 +12715,14 @@
     var cg = cardioGoal();
     if (cg.kind !== pf.cKind || cg.period !== pf.cPeriod || cg.v !== pfCardioV())
       store.cardioGoal = { kind: pf.cKind, period: pf.cPeriod, v: pfCardioV() };
+    // Beginner's cardio answers (b117), when setup asked them.
+    if (pfMode === "setup" && pf.mode === "beginner" && pf.cCount) {
+      var likes = pf.cCount === "min" || pf.cCount === "cal" ? (pf.cLikes || []).slice() : [];
+      store.cardioPlan = { count: pf.cCount, likes: likes, when: pf.cWhen || "", at: TODAY };
+      if (pf.cCount === "none") store.cardioPlan.none = pf.cNone || "";
+      else store.cardioGoal = bcGoalFor(pf.cCount, pfKg());
+      likes.forEach(function (t) { if (cardioTypes().indexOf(t) === -1) cardioTypes().push(t); });
+    }
     var bg = num1(pf.bwGoal);
     if (bg) store.bwGoal = Math.round((pf.unit === "kg" ? bg / LB_KG : bg) * 10) / 10; else delete store.bwGoal;
     // Beginner's "by a date" is a plan like Plan it's (b111), kept the same way.
@@ -12670,14 +12803,24 @@
     if (ds.pfgfocus) { pf.gFocus = ds.pfgfocus; if (pf.gFocus === "all") pf.gRest = ""; drawProfile(); return; }
     if (ds.pfgrest) { pf.gRest = ds.pfgrest; drawProfile(); return; }
     if (ds.pfglift) { pf.gLift = ds.pfglift; drawProfile(); return; }
+    if (ds.pfccount) { pf.cCount = ds.pfccount; drawProfile(); return; }
+    if (ds.pfcwhen) { pf.cWhen = ds.pfcwhen; drawProfile(); return; }
+    if (ds.pfcnone) { pf.cNone = ds.pfcnone; drawProfile(); return; }
+    if (ds.pfclike) {
+      var cl = pf.cLikes = (pf.cLikes || []).slice(), ci = cl.indexOf(ds.pfclike);
+      if (ci > -1) cl.splice(ci, 1); else cl.push(ds.pfclike);
+      drawProfile();
+      var lb = document.querySelector('[data-pfclike="' + ds.pfclike + '"]'); if (lb) lb.focus({ preventScroll: true });
+      return;
+    }
     if (ds.pfglong) {
       if (ds.pfglong === "1") pf.gLong = true; else { pf.gTime = "60"; pf.gLong = false; }
       drawProfile();
       var lb = document.querySelector("#pfGLong button"); if (lb) lb.focus({ preventScroll: true });
       return;
     }
-    if (b.id === "pfGFocI" || b.id === "pfGLiftI" || b.id === "pfGBarsI") {
-      var which = b.id === "pfGFocI" ? "focus" : b.id === "pfGLiftI" ? "lift" : "bars";
+    if (b.id === "pfGFocI" || b.id === "pfGLiftI" || b.id === "pfGBarsI" || b.id === "pfCCountI") {
+      var which = b.id === "pfGFocI" ? "focus" : b.id === "pfGLiftI" ? "lift" : b.id === "pfCCountI" ? "cardio" : "bars";
       pf.gI = pf.gI === which ? "" : which; drawProfile();
       var ib2 = document.getElementById(b.id); if (ib2) ib2.focus({ preventScroll: true });
       return;
@@ -13112,6 +13255,12 @@
     } else if (r && Math.abs(r.cal - g.cal.v) <= 20) {
       sub = aim === 0 ? "To stay about where you are." : (aim < 0 ? "To lose" : "To gain") + " about " + wk(Math.abs(aim) * 7 / 3500) + " a week.";
       why = begWhyHtml(r, aim, kg);
+    } else if (r && aim < 0 && store.cardioPlan && store.cardioPlan.none === "less" &&
+               Math.abs(r.cal - roundBurn(bcWeekKcal(me.lb * LB_KG) / 7) - g.cal.v) <= 20) {
+      // No cardio, eat a little less (b117): the same pace, from less food.
+      sub = "To lose about " + wk(Math.abs(aim) * 7 / 3500) + " a week, with no cardio.";
+      why = begWhyHtml(r, aim, kg) + '<p>With no cardio in your week, it’s about ' + fmt(roundBurn(bcWeekKcal(me.lb * LB_KG) / 7)) +
+        ' kcal a day less than that, so the pace stays the same.</p>';
     } else {
       sub = "";
       why = '<p>You set this target yourself. To work it out again from your answers, open Settings → You.</p>';
@@ -14224,6 +14373,39 @@
     if (tab === "cardio" || tab === "log") render(); else drawWeek(ymd(cursor));
   }
 
+  // Your cardio, for a Beginner (b117): the goal in words with an i, and
+  // the day's planned cardio, each kind they like with what it takes and a
+  // Start. Information, not advice (plan A, the owner, 2026-12-14).
+  var bcWhy = false;
+  function bcLineHtml(key, d, done, running) {
+    var cp = store.cardioPlan;
+    if (!isBeginner() || !cp) return "";
+    var g = cardioGoal(), dn = key === TODAY ? "Today" : WEEK_DAYS[parseYmd(key).getDay()];
+    if (cp.count === "none")
+      return '<div class="wp-line bc-line" id="bcLine"><p><b>Your cardio</b><span>None planned. Add some any time: it’s the best thing for your heart.</span></p></div>';
+    var head = g.kind === "steps" ? fmt(g.v) + ' steps a day' : g.kind === "cal" ? fmt(g.v) + ' kcal a week' : fmt(g.v) + ' min a week';
+    var h = '<div class="wp-line bc-line" id="bcLine"><div class="beg-head"><p><b>Your cardio · ' + head + '</b>' +
+      '<span>From published guidelines. Change the goal under the lap below.</span></p>' + gpWhyBtn("bcI", bcWhy, "Where your cardio goal comes from") + '</div>';
+    if (bcWhy)
+      h += '<div class="beg-why">' + (g.kind === "steps"
+          ? '<p>In published step research the benefit keeps growing up to about 8,000–10,000 steps a day. Every step counts, at work too.</p>'
+          : '<p>Published guidelines (WHO, ACSM) give adults 150 minutes a week of moderate cardio: hard enough that you can talk, but not sing.</p>' +
+            (g.kind === "cal" ? '<p>Your goal is what those minutes burn at your weight. Harder cardio burns it in fewer minutes, so each kind shows its own time.</p>' : '') +
+            '<p>It’s spread over the days you said suit you' + (cp.when === "after" ? ', after your workouts: lift first, then cardio, so your legs are fresh for lifting.' : '.') + '</p>') +
+        '<p>Estimates from your weight, not medical advice.</p></div>';
+    if (g.kind === "steps") return h + '</div>';
+    var days = bcDays(cp.when, bcWeekGym()), on = days.indexOf(parseYmd(key).getDay()) > -1;
+    if (!on) return h + '<p class="wp-today-k">' + dn + ' · no cardio planned</p></div>';
+    var per = bcSession(cp, g, days.length || 1), kg = burnKg(key);
+    h += '<p class="wp-today-k">' + dn + ' · ' + (g.kind === "cal" ? 'about ' + fmt(per) + ' kcal' : per + ' min') + '</p>';
+    var canGo = key === TODAY && !done && !running;
+    h += '<ul class="wp-today">' + (cp.likes.length ? cp.likes : ["Walking"]).map(function (t) {
+      var m = g.kind === "cal" ? (kg ? Math.max(5, Math.round(per / bcKcalMin(t, kg))) : 0) : per;
+      return '<li><div class="wp-tx"><span>' + esc(t) + '</span><b>' + (m ? (g.kind === "cal" ? 'about ' : '') + m + ' min' : 'add your weight') + '</b></div>' +
+        (canGo ? '<button class="wp-swap" data-bcgo="' + esc(t) + '" aria-label="Start ' + esc(t) + '">Start</button>' : '') + '</li>';
+    }).join("") + '</ul>';
+    return h + '</div>';
+  }
   function renderCardio(key, d) {
     var list = d.cardio || [];
     var done = !!d.cardioDone;
@@ -14503,7 +14685,7 @@
 
     view.innerHTML =
       '<section class="cardio-page">' +
-        doneCard + hsCard + goalHtml +
+        doneCard + bcLineHtml(key, d, done, running) + hsCard + goalHtml +
         '<div class="sec-title"><h2>' + (key === TODAY ? 'Today’s cardio' : 'Cardio · ' + shortDate(key)) + '</h2>' +
           (dayMin ? '<span>' + fmt(dayMin) + ' min' + (dayCal ? ' · ' + (dayEst ? 'about ' + fmt(roundBurn(dayCal)) : fmt(dayCal)) + ' kcal' : '') + ' ' +
                     (key === TODAY ? 'today' : 'that day') + '</span>' : '') + '</div>' +
@@ -14532,6 +14714,19 @@
 
     // ---- wiring ----
     function redo() { touch(key); save(); render(); }
+    // Beginner's planned cardio: Start goes straight to the clock (b117).
+    view.querySelectorAll("[data-bcgo]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var name = b.dataset.bcgo;
+        if (cardioTypes().indexOf(name) === -1) cardioTypes().push(name);
+        cardioLastType = name;
+        d.cardioStart = Date.now(); d.cardioType = name;
+        redo();
+        notify("Started " + name + " — the clock is in the bar below");
+      });
+    });
+    var bcI = document.getElementById("bcI");
+    if (bcI) bcI.addEventListener("click", function () { bcWhy = !bcWhy; render(); });
     function typeFrom(sel, neu) {
       var name = sel.value === "__new" ? neu.value.trim() : sel.value;
       return name;

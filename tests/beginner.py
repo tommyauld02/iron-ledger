@@ -41,6 +41,12 @@ Like tests/profile.py, this suite answers the age check itself. It checks that:
   side, a row for each planned set, the technique box out of the way, time to
   go up when every set reached the top last time, the rest timer on its own,
   and Pro's card unchanged
+- Beginner's cardio (b117): setup asks what to count it in with nothing
+  chosen, what they like and when it suits them; Calories turns into minutes
+  of each kind at their weight; No cardio while losing offers eat a little
+  less (never under the floor) or go a little slower; saved as the cardio
+  goal and plan; the Cardio tab's Your cardio line, today's planned cardio
+  and Start; Pro sees none of it
 - 44px targets, 16px fields, contrast in light and dark, no sideways scroll
 """
 from playwright.sync_api import sync_playwright
@@ -291,6 +297,24 @@ with sync_playwright() as pw:
     p.click('[data-pfglong="0"]'); p.wait_for_timeout(100)
     check("Make it 1 hour: the time follows", p.get_attribute('[data-pfgtime="60"]', "aria-pressed") == "true" and not shown(p, "#pfGLong"))
     p.click('[data-pfglift="lifted"]'); p.wait_for_timeout(100)
+    # ---- the cardio questions (b117) ----
+    check("cardio: asked last, nothing chosen for them", shown(p, '[data-pfccount="min"]')
+          and all(p.get_attribute('[data-pfccount="%s"]' % k, "aria-pressed") == "false" for k in ("min", "steps", "cal", "none")))
+    p.click("#pfPlanNext"); p.wait_for_timeout(150)
+    check("Next without a cardio answer: says so", "count your cardio in" in text(p, "#pfErr"), text(p, "#pfErr"))
+    p.click('[data-pfccount="cal"]'); p.wait_for_timeout(100)
+    p.click("#pfPlanNext"); p.wait_for_timeout(150)
+    check("Calories without a kind: says so", "at least one kind" in text(p, "#pfErr"), text(p, "#pfErr"))
+    p.click('[data-pfclike="Bike"]'); p.wait_for_timeout(60); p.click('[data-pfclike="Stairs"]'); p.wait_for_timeout(60)
+    check("a kind picked keeps its place", p.evaluate("() => document.activeElement && document.activeElement.dataset.pfclike") == "Stairs")
+    p.click('[data-pfcwhen="after"]'); p.wait_for_timeout(100)
+    cs = text(p, "#profCard")
+    check("Calories: what 150 minutes burn at 206 lb, and each kind in minutes", "About 930 kcal a week" in cs and "min of bike" in cs and "min of stairs" in cs, cs[-400:])
+    p.click("#pfCCountI"); p.wait_for_timeout(100)
+    cs = text(p, "#profCard")
+    check("cardio's i: guidelines, step research, at your weight, and no cardio is fine", "150 a week" in cs and "8,000 a day" in cs
+          and "about 930 kcal a week" in cs and "No cardio:" in cs and "recommend" not in cs.lower())
+    p.click("#pfCCountI")
     targets(p, "#profCard button", "the training questions")
     contrast(p, "#profCard *", "the training questions, light")
     no_sideways(p, "the training questions")
@@ -328,6 +352,9 @@ with sync_playwright() as pw:
     check("saved: the target from today, protein at least", (s.get("goal") or {}).get("cal") == {"dir": "-", "v": need}
           and (s.get("goal") or {}).get("pro") == {"dir": "+", "v": PRO_PLAN} and (s["days"][T].get("goal") or {}).get("cal", {}).get("v") == need, s.get("goal"))
     check("saved: gym days a week", s.get("gymGoal") == 4, s.get("gymGoal"))
+    check("saved: the cardio goal in calories, and what they like", s.get("cardioGoal") == {"kind": "cal", "period": "week", "v": 930}
+          and (s.get("cardioPlan") or {}).get("likes") == ["Bike", "Stairs"] and (s.get("cardioPlan") or {}).get("when") == "after"
+          and "Bike" in (s.get("cardioTypes") or []), (s.get("cardioGoal"), s.get("cardioPlan")))
     plan = s.get("bwPlan") or {}
     by = (TODAY + datetime.timedelta(days=21)).isoformat()
     check("saved: a plan kept as Plan it keeps one (b111)", plan.get("from") == T and plan.get("by") == by and plan.get("start") == 206
@@ -438,6 +465,7 @@ with sync_playwright() as pw:
     p.click("#pfBack"); p.wait_for_timeout(200)
     check("Cancel: closed, nothing changed", not shown(p, "#profGate") and "gymPlan" not in saved(p))
     p.click("#gpBuild"); p.wait_for_timeout(250)
+    check("Build my plan doesn't ask about cardio", not shown(p, "[data-pfccount]"))
     for sel in ['[data-pfgdays="3"]', '[data-pfgtime="45"]', '[data-pfggoal="keep"]', '[data-pfglift="lifted"]', "#pfPlanNext"]:
         p.click(sel); p.wait_for_timeout(60)
     card = text(p, "#profCard")
@@ -668,6 +696,52 @@ with sync_playwright() as pw:
           and p.evaluate("() => getComputedStyle(document.querySelector('.trow.is-plan .tech')).visibility") == "visible", c0[:200])
     ctx.close()
 
+    # ---- Your cardio on the Cardio tab (b117) ----
+    cdo = dict(sam); cdo["cardioGoal"] = {"kind": "cal", "period": "week", "v": 930}
+    cdo["cardioPlan"] = {"count": "cal", "likes": ["Bike", "Walking"], "when": "after", "at": T}
+    cdo["days"] = {T: {"lifts": [], "updated": 1, "goal": G, "bw": 206}}
+    ctx, p = open_phone(b, stored=fixture(**cdo))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    ln = text(p, "#bcLine").replace("TODAY · ABOUT", "Today · about").replace("KCAL", "kcal")
+    check("Cardio: Your cardio in words, and today's planned share in minutes of each kind", "Your cardio · 930 kcal a week" in ln
+          and "about 130 kcal" in ln and "Bike" in ln and "Walking" in ln and "about 14 min" in ln and "about 35 min" in ln, ln)
+    targets(p, "#bcLine button", "Your cardio")
+    contrast(p, "#bcLine *", "Your cardio, light")
+    p.click("#bcI"); p.wait_for_timeout(150)
+    check("its i: guidelines and the talk test, as information", "150 minutes a week" in text(p, "#bcLine") and "talk, but not sing" in text(p, "#bcLine")
+          and "recommend" not in text(p, "#bcLine").lower())
+    p.click('[data-bcgo="Bike"]'); p.wait_for_timeout(300)
+    s = saved(p)
+    check("Start: the clock runs for Bike, and says so", s["days"][T].get("cardioType") == "Bike" and s["days"][T].get("cardioStart")
+          and "Started Bike" in bar(p), bar(p))
+    check("running: no Start on the line", not shown(p, "[data-bcgo]"))
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**cdo), scheme="dark")
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    p.click("#bcI"); p.wait_for_timeout(150)
+    contrast(p, "#bcLine *", "Your cardio, dark")
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(**cdo), size=SMALL)
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    no_sideways(p, "Your cardio at 320px")
+    targets(p, "#bcLine button", "Your cardio at 320px")
+    ctx.close()
+    rest = dict(cdo); rest["week"] = ["~rest"] * 7
+    ctx, p = open_phone(b, stored=fixture(**rest))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("no workouts planned: cardio can go on any day", shown(p, "[data-bcgo]"))
+    ctx.close()
+    steps = dict(cdo); steps["cardioGoal"] = {"kind": "steps", "period": "day", "v": 8000}; steps["cardioPlan"] = {"count": "steps", "likes": [], "when": "", "at": T}
+    ctx, p = open_phone(b, stored=fixture(**steps))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("steps: the goal in words, no sessions", "8,000 steps a day" in text(p, "#bcLine") and not shown(p, "[data-bcgo]"))
+    ctx.close()
+    procd = dict(cdo); procd["profile"] = {"name": "Tommy", "sex": "m", "dob": "1992-03-14", "setup": True}
+    ctx, p = open_phone(b, stored=fixture(**procd))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("Pro: no Your cardio line", not shown(p, "#bcLine"))
+    ctx.close()
+
     # The list, read in the page from the source.
     ctx, p = open_phone(b)
     a = SRC.index("  var MUSCLES = [")
@@ -774,7 +848,8 @@ with sync_playwright() as pw:
     targets(p, "#profCard button, #profCard input, #profCard select", "Your numbers at 320px")
     no_sideways(p, "Your numbers at 320px")
     p.click('[data-pfbpace="1"]'); p.click("#pfGymNext"); p.wait_for_timeout(200)
-    for sel in ['[data-pfgdays="6"]', '[data-pfgtime="90"]', '[data-pfggoal="build"]', '[data-pfgfocus="upper"]', '[data-pfgrest="little"]', '[data-pfglift="new"]']:
+    for sel in ['[data-pfgdays="6"]', '[data-pfgtime="90"]', '[data-pfggoal="build"]', '[data-pfgfocus="upper"]', '[data-pfgrest="little"]', '[data-pfglift="new"]',
+                '[data-pfccount="min"]', '[data-pfclike="Walking"]', '[data-pfclike="Rowing"]', '[data-pfcwhen="both"]']:
         p.click(sel)
     p.wait_for_timeout(150)
     targets(p, "#profCard button", "the training questions at 320px")
@@ -794,15 +869,27 @@ with sync_playwright() as pw:
     p.wait_for_timeout(150); p.click("#pfBegI"); p.wait_for_timeout(150)
     contrast(p, "#profCard *", "Your numbers, dark")
     p.click("#pfGymNext"); p.wait_for_timeout(200)
-    for sel in ['[data-pfgtime="45"]', '[data-pfggoal="strong"]', '[data-pfgfocus="upper"]', '[data-pfgrest="keep"]', '[data-pfglift="new"]', "#pfGLiftI"]:
+    for sel in ['[data-pfgtime="45"]', '[data-pfggoal="strong"]', '[data-pfgfocus="upper"]', '[data-pfgrest="keep"]', '[data-pfglift="new"]', "#pfGLiftI",
+                '[data-pfccount="none"]']:
         p.click(sel)
     p.wait_for_timeout(150)
+    nc = text(p, "#pfCNone")
+    calnow = int(re.search(r"instead of ([\d,]+)", nc).group(1).replace(",", "")) if re.search(r"instead of ([\d,]+)", nc) else 0
+    check("No cardio while losing: eat a little less, or go a little slower", "Eat a little less" in nc and "Go a little slower" in nc
+          and "about 930 kcal" in nc and "about 130 a day" in nc, nc)
+    p.click("#pfPlanNext"); p.wait_for_timeout(150)
+    check("No cardio while losing: one of the two is needed", "eat a little less or go a little slower" in text(p, "#pfErr"), text(p, "#pfErr"))
+    p.click('[data-pfcnone="less"]'); p.wait_for_timeout(100)
     contrast(p, "#profCard *", "the training questions, dark")
     p.click("#pfPlanNext"); p.wait_for_timeout(200)
     p.click('[data-gpday="1"]'); p.click("#pfGBarsI"); p.wait_for_timeout(150)
     contrast(p, "#profCard *", "Your plan, dark")
     check("new and stronger: the learning weeks are said", "learning weeks" in text(p, "#profCard"))
     p.click("#pfPlanUse"); p.wait_for_timeout(500)
+    s = saved(p)
+    check("Eat a little less: the target goes down by the cardio's 130 a day, no cardio goal set",
+          calnow and (s.get("goal") or {}).get("cal", {}).get("v") == calnow - 130 and (s.get("cardioPlan") or {}).get("none") == "less"
+          and "cardioGoal" not in s, ((s.get("goal") or {}).get("cal"), calnow, s.get("cardioPlan")))
     p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
     check("new: the Gym tab counts the learning weeks", "Week 1 of 2 learning weeks" in text(p, "#gpLine"), text(p, "#gpLine"))
     p.click("#gpI"); p.wait_for_timeout(150)
@@ -815,6 +902,8 @@ with sync_playwright() as pw:
     contrast(p, "#begTarget *", "Macros' target, dark")
     check("no plan: the i explains the steady pace", "3,500 kcal" in text(p, "#begTarget") and "To lose about 1 lb a week" in text(p, "#begTarget"),
           text(p, "#begTarget"))
+    check("no cardio, eat a little less: Macros says so, not that it was set by hand", "With no cardio in your week" in text(p, "#begTarget")
+          and "set this target yourself" not in text(p, "#begTarget"))
     ctx.close()
 
     b.close()
