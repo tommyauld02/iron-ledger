@@ -23,7 +23,7 @@ app open, for midnight passing.
 """
 import answered   # every page has said 18 or older: tests/answered.py
 from playwright.sync_api import sync_playwright
-import os, sys, datetime
+import os, sys, re, datetime
 d = os.getcwd().replace("\\", "/"); d = "/" + d if d[1:2] == ":" else d
 
 REAL = datetime.date.today()
@@ -207,7 +207,11 @@ with sync_playwright() as pw:
     check("it names the week", p.text_content("#wrapTitle") == span(MON_LAST), p.text_content("#wrapTitle"))
     check("and how weeks run", "Last week, Monday to Sunday." == p.text_content("#wrapSub"), p.text_content("#wrapSub"))
     check("this week is marked as said", saved(p).get("wrapSeen") == MON_THIS, str(saved(p).get("wrapSeen")))
-    check("every section tracked is there", secs(p) == ["food", "water", "gym", "steps", "cardio", "burn", "bw"], str(secs(p)))
+    check("every section tracked is there", secs(p) == ["notes", "food", "water", "gym", "steps", "cardio", "burn", "bw"], str(secs(p)))
+    notes = p.text_content('#wrapBody [data-wrap="notes"]') or ""
+    check("first, one thing that went well and one worth a look (b121)", "Went well:" in notes and "Worth a look:" in notes, notes)
+    check("worded as information, never advice", not re.search(r"\b(should|try to|you need|recommend)\b", notes, re.I), notes)
+    print("   notes:", notes)
     ft = tiles(p, "food")
     check("calories and protein, in all and a day", ft[:4] == [["15,400", "Calories, total"], ["1,190 g", "Protein, total"],
           ["2,200", "Calories a day"], ["170 g", "Protein a day"]], str(ft))
@@ -253,12 +257,13 @@ with sync_playwright() as pw:
     check("the Log tab keeps it", card.count() == 1)
     say = p.text_content("#wrapOpen") or ""
     check("its card says the week and a few numbers", "Week wrap-up" in say and "4 gym days" in say and "2,200 kcal a day" in say, say)
+    check("and the same two lines as the wrap-up (b121)", "Went well:" in say and "Worth a look:" in say and notes.replace("Went well:", "").split("Worth a look:")[0].strip() in say, say)
     bb = card.bounding_box()
     check("the card is a full-size target", bb and bb["height"] >= 44 and bb["width"] >= 200, str(bb))
     top = p.evaluate("()=>{const a=document.getElementById('wrapOpen').getBoundingClientRect();const c=document.querySelector('.year-card').getBoundingClientRect();return a.bottom<=c.top}")
     check("above the year", top)
     card.click(); p.wait_for_timeout(300)
-    check("tapping it opens the same wrap-up", wrap_up(p) and secs(p)[:2] == ["food", "water"])
+    check("tapping it opens the same wrap-up", wrap_up(p) and secs(p)[:3] == ["notes", "food", "water"])
     p.click("#wrapSheet", position={"x": 200, "y": 20}); p.wait_for_timeout(250)
     check("tapping outside closes it", not wrap_up(p))
     p.click("#prevYear"); p.wait_for_timeout(250)
@@ -274,7 +279,7 @@ with sync_playwright() as pw:
             days[kk]["food"] = [food(2000, 150, i=1)]
         days.pop(k(-3)); days.pop(k(-4))     # five days logged
     open_with(store(last_week(lean), weekStart=1, wrapSeen=MON_LAST, waterOn=True))
-    check("food alone is the whole wrap-up", secs(p) == ["food"], str(secs(p)))
+    check("food alone is the whole wrap-up", [x for x in secs(p) if x != "notes"] == ["food"], str(secs(p)))
     check("no carbs and fat with Carbs & fat hidden", len(tiles(p, "food")) == 4, str(tiles(p, "food")))
     fl = lines(p, "food")
     check("five days logged, all short of protein: not gold", fl[0]["t"] == "5 of 7 days logged · 0 on target." and not fl[0]["won"], str(fl))

@@ -168,7 +168,9 @@ Everything else:
 - **Your week** — the day weeks start on, any of the seven (b104), which
   every week in the app follows; the week wrap-up, popped up once when a new
   week starts and kept on the Log tab → `docs/ui.md` (*Weeks start on the day
-  you choose*, *The week wrap-up*)
+  you choose*, *The week wrap-up*); its went-well and worth-a-look lines, the
+  scale's i, the quieter first week and a Beginner's How to read it (b121) →
+  `docs/ui.md` (*The Log, easier to read*)
 - **Gold, and the daily line** — gold means you earned it; one line at the
   top of Macros, Gym or Cardio about a goal that keeps being missed or a good
   week, with *Got it* → `docs/ui.md` (*Gold means you earned it*, *The daily

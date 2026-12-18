@@ -552,6 +552,22 @@ training days, total steps, etc."*, *"a one time pop up and could be saved
 somewhere until the next weeks 'wrap up' replaces the prior"*, and *"the facts
 for those who choose to track their water consumption, Fats, carbs etc."*.
 
+
+**The Log, easier to read (b121).** Agreed with Tommy as four mock-ups on
+2026-12-14 in the Beginner round; he asked that three of them go to Pro too,
+and that Pro keep the key under the month as it was. So, for everyone: the
+week wrap-up opens on *Went well* and *Worth a look* (`wrapNotes()`), the first
+true of each list, said as what happened and never what to do (all the
+planned gym days, every logged day on target, the weekly cardio goal; days
+over the calories and whether they fell on the weekend, short on protein,
+fewer gym days than planned, cardio short of its goal), on the Log's card and
+at the top of the sheet; Body weight has an i on why the scale jumps, the same
+words as a Beginner's Progress card (`pgWhyHtml`); and in the first week of
+logging the year card shows only Gym days and Days logged (or Checklist days),
+with a line that the rest fill in after the first week. For a Beginner only,
+the big month gains *How to read it* with an i (`logHowHtml()`): green and
+red, today, the bar under a day, the checklist dot and the camera, and that a
+day can be tapped. The key stays under the month for both.
 - **What it holds** (`wrapFacts()`, numbers only; `wrapHtml()` draws them),
   a section for each thing tracked that week and none for what was not:
   - *Food*: calories and protein in all and a day, carbs and fat in all with
