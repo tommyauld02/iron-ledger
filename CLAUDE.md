@@ -143,7 +143,8 @@ Everything else:
 - **Pro or Beginner** (b112) — setup's first question; Beginner works out the
   numbers from plain questions, offers only safe paces, and explains each
   number behind an i; built a tab at a time → `docs/architecture.md` (*Pro or
-  Beginner*); the gym plan it builds from setup's training questions (b114) →
+  Beginner*); the end-of-build walk-through and its fixes (b122) →
+  `docs/architecture.md` (*The end-of-build walk-through*); the gym plan it builds from setup's training questions (b114) →
   `docs/gym.md` (*A plan for a Beginner*); the movement list (~150, with
   how-tos), Swap and finding a movement by what it works (b115) →
   `docs/gym.md` (*The movement list*, *Swap*); the card with its plan line,
@@ -214,7 +215,8 @@ Everything else:
   the goal building up and the two-short-weeks offer (b118) → `docs/cardio.md`
   (*The goal follows what they do*); the usual day from Apple Health and
   steps toward a calorie goal (b119) → `docs/cardio.md` (*Your day from Apple
-  Health*)
+  Health*); 0 gym days gets the cardio questions (b122) → `docs/cardio.md`
+  (*No gym days still gets the cardio questions*)
 - **Calories burned** (b106) — an estimate for the gym, each cardio session
   and the day's steps, shown only and never added to the food target; how
   hard a cardio name the app doesn't know is → `docs/cardio.md` (*Calories

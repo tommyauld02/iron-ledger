@@ -218,6 +218,20 @@ Beginner*); the goal following what they do in b118 (*The goal follows what
 they do*); the usual day from Apple Health in b119 (*Your day from Apple
 Health*).
 
+
+**The end-of-build walk-through (b122).** Seven test beginners (the b113
+subjects with training and cardio answers) were walked through setup and
+every tab of b121 at phone size, as Tommy asked on 2026-12-16. What it
+changed: a Beginner's own tour after setup (*Where everything is*) in place
+of Pro's, which told them to set a target setup had just set (Pro's tour now
+says the target is below once a profile has set it); the setup bar short
+enough to read beside Undo; for someone with no room to eat less safely, what
+2 gym days a week would allow, with a button (`begMostHtml`); and Settings →
+You for a Beginner shows their own questions in place of the calculator
+(`pr.beg` keeps the answers; a plan by a date comes back as what's left in
+the weeks left), and Save works the numbers out again when an answer, the
+weight, height or age changed (`pfBegSig()`). How active and the gym box are
+not shown to a Beginner there: Your day and Days in the gym answer them.
 **Beginner is tested with made-up people (b113).** The owner isn't a
 beginner and follows his own schedule, so seven test subjects were walked
 through setup and Macros on a phone (2026-12-15): an office worker, a

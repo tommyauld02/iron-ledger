@@ -132,6 +132,15 @@ is `store.cardioPlan` `{count, likes, when, at, none?}`, the goal is the
 ordinary `store.cardioGoal`, so the lap and the Log count it as they always
 have, and the kinds join `store.cardioTypes`.
 
+
+**No gym days still gets the cardio questions (b122).** Found by the
+end-of-build walk-through (2026-12-17): a Beginner who answered None for gym
+days went straight to Your starting point and never set any cardio, though
+for someone small at a desk, moving more is the only thing that makes room.
+Setup now has a step 4 of 5, *Your cardio*, with the same questions and no
+*When suits you?* (every day is a rest day, so `cWhen` is `rest`). A Beginner
+who chose No cardio sees no lap on the Cardio tab until they log a session
+that week, so nothing counts down a goal they didn't take on.
 **No cardio while losing.** The owner's point (2026-12-12): cardio is an
 alternative to eating less. Picked with *Lose* on Your numbers, No cardio
 says what 150 minutes would have burned and offers *Eat a little less* (the

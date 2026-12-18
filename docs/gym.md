@@ -580,6 +580,17 @@ smallest steps most gyms have. One set short of the top, and it waits. **The
 rest timer starts on its own** for a Beginner (`restAutoOn()`) until they
 choose in Settings; Pro's default stays off. Pro's card is unchanged.
 
+
+**Start workout puts the plan's day on (b122).** From the end-of-build
+walk-through: a Beginner's plan card listed today's movements, but logging
+them meant Add movement five times, and the hint under it was Pro's *Pick a
+split above*. Now, on a planned day with nothing logged, the hint says to tap
+Start workout, and Start workout puts the day's movements on
+(`gpDayMoves()`, the day's own swaps kept), each card with a row for every
+planned set, said on the bar with Undo. Learning weeks are 2 sets of every
+movement, as setup says, even one the plan gives 1. A plan started midweek
+counts only its days left that week (`gymWeekTarget()`), on the Gym tab and
+in the week wrap-up, and says the day it began.
 **A special day is outside the routine on purpose.** Asked for from home:
 two pairs of dumbbells and no machines, so no Back / Bi / Tri day — biceps and
 shoulders instead — and the same for yoga, or a friend's workout. `SPECIAL` is
