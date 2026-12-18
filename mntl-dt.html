@@ -4388,6 +4388,18 @@
   .pg-card { display: flex; flex-direction: column; gap: 12px; padding: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 22px; }
   .pg-card p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
   .pg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pg-tiles + .pg-tiles { margin-top: 8px; }
+  .pg-since-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pg-beyond { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+  .pg-beyond b { color: var(--ink); }
+  .sp-why { margin: 0 0 8px; padding-left: 18px; }
+  .sp-why li { margin: 4px 0; }
+  .sp-tips { list-style: none; margin: 0; padding: 0; }
+  .sp-tips li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0 10px 22px; border-top: 1px solid var(--rule); position: relative; }
+  .sp-tips li:first-child { border-top: 0; }
+  .sp-tips li::before { content: ""; position: absolute; left: 2px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .sp-tips b { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .sp-tips span { font-size: 14px; color: var(--ink-2); line-height: 1.4; }
   .pg-tiles div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; background: var(--surface-2); border-radius: 16px; min-width: 0; }
   .pg-tiles b { font-family: var(--font-ui); font-size: 22px; font-weight: 800; font-stretch: 118%; color: var(--ink); line-height: 1; }
   .pg-tiles span { font-family: var(--font-num); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); text-align: center; }
@@ -5062,6 +5074,8 @@
         <div class="field"><label for="setRemBwAt">At</label><select id="setRemBwAt"></select></div>
         <div class="field"><label for="setRemBwEvery">How often</label><select id="setRemBwEvery"></select></div>
       </div>
+      <span class="sec-k" id="setRemProgLab">Check in, every</span>
+      <div class="seg" id="setRemProg" role="group" aria-labelledby="setRemProgLab"></div>
       <p class="set-hint" id="setRemHint"></p>
     </div>
     <!-- The rest timer (b108): started by its button, or by every set logged. -->
@@ -5227,7 +5241,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-17.119";
+  var BUILD = "2026-12-17.120";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -5991,6 +6005,7 @@
   var progView = null;
   var progEdit = null;
   var progCmp = null;
+  var pgWhy = false;                      // a Beginner's "why the scale jumps", open (b120)
   var progNew = null;                     // the day just saved, lit for a moment
   var editingGoal = false;
   var db = null;
@@ -6932,6 +6947,10 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-17.120", t: "Your starting point", items: [
+      "Beginner setup ends with a photo and your weight today, with tips for photos you can compare later.",
+      "In the iPhone app, a reminder to check in every 2 or 4 weeks, off unless you turn it on (Settings → Reminders).",
+      "For Beginners, Progress explains why the scale jumps, and shows your lifts and waist moving too." ] },
     { b: "2026-12-17.119", t: "Your day from Apple Health", items: [
       "In the iPhone app, Beginner setup can connect Apple Health: your last 4 weeks of steps pick your usual day, and steps and weigh-ins fill in.",
       "If your steps change for a few weeks, Macros offers to update your day and your numbers.",
@@ -12211,7 +12230,10 @@
       // Body fat (b107): the latest reading, where it came from, and the
       // sheet that helps someone who doesn't know theirs.
       bf: bfNow ? String(bfNow.v) : "", bf0: bfNow ? String(bfNow.v) : "", bfBy: bfNow ? bfNow.by : "", bfBy0: bfNow ? bfNow.by : "",
-      bfAt: bfNow ? bfNow.k : "", bfOpen: false, bfTab: "tape", bfLook: 0, tapeW: "", tapeN: "", tapeH: "",
+      bfAt: bfNow ? bfNow.k : "", bfOpen: false, bfTab: "tape", bfLook: 0, tapeW: "", tapeN: "", tapeH: "", tapeCm: null,
+      // Beginner setup's last step, Your starting point (b120): the photo
+      // while it's being picked, where they came from, the reminder.
+      sBlob: null, sShown: null, sBusy: "", sErr: "", sPhoto: "", sTake: false, sFrom: 2, remProg: "off",
       cal: String(g.cal.v), calDir: g.cal.dir, pro: String(g.pro.v), proDir: g.pro.dir,
       carb: g.carb ? String(g.carb) : "", fat: g.fat ? String(g.fat) : "",
       waterOn: waterOn(), water: water, water0: water,
@@ -12239,6 +12261,7 @@
   }
   function closeProfile() {
     profGate.hidden = true;
+    if (pf && pf.sShown) URL.revokeObjectURL(pf.sShown);
     pf = null;
     var app = document.querySelector(".app");
     if (app && ageGate.hidden) app.inert = false;
@@ -12698,18 +12721,81 @@
     '</div>';
     return h;
   }
+  // Beginner setup's last step (b120): a photo and today's weight, so in a
+  // few weeks there's something to look back on, with tips for photos that
+  // can be compared. Optional, like every check-in; Skip for now skips it.
+  var START_TIPS = [
+    ["Same spot, same light", "A plain wall and the same lamp or window each time."],
+    ["Morning, before you eat", "You look different after a meal or a workout."],
+    ["Same pose and clothes", "Stand relaxed, arms down, same distance from the camera."],
+    ["Same phone height", "Use a timer or a mirror at chest height."]];
+  function pfStartPtHtml() {
+    var h = '<div class="pf-grp"><span class="eyebrow">Tips for photos you can compare</span><ul class="sp-tips">' +
+      START_TIPS.map(function (t) { return '<li><b>' + t[0] + '</b><span>' + t[1] + '</span></li>'; }).join("") + '</ul></div>';
+    var ins = '<input type="file" id="pfSCam" accept="image/*" capture="environment" aria-label="Take a photo">' +
+              '<input type="file" id="pfSLib" accept="image/*" aria-label="Choose a photo">', slot;
+    if (!photos.ok()) slot = '<div class="pg-slot"><p>' + photoLine() + '</p></div>';
+    else if (pf.sBusy) slot = '<div class="pg-slot"><div class="working"><i></i>' + pf.sBusy + '</div></div>';
+    else if (pf.sShown) slot = '<div class="pg-slot has-photo"><img class="pg-photo" src="' + esc(pf.sShown) + '" alt="Your starting photo">' +
+      '<div class="pg-two"><button class="btn ghost" id="pfSSwap">Change photo</button><button class="btn ghost" id="pfSDrop">Take it off</button></div>' + ins + '</div>';
+    else slot = '<div class="pg-slot">' + CAM_SVG + '<p><b>Your starting photo</b>Optional. Your weight on its own is a start too.</p>' +
+      '<div class="pg-two"><button class="btn" id="pfSShoot">Take photo</button><button class="btn ghost" id="pfSPick">Choose one</button></div>' + ins + '</div>';
+    h += '<div class="pf-grp">' + slot + (pf.sErr ? '<p class="pg-err" role="alert">' + esc(pf.sErr) + '</p>' : '') + '</div>';
+    h += '<div class="pf-grp">' + pfField("pfSWt", "wt", "Weight today · " + pf.unit, 'inputmode="decimal"') +
+      '<p class="set-hint">The same number as About you. It goes on Body weight as your first weigh-in.</p></div>';
+    if (shellHas("LocalNotifications")) h += '<div class="pf-grp"><span class="eyebrow" id="pfRemK">Remind me to check in</span>' +
+      pfSeg("pfrem", [["14", "Every 2 weeks"], ["28", "Every 4 weeks"], ["off", "Off"]], pf.remProg, "pfRemK") +
+      '<p class="set-hint">A reminder on this iPhone the morning one is due. Photos show change over weeks, not days, so more often won’t show more. Change it any time in Settings.</p></div>';
+    return h;
+  }
+  function pfStartGo(from) { pfStep = 5; pf.sFrom = from; pf.err = ""; drawProfile(); profGate.scrollTop = 0; }
+  function pfStartPhoto(file) {
+    if (!pf || !file) return;
+    var mine = pf;
+    pf.sBusy = "Getting the photo ready…"; pf.sErr = ""; drawProfile();
+    shrinkPhoto(file).then(function (blob) {
+      if (pf !== mine) return;
+      if (pf.sShown) URL.revokeObjectURL(pf.sShown);
+      pf.sBlob = blob; pf.sShown = URL.createObjectURL(blob); pf.sBusy = ""; drawProfile();
+    }, function () {
+      if (pf !== mine) return;
+      pf.sBusy = ""; pf.sErr = "That photo couldn’t be read. Try another one, or take a new one."; drawProfile();
+    });
+  }
+  // Save and start: the photo is kept first, then everything is saved at
+  // once. A photo that can't be kept saves nothing and says so.
+  function pfStartSave() {
+    if (pf.sBusy) return;
+    var err = pfCheck("all");
+    if (err) { pfSay(err); return; }
+    if (!pf.sBlob) { pf.sTake = true; pfSave(); return; }
+    var mine = pf, id = uid() + uid();
+    pf.sBusy = "Keeping the photo…"; pf.sErr = ""; drawProfile();
+    photos.put(id, pf.sBlob).then(function () {
+      if (pf !== mine) return;
+      pf.sBusy = ""; pf.sPhoto = id; pf.sTake = true; pfSave();
+    }, function (e) {
+      lastError = "photo not kept: " + (e && e.message ? e.message : String(e));
+      if (pf !== mine) return;
+      pf.sBusy = ""; pf.sErr = "That photo couldn’t be kept on this phone — its storage may be full. Nothing was saved.";
+      drawProfile();
+    });
+  }
   function drawProfile() {
     var setup = pfMode === "setup", plan = pfMode === "plan", beg = setup && pf.mode === "beginner";
     // Setup is three steps from b112: Pro or Beginner, About you, then Your
     // goals (Pro) or Your numbers (Beginner). From b114 Beginner goes on to
     // two more: the training questions and Your plan, unless no gym days.
     // The Gym tab's Build my plan opens on those two alone.
-    var total = beg && pf.bGym !== "0" ? 5 : 3, gp = pfStep === 4 ? gpBuild(pfGpAns()) : null;
-    var title = plan || pfStep >= 3 ? (pfStep === 3 ? "Let’s build your plan" : gp ? gp.title : "Your plan")
+    // From b120 a Beginner's setup ends on Your starting point (step 5).
+    var total = beg ? (pf.bGym !== "0" ? 6 : 4) : 3, gp = pfStep === 4 ? gpBuild(pfGpAns()) : null;
+    var shown = pfStep === 5 ? total : pfStep + 1;
+    var title = pfStep === 5 ? "Your starting point" : plan || pfStep >= 3 ? (pfStep === 3 ? "Let’s build your plan" : gp ? gp.title : "Your plan")
       : !setup ? "You" : pfStep === 0 ? "How do you want to start?" : pfStep === 1 ? "About you" : beg ? "Your numbers" : "Your goals";
-    var h = '<span class="ag-k">' + (plan ? (pfStep === 3 ? "Your training" : "Your plan") : setup ? "Set up · " + (pfStep + 1) + " of " + total : "MNTL D&amp;T") + '</span>' +
+    var h = '<span class="ag-k">' + (plan ? (pfStep === 3 ? "Your training" : "Your plan") : setup ? "Set up · " + shown + " of " + total : "MNTL D&amp;T") + '</span>' +
       '<h2 id="profTitle">' + esc(title) + '</h2>' +
-      '<p>' + (pfStep === 3 ? "A plan built from your answers. You can change any of it after."
+      '<p>' + (pfStep === 5 ? "A photo and your weight today, so in a few weeks you can see how far you’ve come. Only you see it; photos stay on this phone."
+        : pfStep === 3 ? "A plan built from your answers. You can change any of it after."
         : pfStep === 4 ? "Your week, worked out from your answers. Look it over, then use it."
         : !setup ? "Who you are and what you’re aiming for. It all stays on this phone, and it sets the goals across the app."
         : pfStep === 0 ? "Pick the one that sounds like you."
@@ -12722,6 +12808,7 @@
     if ((!setup && !plan) || pfStep === 2) h += (setup ? "" : '<h3>Your goals</h3>') + (beg ? pfBegHtml() : pfGoalsHtml());
     if (pfStep === 3) h += pfGymQHtml();
     if (pfStep === 4) h += pfPlanHtml();
+    if (pfStep === 5) h += pfStartPtHtml();
     var acts = !setup && !plan
       ? '<button class="btn" id="pfSave">Save</button><button class="btn ghost" id="pfCancel">Cancel</button>'
       : pfStep === 0
@@ -12734,7 +12821,11 @@
       ? '<button class="btn" id="pfPlanNext">Next: see your plan</button><button class="btn ghost" id="pfBack">' + (plan ? "Cancel" : "Back") + '</button>' +
         (setup ? '<button class="btn ghost" id="pfNoPlan">Skip the plan</button>' : '')
       : pfStep === 4
-      ? '<button class="btn" id="pfPlanUse">Use this plan</button><button class="btn ghost" id="pfBack">Back</button>'
+      ? '<button class="btn" id="pfPlanUse">' + (setup ? "Use this plan · next" : "Use this plan") + '</button><button class="btn ghost" id="pfBack">Back</button>'
+      : pfStep === 5
+      ? '<button class="btn" id="pfStartSave"' + (pf.sBusy ? ' disabled' : '') + '>Save and start</button><button class="btn ghost" id="pfStartSkip">Skip for now</button><button class="btn ghost" id="pfBack">Back</button>'
+      : pfStep === 2 && beg
+      ? '<button class="btn" id="pfStartNext">Next: your starting point</button><button class="btn ghost" id="pfBack">Back</button>'
       : '<button class="btn" id="pfSave">Save and start</button><button class="btn ghost" id="pfBack">Back</button>';
     h += '<p class="ag-err" id="pfErr" role="alert"' + (pf.err ? '' : ' hidden') + '>' + esc(pf.err) + '</p>' +
       '<div class="ag-acts">' + acts + '</div>';
@@ -12836,8 +12927,9 @@
     var before = {};
     PF_KEYS.forEach(function (k) { before[k] = store[k] === undefined ? undefined : JSON.parse(JSON.stringify(store[k])); });
     var td = store.days[TODAY];
-    var todayWas = td ? { goal: td.goal ? JSON.parse(JSON.stringify(td.goal)) : undefined, bw: td.bw, bf: td.bf, bfBy: td.bfBy }
-                      : { goal: undefined, bw: undefined, bf: undefined, bfBy: undefined };
+    var todayWas = td ? { goal: td.goal ? JSON.parse(JSON.stringify(td.goal)) : undefined, bw: td.bw, bf: td.bf, bfBy: td.bfBy,
+                          waist: td.waist, prog: td.prog ? JSON.parse(JSON.stringify(td.prog)) : undefined }
+                      : { goal: undefined, bw: undefined, bf: undefined, bfBy: undefined, waist: undefined, prog: undefined };
 
     var pr = profile();
     var name = pf.name.trim().slice(0, 40);
@@ -12864,6 +12956,7 @@
       if (bfv !== null) {
         var bd = day(TODAY);
         bd.bf = Math.round(bfv * 10) / 10; bd.bfBy = pf.bfBy || "typed";
+        if (pf.bfBy === "tape" && pf.tapeCm) bd.waist = pf.tapeCm;
         delete pr.bfOff;
         touch(TODAY);
       } else if (pf.bf0) pr.bfOff = true;
@@ -12916,6 +13009,15 @@
     if (pf.bPlan) store.bwPlan = pf.bPlan;
     // Beginner's training plan (b114): its splits, its week, its sets.
     var gpBefore = pf.gUse ? gpApply(pfGpAns()) : null;
+    // Your starting point (b120): today's check-in, from the photo and the
+    // weight, as the Progress tab's own would be. Nothing to keep, no check-in.
+    var startPhoto = pf.sTake ? pf.sPhoto || "" : "", started = false, oldStartPhoto = null;
+    if (pfMode === "setup" && pf.sTake && (startPhoto || dayBw(TODAY) !== null)) {
+      var sd = day(TODAY), sp = sd.prog ? JSON.parse(JSON.stringify(sd.prog)) : { at: Date.now() };
+      if (startPhoto) { oldStartPhoto = sp.photo || null; sp.photo = startPhoto; if (oldStartPhoto) binPhoto(oldStartPhoto); }
+      sd.prog = sp; touch(TODAY); started = true;
+    }
+    var remPick = pfMode === "setup" && pf.sTake && shellHas("LocalNotifications") && (pf.remProg === "14" || pf.remProg === "28") ? Number(pf.remProg) : 0;
 
     var ok = save(), then = pfThen, mode = pfMode;
     closeProfile();
@@ -12924,13 +13026,21 @@
     if (minor) { askAge(newDob); return; }
     render();
     // A save that didn't happen says so on the save bar; no ✓ beside it.
-    if (ok) offerUndo(mode === "setup" ? (gpBefore ? "You’re all set · your numbers and your plan are in" : isBeginner() ? "You’re all set · your numbers are in" : "You’re all set · your goals are in") : "Saved your profile and goals", function () {
+    var allIn = gpBefore && started ? "your numbers, your plan and your starting point are in"
+      : gpBefore ? "your numbers and your plan are in" : started ? "your numbers and your starting point are in"
+      : isBeginner() ? "your numbers are in" : "your goals are in";
+    if (ok) offerUndo(mode === "setup" ? "You’re all set · " + allIn : "Saved your profile and goals", function () {
       if (gpBefore) gpRestore(gpBefore);
       PF_KEYS.forEach(function (k) { if (before[k] === undefined) delete store[k]; else store[k] = before[k]; });
       var dd = day(TODAY);
-      ["goal", "bw", "bf", "bfBy"].forEach(function (f) { if (todayWas[f] === undefined) delete dd[f]; else dd[f] = todayWas[f]; });
+      ["goal", "bw", "bf", "bfBy", "waist", "prog"].forEach(function (f) { if (todayWas[f] === undefined) delete dd[f]; else dd[f] = todayWas[f]; });
+      if (startPhoto) binPhoto(startPhoto);
+      if (oldStartPhoto) unbinPhoto(oldStartPhoto);
+      if (remPick && store.remind && store.remind.prog) { store.remind.prog.on = false; remSync(); }
       save(); render();
     });
+    // The check-in reminder asks iOS first, after the bar says it's all in.
+    if (ok && remPick) remTurnProg(remPick);
     if (then) then();
   }
   // From the profile: a birth date under 18, said back on the age check.
@@ -12944,6 +13054,10 @@
 
   profGate.addEventListener("input", pfTyped);
   profGate.addEventListener("change", pfTyped);
+  profGate.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && (t.id === "pfSCam" || t.id === "pfSLib") && t.files && t.files[0]) pfStartPhoto(t.files[0]);
+  });
   function pfTyped(e) {
     var k = e.target.getAttribute && e.target.getAttribute("data-pf");
     if (!k || !pf || pf[k] === e.target.value) return;
@@ -13030,13 +13144,20 @@
       pfStep = 4; pf.err = ""; pf.gOpen = -1; pf.gI = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfGpAgain") { pfStep = 3; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return; }
-    if (b.id === "pfNoPlan") { var ne = pfBegApply(); if (ne) { pfSay(ne); return; } pf.gUse = false; pfSave(); return; }
+    if (b.id === "pfNoPlan") { var ne = pfBegApply(); if (ne) { pfSay(ne); return; } pf.gUse = false; pfStartGo(3); return; }
     if (b.id === "pfPlanUse") {
       if (pfMode === "plan") { pfPlanUse(); return; }
       var ue = pfBegApply();
       if (ue) { pfSay(ue); return; }
-      pf.gUse = true; pfSave(); return;
+      pf.gUse = true; pfStartGo(4); return;
     }
+    if (b.id === "pfStartNext") { var se = pfBegApply(); if (se) { pfSay(se); return; } pf.gUse = false; pfStartGo(2); return; }
+    if (b.id === "pfStartSave") { pfStartSave(); return; }
+    if (b.id === "pfStartSkip") { if (pf.sBusy) return; pf.sTake = false; pf.remProg = "off"; pfSave(); return; }
+    if (b.id === "pfSShoot" || b.id === "pfSSwap") { document.getElementById("pfSCam").click(); return; }
+    if (b.id === "pfSPick") { document.getElementById("pfSLib").click(); return; }
+    if (b.id === "pfSDrop") { if (pf.sShown) URL.revokeObjectURL(pf.sShown); pf.sShown = pf.sBlob = null; drawProfile(); return; }
+    if (ds.pfrem) { pf.remProg = ds.pfrem; drawProfile(); return; }
     if (ds.pfbsafe) {
       pf.bWeeks = ds.pfbsafe; drawProfile();
       var wb = document.getElementById("pfBWeeks"); if (wb) wb.focus({ preventScroll: true });
@@ -13061,6 +13182,8 @@
       var v = b.id === "pfTapeUse" ? pfTape().v : pf.bfLook;
       if (!v) return;
       pf.bf = String(v); pf.bfBy = b.id === "pfTapeUse" ? "tape" : "look"; pf.bfOpen = false;
+      // The waist goes with a tape reading (b120): Progress shows how it moves.
+      pf.tapeCm = b.id === "pfTapeUse" && num1(pf.tapeW) > 0 ? Math.round(num1(pf.tapeW) * (pf.unit === "kg" ? 1 : 2.54) * 10) / 10 : null;
       drawProfile(); pfBfBack(); return;
     }
     if (ds.pfkind) {
@@ -13083,7 +13206,7 @@
     }
     if (b.id === "pfBack") {
       if (pfMode === "plan" && pfStep === 3) { closeProfile(); return; }
-      pfStep = pfStep >= 3 ? pfStep - 1 : 1; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
+      pfStep = pfStep === 5 ? pf.sFrom : pfStep >= 3 ? pfStep - 1 : 1; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfSkip") { pfSkip(); return; }
     if (b.id === "pfHsGo") {
@@ -18961,6 +19084,54 @@
     render();
   }
 
+  // A Beginner's Progress card (b120). Why the scale jumps, behind an i: the
+  // thing that makes people starting out give up.
+  function pgWhyHtml() {
+    var kg = bwUnit() === "kg";
+    return '<div class="beg-why" id="pgWhy">' +
+      '<p>Your weight can move ' + (kg ? "0.5–2 kg" : "1–4 lb") + ' from one morning to the next with no change in fat. Usually it’s water:</p>' +
+      '<ul class="sp-why">' +
+        '<li><b>Salty food</b> holds water for a day or two.</li>' +
+        '<li><b>Carbs:</b> each gram your muscles store holds about 3 grams of water.</li>' +
+        '<li><b>Food still in you,</b> a hard leg day, poor sleep, or the time of the month.</li>' +
+      '</ul>' +
+      '<p>So the app shows your <b>trend</b>, an average that smooths those out. Weigh in the same way each time (morning, after the bathroom, before eating) and judge by the trend over 2–3 weeks.</p></div>';
+  }
+  // Progress beyond the scale (b120): the lifts done most since the first
+  // check-in, from their first time since then to the latest, counted as
+  // Your lifts counts them (five pounds a rep); and the waist from the tape.
+  function progBeyond(first) {
+    var out = [], tally = {};
+    Object.keys(store.days).filter(function (k) { return k >= first && k <= TODAY; }).forEach(function (k) {
+      (store.days[k].lifts || []).forEach(function (l) { if (topSet(l.sets || [])) tally[l.movement] = (tally[l.movement] || 0) + 1; });
+    });
+    Object.keys(tally).filter(function (mv) { return tally[mv] >= 2; }).map(function (mv) {
+      var sess = liftSessions(mv, histScope(mv, "")).filter(function (x) { return x.key >= first; });
+      if (sess.length < 2) return null;
+      var m = histMeasure(sess);
+      if (m.byReps) return null;
+      return { mv: mv, n: sess.length, d: Math.round(m.v(sess[sess.length - 1].best) - m.v(sess[0].best)) };
+    }).filter(Boolean).sort(function (a, b) { return b.n - a.n || b.d - a.d || a.mv.localeCompare(b.mv); }).slice(0, 2).forEach(function (x) {
+      out.push({ v: (x.d > 0 ? "+" : x.d < 0 ? "−" : "") + Math.abs(x.d), k: "lb · " + x.mv, d: x.d, lift: true });
+    });
+    var ws = Object.keys(store.days).filter(function (k) { return typeof store.days[k].waist === "number"; }).sort();
+    if (ws.length >= 2) {
+      var cm = store.days[ws[ws.length - 1]].waist - store.days[ws[0]].waist, kgU = bwUnit() === "kg";
+      var v = Math.round((kgU ? cm : cm / 2.54) * 10) / 10;
+      out.push({ v: (v > 0 ? "+" : v < 0 ? "−" : "") + String(Math.abs(v)), k: (kgU ? "cm" : "in") + " waist", d: v, waist: true });
+    }
+    return out;
+  }
+  // One line under them, information only: said only when it's good news.
+  function progBeyondSay(moved, more) {
+    var strong = more.some(function (t) { return t.lift && t.d > 0; });
+    var smaller = more.some(function (t) { return t.waist && t.d < 0; });
+    if (!strong && !smaller) return "";
+    var scale = moved === null ? "" : 'The scale moved <b>' + bwShow(Math.abs(moved)) + ' ' + bwUnit() + '</b>. ';
+    return '<p class="pg-beyond">' + scale + (strong && smaller
+      ? (scale ? "You also got" : "You got") + " stronger and smaller, which is what building muscle while losing fat looks like."
+      : strong ? (scale ? "You also got stronger." : "You got stronger.") : (scale ? "Your waist also got smaller." : "Your waist got smaller.")) + '</p>';
+  }
   function renderProgress() {
     var all = progKeys(), year = progKeys(progYear), s = bwSeries();
     var MONTHS = ["January", "February", "March", "April", "May", "June",
@@ -18981,13 +19152,20 @@
       var t0 = trendAt(first, s), t1 = s.length ? s[s.length - 1] : null;
       var moved = t0 && t1 && t1.k > t0.k ? t1.t - t0.t : null;
       var span = Math.round((parseYmd(TODAY) - parseYmd(first)) / 864e5);
-      top = '<section class="pg-card" id="pgSince"><span class="eyebrow">Since your first check-in · ' + esc(shortDate(first)) +
-          (first.slice(0, 4) !== TODAY.slice(0, 4) ? ", " + first.slice(0, 4) : "") + '</span>' +
+      var beg = isBeginner(), more = beg ? progBeyond(first) : [];
+      var eb = '<span class="eyebrow">Since your first check-in · ' + esc(shortDate(first)) +
+          (first.slice(0, 4) !== TODAY.slice(0, 4) ? ", " + first.slice(0, 4) : "") + '</span>';
+      top = '<section class="pg-card" id="pgSince">' +
+        (beg ? '<div class="pg-since-h">' + eb + gpWhyBtn("pgWhyI", pgWhy, "Why the scale jumps") + '</div>' : eb) +
+        (beg && pgWhy ? pgWhyHtml() : '') +
         '<div class="pg-tiles">' +
           '<div><b>' + (moved === null ? "—" : signedBw(moved)) + '</b><span>' + bwUnit() + ' on the trend</span></div>' +
           '<div><b>' + span + '</b><span>' + (span === 1 ? "day" : "days") + '</span></div>' +
           '<div><b>' + ph.length + '</b><span>' + (ph.length === 1 ? "photo" : "photos") + '</span></div>' +
         '</div>' +
+        (more.length ? '<div class="pg-tiles" id="pgBeyond">' + more.map(function (t) {
+          return '<div><b>' + esc(t.v) + '</b><span>' + esc(t.k) + '</span></div>';
+        }).join("") + '</div>' + progBeyondSay(moved, more) : '') +
         (ph.length >= 2 ? '<button class="btn ghost" id="pgFirstLast">Compare first and latest</button>' : '') +
       '</section>';
     }
@@ -19026,6 +19204,11 @@
     document.getElementById("pgNew").addEventListener("click", newCheckin);
     document.getElementById("pgPrevYear").addEventListener("click", function () { progYear--; render(); });
     document.getElementById("pgNextYear").addEventListener("click", function () { progYear++; render(); });
+    var pwi = document.getElementById("pgWhyI");
+    if (pwi) pwi.addEventListener("click", function () {
+      pgWhy = !pgWhy; render();
+      var again = document.getElementById("pgWhyI"); if (again) again.focus({ preventScroll: true });
+    });
     var fl = document.getElementById("pgFirstLast");
     if (fl) fl.addEventListener("click", function () {
       var ph = progPhotoKeys();
@@ -20623,16 +20806,19 @@
   // comes on a day with nothing in it. Somebody who stops opening the app
   // hears nothing more after two weeks, which is right: no nagging. The ids
   // are the reminder's kind and the day's number, so a day never has two.
-  var REM_DAYS = 14, REM_FOOD = 7100000, REM_BW = 7200000, REM_END = 7300000;
+  // From b120 a third: a check-in, every 2 or 4 weeks from the last one,
+  // the morning it's due and only then. Missed, it waits for the next check-in.
+  var REM_DAYS = 14, REM_FOOD = 7100000, REM_BW = 7200000, REM_PROG = 7250000, REM_END = 7300000, REM_PROG_AT = "08:00";
   var REM_FOOD_TIMES = ["18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00"];
   var REM_BW_TIMES = ["05:00", "05:30", "06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00"];
   var remOk = shellHas("LocalNotifications");
   var remBusy = false, remAgain = false, remTimer = null;
   function rem() {
-    var r = store.remind || {}, f = r.food || {}, w = r.bw || {};
+    var r = store.remind || {}, f = r.food || {}, w = r.bw || {}, g = r.prog || {};
     return {
       food: { on: !!f.on, at: REM_FOOD_TIMES.indexOf(f.at) > -1 ? f.at : "20:00" },
-      bw: { on: !!w.on, at: REM_BW_TIMES.indexOf(w.at) > -1 ? w.at : "07:00", every: w.every === "week" ? "week" : "day" }
+      bw: { on: !!w.on, at: REM_BW_TIMES.indexOf(w.at) > -1 ? w.at : "07:00", every: w.every === "week" ? "week" : "day" },
+      prog: { on: !!g.on, every: g.every === 28 ? 28 : 14, from: typeof g.from === "string" ? g.from : TODAY }
     };
   }
   function remTime(hm) {
@@ -20646,9 +20832,15 @@
   }
   function remDayNo(key) { return Math.round((parseYmd(key) - parseYmd("2020-01-01")) / 864e5); }
   function remWeekly() { return WEEK_DAYS[weekStartsOn()] + "s"; }
+  // The day the next check-in is due: so many days after the last one, or
+  // after the reminder was turned on if there's none yet.
+  function remProgDue() {
+    var r = rem(), last = progKeys()[0];
+    return addDays(last || r.prog.from, r.prog.every);
+  }
   // What should be booked now: one of each a day it applies to, from today.
   function remWanted() {
-    var r = rem(), out = [], now = Date.now();
+    var r = rem(), out = [], now = Date.now(), due = r.prog.on ? remProgDue() : "";
     for (var i = 0; i < REM_DAYS; i++) {
       var dt = parseYmd(TODAY);
       dt.setDate(dt.getDate() + i);
@@ -20662,6 +20854,13 @@
         out.push({ id: REM_BW + n, title: "Time to weigh in",
           body: "Before breakfast is best. Log it on the Log tab and the trend line does the rest.", sound: "default", schedule: { at: at } });
       }
+    }
+    // The check-in is booked as far ahead as it falls (up to 4 weeks), so
+    // it's there from the check-in that starts the count.
+    var pd = store.days[due], pat;
+    if (due && due >= TODAY && due <= addDays(TODAY, 28) && !(pd && pd.prog) && (pat = remAt(due, REM_PROG_AT)).getTime() > now) {
+      out.push({ id: REM_PROG + remDayNo(due), title: "Time for a check-in",
+        body: (r.prog.every === 28 ? "Four" : "Two") + " weeks since your last one. Same spot, same light, and your weight.", sound: "default", schedule: { at: pat } });
     }
     return out;
   }
@@ -20692,12 +20891,13 @@
   function remSoon() {
     if (!remOk) return;
     var r = rem();
-    if (!r.food.on && !r.bw.on) return;
+    if (!r.food.on && !r.bw.on && !r.prog.on) return;
     clearTimeout(remTimer);
     remTimer = setTimeout(remSync, 1200);
   }
   function remSays(kind) {
     var r = rem();
+    if (kind === "prog") return "Check-in reminder on · every " + (r.prog.every === 28 ? "4" : "2") + " weeks, the morning one is due";
     return kind === "food"
       ? "Reminder on · " + remTime(r.food.at) + " on a day with no food logged"
       : "Weigh-in reminder on · " + remTime(r.bw.at) + (r.bw.every === "week" ? " on " + remWeekly() : " every morning");
@@ -20727,6 +20927,33 @@
       notify("Couldn’t set the reminder");
     });
   }
+  // The check-in reminder (b120): Off, every 2 weeks or every 4 weeks. On
+  // asks iOS first, as the others do; refused, it stays off and says where.
+  function remTurnProg(every) {
+    var r = store.remind || (store.remind = {});
+    var k = r.prog || (r.prog = {});
+    if (!every) {
+      if (!k.on) return;
+      k.on = false;
+      save(); drawSettings(); remSync();
+      notify("Check-in reminder off");
+      return;
+    }
+    alertNative("requestPermissions").then(function (res) {
+      if (res && res.display === "granted") {
+        if (!k.on) k.from = TODAY;
+        k.on = true; k.every = every;
+        save(); drawSettings(); remSync();
+        notify(remSays("prog"));
+      } else {
+        drawSettings();
+        notify("Notifications are off for MNTL D&T, so reminders can’t show · turn them on in iPhone Settings");
+      }
+    }, function (e) {
+      lastError = "reminders: " + (e && e.message ? e.message : String(e));
+      notify("Couldn’t set the reminder");
+    });
+  }
   function drawRemSettings() {
     var g = document.getElementById("setRem");
     g.hidden = !remOk;
@@ -20742,6 +20969,10 @@
     }
     document.getElementById("setRemFood").innerHTML = seg("data-rem-food", r.food.on);
     document.getElementById("setRemBw").innerHTML = seg("data-rem-bw", r.bw.on);
+    var pv = r.prog.on ? String(r.prog.every) : "off";
+    document.getElementById("setRemProg").innerHTML = [["off", "Off"], ["14", "2 weeks"], ["28", "4 weeks"]].map(function (o) {
+      return '<button data-rem-prog="' + o[0] + '" aria-pressed="' + (o[0] === pv) + '">' + o[1] + '</button>';
+    }).join("");
     document.getElementById("setRemFoodAt").innerHTML = opts(REM_FOOD_TIMES, r.food.at);
     document.getElementById("setRemBwAt").innerHTML = opts(REM_BW_TIMES, r.bw.at);
     document.getElementById("setRemBwEvery").innerHTML =
@@ -20750,7 +20981,7 @@
     document.getElementById("setRemFoodMore").style.display = r.food.on ? "" : "none";
     document.getElementById("setRemBwMore").style.display = r.bw.on ? "" : "none";
     document.getElementById("setRemHint").textContent =
-      "A notification on this iPhone, one of each a day at most. The evening one comes only on a day with no food in it, and the weigh-in only before a weight is logged. Nothing is sent anywhere.";
+      "A notification on this iPhone, one of each a day at most. The evening one comes only on a day with no food in it, the weigh-in only before a weight is logged, and a check-in only the morning one is due. Nothing is sent anywhere.";
   }
   function remPick(kind, field, value) {
     var r = store.remind || (store.remind = {});
@@ -21055,6 +21286,13 @@
         save();
       }
       drawSettings();
+      return;
+    }
+    var rpb = e.target.closest("[data-rem-prog]");
+    if (rpb) {
+      var rpv = rpb.dataset.remProg, cur = rem().prog;
+      if (rpv === "off") remTurnProg(0);
+      else if (!cur.on || cur.every !== Number(rpv)) remTurnProg(Number(rpv));
       return;
     }
     var rmb = e.target.closest("[data-rem-food], [data-rem-bw]");
