@@ -793,10 +793,12 @@ with sync_playwright() as pw:
     p.click('.tabs button[data-tab="log"]'); p.wait_for_timeout(600)
     check("log: 12 months render", p.eval_on_selector_all(".month","e=>e.length")==12)
     check("log: today ringed", p.eval_on_selector_all(".cal-cell.is-today","e=>e.length")==1)
-    check("log: stats row", p.eval_on_selector_all(".yearstats b","e=>e.length")==4,
+    # A log this new is in its first week (b121): two tiles, and a line that
+    # the rest fill in. Every tile past the first week: tests/beginner.py, days.
+    check("log: stats row, a first week's two", p.eval_on_selector_all(".yearstats b","e=>e.length")==2,
           " | ".join(p.eval_on_selector_all(".yearstats div","e=>e.map(x=>x.textContent)")))
-    check("log: the year knows how long you trained",
-          "Avg session" in " ".join(p.eval_on_selector_all(".yearstats span","e=>e.map(x=>x.textContent)")))
+    check("log: the year says how long you trained comes after the first week",
+          "average session" in (p.text_content(".yc-quiet") or ""), p.text_content(".yc-quiet") or "")
     yr0=p.text_content(".yearnav .y")
     p.click("#nextYear"); p.wait_for_timeout(500)
     check("log: year nav", p.text_content(".yearnav .y")!=yr0)
@@ -889,9 +891,9 @@ with sync_playwright() as pw:
           "checklist done" in p.eval_on_selector(".cal-cell.supps-all","e=>e.title"),
           p.eval_on_selector(".cal-cell.supps-all","e=>e.title"))
     tiles=p.eval_on_selector_all(".yearstats div","e=>e.map(x=>x.textContent)")
-    check("checklist: the year gains two tiles, keeping the grid even",
-          len(tiles)==6 and any("Checklist days" in t for t in tiles)
-          and any("Best run" in t for t in tiles), " | ".join(tiles))
+    check("checklist: in a first week its days take the second tile, best run fills in after",
+          len(tiles)==2 and any("Checklist day" in t for t in tiles)
+          and "best run" in (p.text_content(".yc-quiet") or ""), " | ".join(tiles))
     check("checklist: the legend explains the mark",
           any("Checklist done" in x for x in
               p.eval_on_selector_all(".legend span","e=>e.map(y=>y.textContent)")))
