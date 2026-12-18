@@ -413,7 +413,7 @@ with sync_playwright() as pw:
     check("saved: a plan kept as Plan it keeps one (b111)", plan.get("from") == T and plan.get("by") == by and plan.get("start") == 206
           and plan.get("goal") == 200 and plan.get("cal") == need and s.get("bwGoal") == 200, plan)
     check("saved: today's weigh-in", s["days"][T].get("bw") == 206)
-    check("saved, and it says so, with Undo", not shown(p, "#profGate") and bar(p) == "You’re all set · your numbers, your plan and your starting point are in", bar(p))
+    check("saved, and it says so, with Undo", not shown(p, "#profGate") and bar(p) == "You’re all set · everything’s in", bar(p))
     days = (s.get("routine") or {}).get("days") or []
     ids = [d["id"] for d in days]
     check("the plan's workouts are the splits now", [d["name"].split(" · ")[0] for d in days] == ["Lower A", "Upper", "Lower B", "Full"], [d["name"] for d in days])
@@ -972,9 +972,17 @@ with sync_playwright() as pw:
         check("Health: it says so", "4,300 steps a day" in bar(p), bar(p))
         contrast(p, "#profCard *", "Your numbers with Apple Health, light")
         p.click('[data-pfbwt="lose"]'); p.click('[data-pfbpace="1"]'); p.click('[data-pfbgym="0"]'); p.wait_for_timeout(150)
-        check("no gym days: Next goes to Your starting point", text(p, "#pfStartNext").lower() == "next: your starting point")
-        p.click("#pfStartNext"); p.wait_for_timeout(300)
-        check("no gym days: it's step 4 of 4", text(p, "#profTitle") == "Your starting point" and "4 OF 4" in text(p, "#profCard .ag-k").upper(), text(p, "#profCard .ag-k"))
+        check("no gym days: Next goes to the cardio questions (b122)", text(p, "#pfCardioGo").lower() == "next: your cardio")
+        p.click("#pfCardioGo"); p.wait_for_timeout(300)
+        check("no gym days: Your cardio, step 4 of 5", text(p, "#profTitle") == "Your cardio" and "4 OF 5" in text(p, "#profCard .ag-k").upper()
+              and shown(p, '[data-pfccount="min"]'), text(p, "#profCard .ag-k"))
+        p.click("#pfCardioNext"); p.wait_for_timeout(150)
+        check("Next without an answer: says so, and stays", "count your cardio in" in text(p, "#pfErr") and text(p, "#profTitle") == "Your cardio", text(p, "#pfErr"))
+        p.click('[data-pfccount="min"]'); p.click('[data-pfclike="Walking"]'); p.wait_for_timeout(120)
+        check("no gym days: no After workouts question, every day is a rest day", not shown(p, "[data-pfcwhen]"))
+        targets(p, "#profCard button", "Your cardio, no gym days")
+        p.click("#pfCardioNext"); p.wait_for_timeout(300)
+        check("then Your starting point, 5 of 5", text(p, "#profTitle") == "Your starting point" and "5 OF 5" in text(p, "#profCard .ag-k").upper(), text(p, "#profCard .ag-k"))
         check("the iPhone app asks about a check-in reminder, Off to start", shown(p, "[data-pfrem]")
               and p.get_attribute('[data-pfrem="off"]', "aria-pressed") == "true")
         check("an app without the photo plugin says photos come later", "Photos come with the next update" in text(p, "#profCard"))
@@ -982,6 +990,8 @@ with sync_playwright() as pw:
         p.click('[data-pfrem="14"]'); p.wait_for_timeout(100)
         p.click("#pfStartSave"); p.wait_for_timeout(800)
         rp = (hsaved().get("remind") or {}).get("prog") or {}
+        cpl = hsaved().get("cardioPlan") or {}
+        check("no gym days: the cardio answers are kept", cpl.get("count") == "min" and cpl.get("likes") == ["Walking"] and cpl.get("when") == "rest", cpl)
         check("Every 2 weeks: on, from today, asked of iOS first", rp == {"on": True, "every": 14, "from": T}
               and ("LocalNotifications", "requestPermissions") in HS["calls"], rp)
         due = (TODAY + datetime.timedelta(days=14)).isoformat()
@@ -1159,14 +1169,118 @@ with sync_playwright() as pw:
     say = text(p, "#pfBegSay")
     check("too little room: the most that's safe, with a button, and why", shown(p, "[data-pfbsafelose]")
           and "The most that’s safe in 4 weeks." in say and "Gym days or a more active day raise what you burn." in say, say)
+    check("and what 2 gym days a week would make room for, with a button (b122)", "With 2 gym days a week" in say and "lb a week" in say
+          and shown(p, '#pfBegSay [data-pfbgym="2"]'), say)
+    targets(p, "#pfBegSay button", "Train 2 days a week")
     targets(p, "#pfBegSay button", "the most that's safe")
     most = p.get_attribute("[data-pfbsafelose]", "data-pfbsafelose")
     p.click("[data-pfbsafelose]"); p.wait_for_timeout(150)
     check("tapping it fills in that amount, and it's safe", p.input_value("#pfBLose") == most and "About 1,200 kcal a day" in text(p, "#pfBegSay"),
           (most, text(p, "#pfBegSay")))
-    p.click("#pfStartNext"); p.wait_for_timeout(300)
+    p.click("#pfCardioGo"); p.wait_for_timeout(300)
+    p.click('[data-pfccount="none"]'); p.wait_for_timeout(150)
+    if shown(p, "[data-pfcnone]"): p.click('[data-pfcnone="slower"]'); p.wait_for_timeout(100)
+    p.click("#pfCardioNext"); p.wait_for_timeout(300)
     p.click("#pfStartSkip"); p.wait_for_timeout(600)
     check("and it saves", not shown(p, "#profGate") and (saved(p).get("goal") or {}).get("cal", {}).get("v") == 1200)
+    ctx.close()
+    # Ruth again: Train 2 days a week answers the gym question, and the date is checked again.
+    ctx, p = open_phone(b)
+    born(p, y="1968", m="8", dd="14")
+    p.click("#pfPickBeg"); p.wait_for_timeout(150)
+    about(p, sex="f", wt="118", ft="5", inch="1")
+    p.click("#pfNext"); p.wait_for_timeout(200)
+    p.click('[data-pfbwt="lose"]'); p.click('[data-pfbday="sit"]'); p.click('[data-pfbgym="0"]')
+    p.click('[data-pfbpace="date"]'); p.fill("#pfBLose", "8"); p.fill("#pfBWeeks", "4"); p.wait_for_timeout(150)
+    p.click('#pfBegSay [data-pfbgym="2"]'); p.wait_for_timeout(200)
+    say = text(p, "#pfBegSay")
+    check("Train 2 days a week: 2 gym days, and a safe date for all 8 lb", p.get_attribute('#pfBGymK ~ .seg [data-pfbgym="2"], .seg [data-pfbgym="2"]', "aria-pressed") == "true"
+          and shown(p, "[data-pfbsafe]") and "make it" in say.lower(), say)
+    ctx.close()
+
+    # ---- the walk-through's fixes (b122) ----
+    wplan = {"at": T, "ans": {"goal": "build", "time": "60"}, "title": "Full body, 4 days", "isNew": True,
+             "days": {"legs": [{"m": "Leg Press", "sets": 3, "reps": "8–12", "rest": "2 min"},
+                               {"m": "Leg Extension", "sets": 2, "reps": "10–15", "rest": "1–2 min"},
+                               {"m": "Cable Kickback", "sets": 1, "reps": "10–15", "rest": "1–2 min"}]}}
+    dow = (TODAY.weekday() + 1) % 7
+    wsam = dict(profile={"name": "Sam", "sex": "f", "dob": "1992-03-14", "setup": True, "mode": "beginner"},
+                moves={"back": [], "push": [], "legs": ["Leg Press", "Leg Extension", "Cable Kickback"]}, week=["legs"] * 7,
+                gymPlan=wplan, gymGoal=5, weekStart=(dow - 3) % 7)
+    ctx, p = open_phone(b, stored=fixture(**wsam))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    gg = text(p, "#gymGoal")
+    check("a plan's first week counts only its days left: 0 of 4, and says when it began", "0 of 4 workouts" in gg and "4 to go" in gg
+          and "your plan began" in gg, gg)
+    check("before starting, the hint points to Start workout, not Pick a split", "Tap Start workout" in text(p, "#view")
+          and "Pick a split above" not in text(p, "#view"))
+    p.click("#startWorkout"); p.wait_for_timeout(400)
+    s = saved(p)
+    check("Start workout puts today's planned movements on", [l["movement"] for l in s["days"][T]["lifts"]] == ["Leg Press", "Leg Extension", "Cable Kickback"],
+          [l["movement"] for l in s["days"][T]["lifts"]])
+    check("and says so, with Undo (rule 3)", bar(p) == "Started · today’s 3 movements are on", bar(p))
+    check("and the week doesn't count it until a set is logged", "0 of 4 workouts" in text(p, "#gymGoal"), text(p, "#gymGoal"))
+    rows = p.evaluate("() => [...document.querySelectorAll('article.lift')].map(a => a.querySelectorAll('.trow.is-plan').length)")
+    check("learning weeks: 2 sets of each, even one planned at 1", rows == [2, 2, 2], rows)
+    targets(p, "article.lift button", "the movements Start workout put on")
+    p.click("#undoBtn"); p.wait_for_timeout(400)
+    s = saved(p)
+    check("Undo takes them off and stops the clock", not s["days"][T]["lifts"] and not s["days"][T].get("workoutStart"))
+    ctx.close()
+    # the first week of a plan begun on the week's first day is a full week
+    ctx, p = open_phone(b, stored=fixture(**dict(wsam, weekStart=dow)))
+    p.click('[data-tab="gym"]'); p.wait_for_timeout(300)
+    check("a plan begun on the week's first day: the whole goal", "0 of 5 workouts" in text(p, "#gymGoal") and "began" not in text(p, "#gymGoal"), text(p, "#gymGoal"))
+    ctx.close()
+    # No cardio: no lap counting down a goal they didn't take on
+    ctx, p = open_phone(b, stored=fixture(**dict(wsam, cardioPlan={"count": "none", "likes": [], "when": "", "at": T, "none": ""})))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("No cardio: the line, and no lap with a goal", "None planned" in text(p, "#bcLine") and not shown(p, ".cardio-goal"))
+    ctx.close()
+    nd = dict(wsam["days"] if "days" in wsam else {})
+    nd = {T: {"food": [], "lifts": [], "updated": 1, "goal": G}}
+    no_cardio_logged = dict(wsam, cardioPlan={"count": "none", "likes": [], "when": "", "at": T, "none": ""},
+                            days={T: {"food": [], "lifts": [], "cardio": [{"id": "c1", "type": "Walking", "min": 20, "t": 1}], "updated": 1, "goal": G}})
+    ctx, p = open_phone(b, stored=fixture(**no_cardio_logged))
+    p.click('[data-tab="cardio"]'); p.wait_for_timeout(300)
+    check("No cardio, then a session logged: the lap counts it", shown(p, ".cardio-goal"))
+    ctx.close()
+    # The tour after setup: a Beginner's says what setup made
+    ctx, p = open_phone(b, stored=fixture(**dict(wsam, seen=False, days=nd)))
+    p.click('[data-tab="macros"]'); p.wait_for_timeout(300)
+    tour = text(p, "#begTour")
+    check("a Beginner's tour: where each part is, Start workout, no set-your-own target", "Where everything is" in tour and "Tap Start workout" in tour
+          and "2,000" not in tour and "whoever shared" not in tour, tour[:300])
+    contrast(p, "#begTour *", "the Beginner tour, light")
+    targets(p, "#begTour button", "the Beginner tour")
+    ctx.close()
+    pt = dict(wsam, seen=False, days=nd); pt["profile"] = {"name": "Tommy", "sex": "m", "dob": "1992-03-14", "setup": True}
+    ctx, p = open_phone(b, stored=fixture(**pt))
+    p.click('[data-tab="macros"]'); p.wait_for_timeout(300)
+    check("Pro's tour after setup: the target below, not under 2,000", "Your daily target is below" in text(p, ".welcome") and "2,000" not in text(p, ".welcome"))
+    ctx.close()
+    # Settings → You: a Beginner's answers come back, and a change works the numbers out again
+    sp = {"name": "Sam", "sex": "m", "dob": "1992-03-14", "ft": "5", "inch": "11", "setup": True, "mode": "beginner", "day": "sit", "act": "1.55",
+          "beg": {"wt": "lose", "pace": "1"}}
+    ctx, p = open_phone(b, stored=fixture(profile=sp, gymGoal=4, bwUnit="lb",
+                                           days={T: {"food": [], "lifts": [], "updated": 1, "goal": G, "bw": 206}}))
+    p.click("#setBtn"); p.wait_for_timeout(300)
+    p.click("#setProfile"); p.wait_for_timeout(300)
+    check("Settings → You: Lose and 1 lb a week answered", p.get_attribute('[data-pfbwt="lose"]', "aria-pressed") == "true"
+          and p.get_attribute('[data-pfbpace="1"]', "aria-pressed") == "true", text(p, "#pfBegSay"))
+    p.click('[data-pfbpace="0.5"]'); p.wait_for_timeout(150)
+    want = int(re.search(r"About ([\d,]+) kcal", text(p, "#pfBegSay")).group(1).replace(",", ""))
+    p.click("#pfSave"); p.wait_for_timeout(500)
+    s = saved(p)
+    check("a slower pace, saved: the calories worked out again", s["goal"]["cal"]["v"] == want and s["profile"]["beg"] == {"wt": "lose", "pace": "0.5", "gym": 4},
+          (s["goal"], want, s["profile"].get("beg")))
+    ctx.close()
+    # no gym days comes back as None, not unanswered
+    sp0 = dict(sp, beg={"wt": "same", "pace": "", "gym": 0})
+    ctx, p = open_phone(b, stored=fixture(profile=sp0, bwUnit="lb", days={T: {"food": [], "lifts": [], "updated": 1, "goal": G, "bw": 206}}))
+    p.click("#setBtn"); p.wait_for_timeout(300); p.click("#setProfile"); p.wait_for_timeout(300)
+    check("Settings → You: no gym days comes back as None", p.get_attribute('.seg [data-pfbgym="0"]', "aria-pressed") == "true"
+          and "To stay about where you are" in text(p, "#pfBegSay"), text(p, "#pfBegSay"))
     ctx.close()
 
     # ---- Progress for a Beginner (b120) ----
