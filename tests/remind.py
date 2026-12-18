@@ -141,9 +141,9 @@ with sync_playwright() as pw:
     check("app: nothing is booked until a reminder is turned on", pending(p) == [])
     check("app: and iOS is not asked", p.evaluate("()=>window.__ln.asked") == 0)
     settings(p)
-    check("app: Settings has Reminders, both off",
+    check("app: Settings has Reminders, all three off (a check-in from b120)",
           not p.evaluate("()=>document.getElementById('setRem').hidden")
-          and p.evaluate("()=>[...document.querySelectorAll('#setRem [aria-pressed=true]')].map(b=>b.textContent)") == ["Off", "Off"])
+          and p.evaluate("()=>[...document.querySelectorAll('#setRem [aria-pressed=true]')].map(b=>b.textContent)") == ["Off", "Off", "Off"])
     check("app: with them off, no times to pick",
           not p.locator("#setRemFoodAt").is_visible() and not p.locator("#setRemBwAt").is_visible())
 
