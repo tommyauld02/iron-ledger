@@ -172,6 +172,15 @@ weigh-ins, says so, saves where it came from; 5 days can't tell; no Health
 says so; the web shows none of it. Macros offers On your feet at 11,000 with
 the target it gives; Make it, Undo, Keep. 5,000 steps above a 4,300 day
 count toward a calorie goal, and the i says so; Pro doesn't count them.
+From b120 every Beginner setup goes through Your starting point (6 of 6, or 4
+of 4 with no gym days): the tips, today's weight, Back to where it came from,
+a photo picked shown and kept in IndexedDB with the check-in (never in the
+log), the bar naming the starting point; Skip for now saving no check-in. In
+the stand-in shell, now with LocalNotifications, the reminder question (Off to
+start), Every 2 weeks asking iOS and booking the morning two weeks on, and
+Settings → Reminders turning it off. Progress for a Beginner: the i on why the
+scale jumps, Bench +15 and the waist −1 in, the good-news line, a lift that
+went down shown without the line; Pro's card unchanged.
 
 **`goalplan` covers get there by a date (b111).** Pinned to Sunday
 2026-12-06, so the dates in the words are exact, with every number worked out
@@ -220,7 +229,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118) and Apple Health's day (b119) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119) and Progress (b120) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine

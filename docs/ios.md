@@ -142,7 +142,9 @@ stand-in for the plugins; the feel of them is on the list below.
   live update, not a store build. The app cannot run in the background, so
   `remSync()` books each one ahead for the next fourteen days (`REM_DAYS`), as
   one-off notifications with ids `7100000` + the day's number (food) and
-  `7200000` + it (weigh-in), and books again after every save (`remSoon()`, a
+  `7200000` + it (weigh-in), from b120 `7250000` + the day a check-in falls
+  due (the only one booked past the fourteen days, up to 28, so it's there from
+  the check-in that starts the count; `docs/progress.md`), and books again after every save (`remSoon()`, a
   moment later, so a run of sets books once), on opening and on coming back.
   Each run takes off every id in its range and books what is wanted
   (`remWanted()`): a day that already has food loses its evening reminder, and

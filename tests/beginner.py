@@ -62,7 +62,7 @@ Like tests/profile.py, this suite answers the age check itself. It checks that:
 """
 from playwright.sync_api import sync_playwright
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import os, io, re, json, math, datetime, threading, functools, sys
+import os, io, re, json, math, datetime, threading, functools, sys, struct, zlib, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = "iron-ledger-v1"
@@ -75,6 +75,16 @@ TODAY = datetime.date.today()
 T = TODAY.isoformat()
 G = {"cal": {"dir": "-", "v": 2000}, "pro": {"dir": "+", "v": 150}}
 LB_KG = 0.45359237
+
+
+def png_file(w=60, h=90):
+    # A small solid PNG to stand in for a progress photo.
+    raw = b"".join(b"\x00" + b"\x40\x90\x88" * w for _ in range(h))
+    def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+    f = tempfile.NamedTemporaryFile(suffix=".png", delete=False); f.write(data); f.close()
+    return f.name
+PHOTO = png_file()
 
 res = []
 errs = []
@@ -232,11 +242,11 @@ with sync_playwright() as pw:
     targets(p, "#profCard button", "Pro or Beginner")
     contrast(p, "#profCard *", "Pro or Beginner, light")
     p.click("#pfPickBeg"); p.wait_for_timeout(200)
-    check("Beginner: About you, 2 of 5, without How active", text(p, "#profTitle") == "About you"
-          and "SET UP · 2 OF 5" in text(p, "#profCard").upper() and not shown(p, "#pfAct") and text(p, "#pfNext").upper() == "NEXT: YOUR NUMBERS")
+    check("Beginner: About you, 2 of 6, without How active", text(p, "#profTitle") == "About you"
+          and "SET UP · 2 OF 6" in text(p, "#profCard").upper() and not shown(p, "#pfAct") and text(p, "#pfNext").upper() == "NEXT: YOUR NUMBERS")
     about(p)
     p.click("#pfNext"); p.wait_for_timeout(250)
-    check("Beginner: Your numbers, 3 of 5", text(p, "#profTitle") == "Your numbers" and "SET UP · 3 OF 5" in text(p, "#profCard").upper())
+    check("Beginner: Your numbers, 3 of 6", text(p, "#profTitle") == "Your numbers" and "SET UP · 3 OF 6" in text(p, "#profCard").upper())
     check("nothing answered: it says what to do next", "Pick what you want your weight to do" in text(p, "#pfBegSay"), text(p, "#pfBegSay"))
     p.click("#pfGymNext"); p.wait_for_timeout(200)
     check("Next before answering: said, and still here (rule 3)", "Answer each question" in text(p, "#pfErr")
@@ -284,7 +294,7 @@ with sync_playwright() as pw:
 
     # ---- the training questions (b114) ----
     p.click("#pfGymNext"); p.wait_for_timeout(250)
-    check("then the training questions, 4 of 5", text(p, "#profTitle") == "Let’s build your plan" and "SET UP · 4 OF 5" in text(p, "#profCard").upper())
+    check("then the training questions, 4 of 6", text(p, "#profTitle") == "Let’s build your plan" and "SET UP · 4 OF 6" in text(p, "#profCard").upper())
     check("days come first, and the gym days already given are answered", p.evaluate(
           "() => document.querySelector('#profCard [data-pfgdays]').compareDocumentPosition(document.querySelector('#profCard [data-pfgtime]')) & 4") > 0
           and p.get_attribute('[data-pfgdays="4"]', "aria-pressed") == "true")
@@ -339,7 +349,7 @@ with sync_playwright() as pw:
     # ---- Your plan ----
     p.click("#pfPlanNext"); p.wait_for_timeout(250)
     card = text(p, "#profCard")
-    check("Your plan, 5 of 5: named for what they asked", text(p, "#profTitle") == "Lower body & glutes, 4 days" and "SET UP · 5 OF 5" in card.upper(), text(p, "#profTitle"))
+    check("Your plan, 5 of 6: named for what they asked", text(p, "#profTitle") == "Lower body & glutes, 4 days" and "SET UP · 5 OF 6" in card.upper(), text(p, "#profTitle"))
     check("the week: 4 workouts and 3 rest days", p.evaluate("() => document.querySelectorAll('#profCard .wp-week [data-gpday]').length") == 4
           and p.evaluate("() => document.querySelectorAll('#profCard .wp-week .wp-row.is-rest').length") == 3)
     p.click('[data-gpday="0"]'); p.wait_for_timeout(100)
@@ -361,9 +371,35 @@ with sync_playwright() as pw:
           and p.get_attribute('[data-pfgfocus="lower"]', "aria-pressed") == "true")
     p.click("#pfPlanNext"); p.wait_for_timeout(200)
 
-    # ---- Use this plan ----
-    p.click("#pfPlanUse"); p.wait_for_timeout(500)
+    # ---- Use this plan, then Your starting point (b120) ----
+    check("Use this plan says there's a step after it", "next" in text(p, "#pfPlanUse").lower(), text(p, "#pfPlanUse"))
+    p.click("#pfPlanUse"); p.wait_for_timeout(400)
+    check("Your starting point: the last step, 6 of 6", text(p, "#profTitle") == "Your starting point" and "6 OF 6" in text(p, "#profCard .ag-k").upper(),
+          (text(p, "#profTitle"), text(p, "#profCard .ag-k")))
+    check("nothing is saved yet", not (saved(p).get("profile") or {}).get("setup"))
+    card = text(p, "#profCard")
+    check("Your starting point: the four photo tips", all(t in card for t in ["Same spot, same light", "Morning, before you eat", "Same pose and clothes", "Same phone height"]), card[:600])
+    check("Your starting point: only you see it, on this phone", "Only you see it; photos stay on this phone." in card)
+    check("Your starting point: today's weight, the one from About you", p.input_value("#pfSWt") == "206")
+    check("the web has no reminder question (iPhone app only)", not shown(p, "[data-pfrem]"))
+    targets(p, "#profCard button", "Your starting point")
+    fields16(p, "#profCard", "Your starting point")
+    contrast(p, "#profCard *", "Your starting point, light")
+    no_sideways(p, "Your starting point")
+    p.click("#pfBack"); p.wait_for_timeout(200)
+    check("Back from it goes to Your plan", text(p, "#profTitle") == "Lower body & glutes, 4 days", text(p, "#profTitle"))
+    p.click("#pfPlanUse"); p.wait_for_timeout(300)
+    p.set_input_files("#pfSLib", PHOTO); p.wait_for_timeout(900)
+    check("the photo picked shows, with Change photo and Take it off", shown(p, "#profCard img.pg-photo") and shown(p, "#pfSSwap") and shown(p, "#pfSDrop"))
+    targets(p, "#profCard button", "Your starting point with a photo")
+    p.click("#pfStartSave"); p.wait_for_timeout(900)
     s = saved(p)
+    sp = s["days"][T].get("prog") or {}
+    check("Save and start: today's check-in, with the photo, kept beside the log", bool(sp.get("photo")) and s["days"][T].get("bw") == 206
+          and "data:" not in json.dumps(s), sp)
+    check("the photo is really kept on the phone", p.evaluate("""id => new Promise(ok => { const r = indexedDB.open('mntl-dt-photos', 1);
+      r.onsuccess = () => { const g = r.result.transaction('photos').objectStore('photos').get(id); g.onsuccess = () => ok(!!g.result); g.onerror = () => ok(false); };
+      r.onerror = () => ok(false); })""", sp.get("photo") or ""))
     pr = s.get("profile") or {}
     check("saved: Beginner, the day and its activity level", pr.get("mode") == "beginner" and pr.get("day") == "sit" and pr.get("act") == "1.55", pr)
     check("saved: the target from today, protein at least", (s.get("goal") or {}).get("cal") == {"dir": "-", "v": need}
@@ -377,7 +413,7 @@ with sync_playwright() as pw:
     check("saved: a plan kept as Plan it keeps one (b111)", plan.get("from") == T and plan.get("by") == by and plan.get("start") == 206
           and plan.get("goal") == 200 and plan.get("cal") == need and s.get("bwGoal") == 200, plan)
     check("saved: today's weigh-in", s["days"][T].get("bw") == 206)
-    check("saved, and it says so, with Undo", not shown(p, "#profGate") and bar(p) == "You’re all set · your numbers and your plan are in", bar(p))
+    check("saved, and it says so, with Undo", not shown(p, "#profGate") and bar(p) == "You’re all set · your numbers, your plan and your starting point are in", bar(p))
     days = (s.get("routine") or {}).get("days") or []
     ids = [d["id"] for d in days]
     check("the plan's workouts are the splits now", [d["name"].split(" · ")[0] for d in days] == ["Lower A", "Upper", "Lower B", "Full"], [d["name"] for d in days])
@@ -878,6 +914,7 @@ with sync_playwright() as pw:
 
     # ---- your day from Apple Health (b119) ----
     HS = {"days": {}, "fail": None, "calls": []}
+    LN = {"booked": []}
     PREFS = {}
     def hbridge(plugin, method, opts):
         HS["calls"].append((plugin, method))
@@ -887,6 +924,14 @@ with sync_playwright() as pw:
             if method == "set": PREFS[k] = opts.get("value", ""); return {}
             if method == "remove": PREFS.pop(k, None); return {}
             return {"error": "?"}
+        if plugin == "LocalNotifications":
+            if method == "requestPermissions": return {"display": "granted"}
+            if method == "getPending": return {"notifications": [{"id": x["id"]} for x in LN["booked"]]}
+            if method == "cancel":
+                gone = set(x["id"] for x in opts.get("notifications", []))
+                LN["booked"] = [x for x in LN["booked"] if x["id"] not in gone]; return {}
+            if method == "schedule": LN["booked"].extend(opts.get("notifications", [])); return {}
+            return {}
         if plugin not in ("HealthSteps", "HealthWeight"): return {"error": "no such plugin"}
         if method == "status": return {"available": True, "asked": False}
         if method == "connect": return {"error": HS["fail"]} if HS["fail"] else {"asked": True}
@@ -895,14 +940,14 @@ with sync_playwright() as pw:
             return {"days": {k: v for k, v in src.items() if opts["from"] <= k <= opts["to"]}}
         return {"error": "?"}
     HSHELL = """(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios',
-      isPluginAvailable: (n) => ['Preferences', 'HealthSteps', 'HealthWeight'].includes(n),
+      isPluginAvailable: (n) => ['Preferences', 'HealthSteps', 'HealthWeight', 'LocalNotifications'].includes(n),
       nativePromise: (pl, m, o) => window.__native(pl, m, o || {}).then(r => { if (r && r.error) throw Object.assign(new Error(r.error), { code: r.code }); return r; }) }; })();"""
     def open_shell(b, stored=None, scheme=None):
         ctx = b.new_context(viewport=PHONE, has_touch=True, is_mobile=True, color_scheme=scheme or "light")
         ctx.expose_function("__native", hbridge)
         ctx.add_init_script("delete window.claude;")
         ctx.add_init_script(HSHELL)
-        PREFS.clear()
+        PREFS.clear(); LN["booked"] = []
         if stored is not None: PREFS[KEY] = json.dumps(stored)
         p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
         p.goto(BASE); p.wait_for_timeout(800)
@@ -927,7 +972,30 @@ with sync_playwright() as pw:
         check("Health: it says so", "4,300 steps a day" in bar(p), bar(p))
         contrast(p, "#profCard *", "Your numbers with Apple Health, light")
         p.click('[data-pfbwt="lose"]'); p.click('[data-pfbpace="1"]'); p.click('[data-pfbgym="0"]'); p.wait_for_timeout(150)
-        p.click("#pfSave"); p.wait_for_timeout(500)
+        check("no gym days: Next goes to Your starting point", text(p, "#pfStartNext").lower() == "next: your starting point")
+        p.click("#pfStartNext"); p.wait_for_timeout(300)
+        check("no gym days: it's step 4 of 4", text(p, "#profTitle") == "Your starting point" and "4 OF 4" in text(p, "#profCard .ag-k").upper(), text(p, "#profCard .ag-k"))
+        check("the iPhone app asks about a check-in reminder, Off to start", shown(p, "[data-pfrem]")
+              and p.get_attribute('[data-pfrem="off"]', "aria-pressed") == "true")
+        check("an app without the photo plugin says photos come later", "Photos come with the next update" in text(p, "#profCard"))
+        targets(p, "#profCard button", "Your starting point, iPhone app")
+        p.click('[data-pfrem="14"]'); p.wait_for_timeout(100)
+        p.click("#pfStartSave"); p.wait_for_timeout(800)
+        rp = (hsaved().get("remind") or {}).get("prog") or {}
+        check("Every 2 weeks: on, from today, asked of iOS first", rp == {"on": True, "every": 14, "from": T}
+              and ("LocalNotifications", "requestPermissions") in HS["calls"], rp)
+        due = (TODAY + datetime.timedelta(days=14)).isoformat()
+        dn = (datetime.date.fromisoformat(due) - datetime.date(2020, 1, 1)).days
+        booked = [x for x in LN["booked"] if x.get("id") == 7250000 + dn]
+        check("booked for the morning it's due, two weeks after today's check-in", len(booked) == 1 and booked[0].get("title") == "Time for a check-in"
+              and "Two weeks since your last one" in booked[0].get("body", ""), [x.get("id") for x in LN["booked"]])
+        check("the weight alone is a starting check-in", (hsaved()["days"][T].get("prog") or {}) != {} and "photo" not in hsaved()["days"][T]["prog"])
+        p.click("#setBtn"); p.wait_for_timeout(300)
+        check("Settings: the check-in reminder, on every 2 weeks", p.get_attribute('[data-rem-prog="14"]', "aria-pressed") == "true")
+        targets(p, "#setRemProg button", "Settings: the check-in reminder")
+        p.click('[data-rem-prog="off"]'); p.wait_for_timeout(400)
+        check("Settings: turned off, and said", not ((hsaved().get("remind") or {}).get("prog") or {}).get("on") and bar(p) == "Check-in reminder off", bar(p))
+        p.keyboard.press("Escape"); p.wait_for_timeout(200)
         pr = hsaved().get("profile") or {}
         check("saved: the day, and that Apple Health said it", pr.get("day") == "sit" and pr.get("dayBy") == "health" and pr.get("daySteps") == 4300
               and pr.get("dayHs") == "sit" and (hsaved().get("healthSteps") or {}).get("on"), pr)
@@ -1061,7 +1129,13 @@ with sync_playwright() as pw:
     p.click('[data-pfbpace="date"]'); p.fill("#pfBLose", "4"); p.fill("#pfBWeeks", "8"); p.wait_for_timeout(150)
     check("kg, by a date: 4 kg in 8 weeks, said in kilos", "To lose 4 kg in 8 weeks, about 0.5 kg a week" in text(p, "#pfBegSay"), text(p, "#pfBegSay"))
     p.click("#pfGymNext"); p.wait_for_timeout(200)
-    p.click("#pfNoPlan"); p.wait_for_timeout(600)
+    p.click("#pfNoPlan"); p.wait_for_timeout(300)
+    check("Skip the plan goes on to Your starting point", text(p, "#profTitle") == "Your starting point")
+    p.click("#pfBack"); p.wait_for_timeout(200)
+    check("and Back from it to the training questions", text(p, "#profTitle") == "Let’s build your plan", text(p, "#profTitle"))
+    p.click("#pfNoPlan"); p.wait_for_timeout(300)
+    p.click("#pfStartSkip"); p.wait_for_timeout(600)
+    check("Skip for now: no check-in, nothing nagged", not (saved(p)["days"].get(T) or {}).get("prog") and "remind" not in saved(p))
     check("Skip the plan: saved, no plan, the splits as they were", not shown(p, "#profGate") and "gymPlan" not in saved(p)
           and [d["id"] for d in (saved(p).get("routine") or {}).get("days") or []] == ["back", "push", "legs"])
     s = saved(p)
@@ -1090,8 +1164,49 @@ with sync_playwright() as pw:
     p.click("[data-pfbsafelose]"); p.wait_for_timeout(150)
     check("tapping it fills in that amount, and it's safe", p.input_value("#pfBLose") == most and "About 1,200 kcal a day" in text(p, "#pfBegSay"),
           (most, text(p, "#pfBegSay")))
-    p.click("#pfSave"); p.wait_for_timeout(600)
+    p.click("#pfStartNext"); p.wait_for_timeout(300)
+    p.click("#pfStartSkip"); p.wait_for_timeout(600)
     check("and it saves", not shown(p, "#profGate") and (saved(p).get("goal") or {}).get("cal", {}).get("v") == 1200)
+    ctx.close()
+
+    # ---- Progress for a Beginner (b120) ----
+    def ymd(n): return (TODAY - datetime.timedelta(days=n)).isoformat()
+    def bench(w): return [{"id": "l%d" % w, "movement": "Bench Press", "sets": [{"w": w, "r": 8}, {"w": w, "r": 8}]}]
+    days = {
+        ymd(34): {"prog": {"at": 1}, "bw": 188.0, "waist": 91.4, "lifts": bench(135), "food": [], "updated": 1},
+        ymd(20): {"prog": {"at": 2}, "bw": 186.2, "lifts": bench(140), "food": [], "updated": 1},
+        ymd(3): {"prog": {"at": 3}, "bw": 184.9, "waist": 88.9, "lifts": bench(150), "food": [], "updated": 1},
+        T: {"food": [], "lifts": [], "updated": 1, "goal": G}}
+    begp = {"setup": True, "mode": "beginner", "sex": "m", "dob": "1992-03-14", "ft": "5", "inch": "11"}
+    ctx, p = open_phone(b, stored=fixture(days=days, profile=begp, bwUnit="lb"))
+    p.click('[data-tab="progress"]'); p.wait_for_timeout(400)
+    tiles = text(p, "#pgBeyond")
+    check("Beginner: progress beyond the scale, the lift done most", "+15" in tiles and "BENCH PRESS" in tiles.upper(), tiles)
+    check("Beginner: and the waist from the tape", "−1" in tiles and "IN WAIST" in tiles.upper(), tiles)
+    check("Beginner: said in words, as information", "You also got stronger and smaller" in text(p, "#pgSince"), text(p, "#pgSince"))
+    check("Beginner: the i is shut to start", not shown(p, "#pgWhy") and p.get_attribute("#pgWhyI", "aria-expanded") == "false")
+    p.click("#pgWhyI"); p.wait_for_timeout(200)
+    why = text(p, "#pgWhy")
+    check("Why the scale jumps: water, salt, carbs, and the trend", "1–4 lb" in why and "Salty food" in why and "3 grams of water" in why and "trend" in why, why)
+    check("the i keeps its place", p.evaluate("() => document.activeElement && document.activeElement.id") == "pgWhyI")
+    targets(p, "#pgSince button", "Progress: the Since card")
+    contrast(p, "#pgSince *", "Progress for a Beginner, light")
+    no_sideways(p, "Progress for a Beginner")
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(days=days, profile=begp, bwUnit="lb"), scheme="dark")
+    p.click('[data-tab="progress"]'); p.wait_for_timeout(400)
+    p.click("#pgWhyI"); p.wait_for_timeout(200)
+    contrast(p, "#pgSince *", "Progress for a Beginner, dark")
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(days=days, profile=dict(begp, mode="pro"), bwUnit="lb"))
+    p.click('[data-tab="progress"]'); p.wait_for_timeout(400)
+    check("Pro: Progress stays as it was", shown(p, "#pgSince") and not shown(p, "#pgWhyI") and not shown(p, "#pgBeyond"))
+    ctx.close()
+    one = dict(days); one[ymd(3)] = dict(days[ymd(3)], lifts=bench(130)); one[ymd(3)].pop("waist")
+    ctx, p = open_phone(b, stored=fixture(days=one, profile=begp, bwUnit="lb"))
+    p.click('[data-tab="progress"]'); p.wait_for_timeout(400)
+    check("Beginner: a lift that went down is shown, no waist without two readings, no good-news line",
+          "−5" in text(p, "#pgBeyond") and "WAIST" not in text(p, "#pgBeyond").upper() and not shown(p, ".pg-beyond"), text(p, "#pgSince"))
     ctx.close()
 
     # ---- 320px, and dark ----
@@ -1144,7 +1259,9 @@ with sync_playwright() as pw:
     p.click('[data-gpday="1"]'); p.click("#pfGBarsI"); p.wait_for_timeout(150)
     contrast(p, "#profCard *", "Your plan, dark")
     check("new and stronger: the learning weeks are said", "learning weeks" in text(p, "#profCard"))
-    p.click("#pfPlanUse"); p.wait_for_timeout(500)
+    p.click("#pfPlanUse"); p.wait_for_timeout(300)
+    contrast(p, "#profCard *", "Your starting point, dark")
+    p.click("#pfStartSkip"); p.wait_for_timeout(500)
     s = saved(p)
     check("Eat a little less: the target goes down by the cardio's 130 a day, no cardio goal set",
           calnow and (s.get("goal") or {}).get("cal", {}).get("v") == calnow - 130 and (s.get("cardioPlan") or {}).get("none") == "less"

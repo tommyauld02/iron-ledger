@@ -220,7 +220,9 @@ Everything else:
 - **Progress tab** — check-ins (photo, note, weight), photos kept beside the
   log and never in it or a backup, the photo bin, Compare, the Log's camera
   and ring, photos in the iPhone app as files from shell 1.3 →
-  `docs/progress.md`
+  `docs/progress.md`; a Beginner's starting point, check-in reminder, why the
+  scale jumps and progress beyond it (b120) → `docs/progress.md` (*A
+  Beginner's starting point*)
 - **Testing in detail** — what each suite covers and the lessons behind them →
   `docs/testing.md`
 - **Sharing a routine** — the Coach tab, `ILROUTINE1:` codes, the day-id trap,

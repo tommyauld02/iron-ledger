@@ -125,3 +125,41 @@ a stand-in bridge that refuses a missing file as the real plugin does, and a
 file already gone leaving the bin; and the tabs at 320px. `darkcheck` opens a check-in and
 the editor for contrast, `keys` types into the editor's two fields, and
 `mobile`, `hittest` and `handoff` walk the tab.
+
+**A Beginner's starting point (b120).** Agreed with Tommy on 2026-12-14 as
+four mock-ups ("Looks right"), built in the Beginner stages. A Beginner's setup
+now ends on *Your starting point* (step 6 of 6, or 4 of 4 with no gym days):
+four tips for photos that can be compared later (same spot and light, morning
+before eating, same pose and clothes, same phone height), a photo slot like the
+editor's, and today's weight, the same `pf.wt` as About you. *Use this plan*,
+*Skip the plan* and, with no gym days, *Next: your starting point* go there
+instead of saving; *Back* returns to where they came from (`pf.sFrom`). *Save
+and start* keeps the photo first (`photos.put`), then saves setup and today's
+check-in together, so a photo that can't be kept saves nothing and says so;
+the weight alone is a check-in too, as on the tab. *Skip for now* saves setup
+with no check-in. The bar says *your numbers, your plan and your starting point
+are in*, and its Undo takes the check-in off and puts the photo in the bin.
+Pro's setup is unchanged.
+
+**A check-in reminder, every 2 or 4 weeks (b120).** Asked on the starting
+point in the iPhone app only, Off chosen, and in Settings → Reminders as *Check
+in, every* Off / 2 weeks / 4 weeks. It is the morning (8:00) a check-in falls
+due, counted from the last check-in, or from the day it was turned on when
+there is none; one notification, never repeated, so a missed one waits for the
+next check-in rather than nagging (`docs/ios.md`, *Reminders*).
+
+**Why the scale jumps, and progress beyond it (b120), Beginner only.** The
+*Since your first check-in* card gains an i (`#pgWhyI`): weight moves 1–4 lb
+morning to morning with no change in fat, mostly water (salt, carbs at about 3
+g of water a gram, food still in you, a hard leg day, sleep, the time of the
+month), so the app shows the trend; weigh in the same way and judge it over 2–3
+weeks. Under the first row of tiles a second (`#pgBeyond`): the two lifts done
+most since the first check-in, each from its first time since then to its
+latest, counted as Your lifts counts (five pounds a rep, one gym's numbers,
+`histMeasure`), and the waist from the tape. The waist is kept from b120: using
+the tape in Settings → You → body fat saves the day's `waist` in cm beside its
+`bf`, and the tile shows once there are two readings, in inches or cm by the
+weight's unit. One line under them, said only for good news (a lift up or the
+waist down): *The scale moved 2.2 lb. You also got stronger and smaller, which
+is what building muscle while losing fat looks like.* Information, never
+advice; a lift that went down still shows as a tile. Pro's card is as it was.
