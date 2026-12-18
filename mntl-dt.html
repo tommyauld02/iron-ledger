@@ -4262,6 +4262,15 @@
   }
   .wrap-card .wc-k { grid-column: 1; font-family: var(--font-num); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
   .wrap-card .wc-say { grid-column: 1; font-size: 15px; line-height: 1.35; font-weight: 600; }
+  .wrap-card .wc-lines { grid-column: 1 / span 2; display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+  .wrap-card .wc-ln { font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+  .wrap-card .wc-ln b, .wr-note b { color: var(--ink); font-weight: 700; }
+  .wr-notes { gap: 4px; }
+  .wr-note { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+  .bw-lab { display: inline-flex; align-items: center; gap: 8px; }
+  .mo-how { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 6px; font-size: 14px; color: var(--ink-2); }
+  .mo-how + .beg-why, .bw-head + .beg-why { margin-bottom: 10px; }
+  .yc-quiet { margin: 10px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
   .wrap-card .wc-go { grid-column: 2; grid-row: 1 / span 2; font-size: 14px; font-weight: 700; color: var(--accent); white-space: nowrap; }
   #wrapSheet .wr-k { margin-bottom: -8px; }
   #wrapSheet h2 { font-size: 30px; font-stretch: 125%; line-height: 1.05; }
@@ -5241,7 +5250,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-17.120";
+  var BUILD = "2026-12-17.121";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6006,6 +6015,7 @@
   var progEdit = null;
   var progCmp = null;
   var pgWhy = false;                      // a Beginner's "why the scale jumps", open (b120)
+  var bwWhy = false, logHow = false;      // the Log's scale i, and a Beginner's How to read it (b121)
   var progNew = null;                     // the day just saved, lit for a moment
   var editingGoal = false;
   var db = null;
@@ -6947,6 +6957,11 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-17.121", t: "Easier to read Log", items: [
+      "The week wrap-up says one thing that went well and one worth a look.",
+      "Body weight has an i on why the scale jumps from day to day.",
+      "In your first week the year card shows only what has something in it.",
+      "For Beginners, How to read it explains the calendar." ] },
     { b: "2026-12-17.120", t: "Your starting point", items: [
       "Beginner setup ends with a photo and your weight today, with tips for photos you can compare later.",
       "In the iPhone app, a reminder to check in every 2 or 4 weeks, off unless you turn it on (Settings → Reminders).",
@@ -9976,7 +9991,10 @@
     function sec(id, name, body) {
       return '<section class="wr-sec" data-wrap="' + id + '"><span class="eyebrow">' + name + '</span>' + body + '</section>';
     }
-    var h = "", g = f.goal;
+    var h = "", g = f.goal, wn = wrapNotes(f);
+    if (wn.well || wn.look) h += '<section class="wr-sec wr-notes" data-wrap="notes">' +
+      (wn.well ? '<p class="wr-note"><b>Went well:</b> ' + esc(wn.well) + '</p>' : '') +
+      (wn.look ? '<p class="wr-note"><b>Worth a look:</b> ' + esc(wn.look) + '</p>' : '') + '</section>';
     if (f.food) {
       var fd = f.food, ft = [
         [fmt(fd.cal), "Calories, total"], [fmt(fd.pro) + " g", "Protein, total"],
@@ -10048,6 +10066,40 @@
     if (f.prog) h += sec("prog", "Progress", line(f.prog.n + (f.prog.n === 1 ? " check-in" : " check-ins") +
       (f.prog.photos ? ", " + (f.prog.n === 1 ? "with a photo" : f.prog.photos + " with a photo") : "") + "."));
     return h;
+  }
+  // One thing that went well and one worth a look (b121), each only when
+  // there is one: what happened, said as information, never what to do.
+  function wrapNotes(f) {
+    var well = "", look = "", fd = f.food, gy = f.gym, g = f.goal;
+    function days(n) { return n + (n === 1 ? " day" : " days"); }
+    var over = [], short = [];
+    if (fd) weekKeys(f.start).forEach(function (k) {
+      if (verdict(k) !== "miss") return;
+      var gl = goalFor(k), t = totals(store.days[k]);
+      if (!meets(gl.cal, t.cal)) (gl.cal.dir === "+" ? short : over).push(k);
+      else if (!meets(gl.pro, t.pro)) short.push(k);
+    });
+    function wkend(list) {
+      return list.length > 1 && list.every(function (k) { var w = parseYmd(k).getDay(); return w === 0 || w === 6; });
+    }
+    // Went well: the first of these that is true.
+    if (gy && gy.target && gy.days >= gy.target)
+      well = gy.planned ? (gy.days === gy.target ? "All " + gy.target + " planned gym days." : gy.days + " gym days, more than the " + gy.target + " planned.")
+        : gy.days + " gym " + (gy.days === 1 ? "day" : "days") + ", your goal of " + gy.target + " a week.";
+    else if (fd && fd.judged >= 5 && fd.hit === fd.judged) well = "On target every day you logged food.";
+    else if (fd && fd.hit >= 5) well = "On target " + fd.hit + " of 7 days.";
+    else if (g && g.period === "week" && g.have >= g.v && g.v > 0) well = "Your weekly cardio goal, reached.";
+    else if (f.list && f.list.all >= 6) well = "Your checklist, finished " + f.list.all + " of 7 days.";
+    else if (fd && fd.days === 7) well = "Food logged all 7 days.";
+    // Worth a look: the first of these that is true.
+    if (over.length) look = days(over.length) + " over your calories" + (wkend(over) ? ", both on the weekend." : over.length === 1 ? "." : ".");
+    else if (short.length) look = "Short on protein " + days(short.length) + (wkend(short) ? ", both on the weekend." : ".");
+    else if (gy && gy.target && gy.days < gy.target) look = gy.days + " of " + gy.target + (gy.planned ? " planned gym days." : " gym days you aim for.");
+    else if (g && g.period === "week" && g.v > 0 && g.have < g.v && g.kind !== "steps") look = "Cardio: " + goalNum(g.kind, g.have) + " of " + goalNum(g.kind, g.v) + " " + goalWord(g.kind, g.v) + ".";
+    else if (fd && fd.days < 4) look = "Food logged " + fd.days + " of 7 days.";
+    if (over.length > 2 && wkend(over)) look = look.replace("both on the weekend", "all on the weekend");
+    if (short.length > 2 && wkend(short)) look = look.replace("both on the weekend", "all on the weekend");
+    return { well: well, look: look };
   }
   // The few numbers on the Log tab's card, before it is opened.
   function wrapSay(f) {
@@ -10836,9 +10888,11 @@
         'Weigh in each morning, before eating. The trend line under the dots shows where you are really heading.';
     }
     return '<section class="bw" id="bwCard">' +
-      '<div class="bw-head"><span class="eyebrow">Body weight</span>' +
+      '<div class="bw-head"><span class="bw-lab"><span class="eyebrow">Body weight</span>' +
+        gpWhyBtn("bwWhyI", bwWhy, "Why the scale jumps") + '</span>' +
         (last ? '<span class="bw-now"><b>' + bwShow(last.w) + '</b> ' + bwUnit() + '<br>' +
           esc(last.k === TODAY ? 'today' : shortDate(last.k)) + '</span>' : '') + '</div>' +
+      (bwWhy ? pgWhyHtml("bwWhy") : '') +
       chart +
       '<p class="bw-note">' + note + '</p>' +
       bwGoalHtml(last) + planCardHtml() + bwRealHtml() + healthWeightHtml() +
@@ -18394,6 +18448,17 @@
     });
   }
 
+  // How to read your Log (b121), Beginner only: Pro keeps the key under the
+  // month as it was (the owner's call, 2026-12-14), and so does a Beginner.
+  function logHowHtml() {
+    var names = cats().map(function (c) { return c.short; });
+    return '<div class="beg-why" id="logHow"><p><b>How to read your Log</b></p>' +
+      '<p><b>Green outline:</b> you hit both your calorie and protein targets that day. <b>Red:</b> you missed one of them, like going over your calories or short on protein. <b>The thickest outline</b> is today.</p>' +
+      '<p><b>The bar under a day</b> is what you trained, each kind in its own colour' + (names.length ? ' (' + esc(names.join(", ")) + ', named under the month)' : '') + '. No bar, no gym that day.</p>' +
+      ((supps().length || progKeys().length) ? '<p>' + (supps().length ? '<b>Teal dot:</b> your daily checklist was done. ' : '') +
+        (progKeys().length ? '<b>Camera:</b> a progress photo; a small ring, a check-in without one.' : '') + '</p>' : '') +
+      '<p>Tap any day to see what you ate, lifted and did for cardio.</p></div>';
+  }
   function renderLog() {
     var now = new Date();
     var MONTHS = ["January", "February", "March", "April", "May", "June",
@@ -18544,6 +18609,8 @@
                 '<span>' + nHit + ' hit · ' + nMiss + ' missed · ' + nGym + (nGym === 1 ? ' gym day' : ' gym days') + '</span></div>' +
               '<button class="mo-arrow" id="nextMonth" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
             '</div>' +
+            (isBeginner() ? '<div class="mo-how"><span>How to read it</span>' + gpWhyBtn("logHowI", logHow, "How to read your Log") + '</div>' +
+              (logHow ? logHowHtml() : '') : '') +
             '<div class="dow-row">' + DOW.map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</div>' +
             '<div class="month-grid">' + cells + '</div>' +
           '</section>';
@@ -18574,6 +18641,11 @@
       '</div>';
 
     var missed = judged - hits;
+    // A quieter start (b121): in the first week of logging the year card shows
+    // only what has something in it, and says the rest fill in after.
+    var firstAt = Object.keys(store.days).filter(function (k) { return k <= TODAY && dayParts(k).rows; }).sort()[0];
+    var quiet = thisYear && !!firstAt && firstAt > addDays(TODAY, -7);
+    var daysLogged = Object.keys(store.days).filter(function (k) { return k.slice(0, 4) === String(logYear) && k <= TODAY && dayParts(k).rows; }).length;
     var empty = !judged && !trained && !Object.keys(store.days).some(function (k) { return k.slice(0, 4) === String(logYear); });
     var yearCard =
       '<section class="year-card">' +
@@ -18589,7 +18661,14 @@
                 '<span><b>' + missed + '</b> missed</span></div>' +
             '</div>' +
             (judged ? '<div class="yc-bar" aria-hidden="true"><i style="flex:' + hits + '"></i><i class="m" style="flex:' + missed + '"></i></div>' : '')) +
-        '<div class="yearstats">' +
+        (quiet && !empty
+          ? '<div class="yearstats">' +
+              '<div><b>' + trained + '</b><span>' + (trained === 1 ? 'Gym day' : 'Gym days') + '</span></div>' +
+              (supps().length ? '<div><b>' + suppDone.length + '</b><span>' + (suppDone.length === 1 ? 'Checklist day' : 'Checklist days') + '</span></div>'
+                : '<div><b>' + daysLogged + '</b><span>' + (daysLogged === 1 ? 'Day logged' : 'Days logged') + '</span></div>') +
+            '</div>' +
+            '<p class="yc-quiet">Your average session, ' + (supps().length ? 'best run, ' : '') + 'pounds moved and streak fill in after your first week of logging.</p>'
+          : '<div class="yearstats">' +
           '<div><b>' + trained + '</b><span>Gym days</span></div>' +
           '<div><b>' + (timedDays ? fmtDurShort(timeMs / timedDays) : "—") + '</b><span>Avg session</span></div>' +
           // Two more tiles only when there is a checklist to report on, which
@@ -18600,7 +18679,7 @@
             : '') +
           '<div><b>' + (lbMoved ? bigNum(lbMoved) : '—') + '</b><span>lb moved</span></div>' +
           '<div><b>' + (thisYear ? streak : '—') + '</b><span>On-target streak</span></div>' +
-        '</div>' +
+        '</div>') +
       '</section>';
 
     // Last week's wrap-up (b104), kept here until the next week's takes its
@@ -18610,11 +18689,15 @@
     if (logYear === now.getFullYear()) {
       var wf = wrapFacts(wrapStart());
       if (wf.any) {
-        var wSay = wrapSay(wf);
-        wrapCard = '<button class="wrap-card" id="wrapOpen" aria-label="Week wrap-up, ' + esc(wrapRange(wf.start)) + ': ' + esc(wSay) + '">' +
+        var wSay = wrapSay(wf), wNo = wrapNotes(wf);
+        var wLines = (wNo.well ? '<span class="wc-ln"><b>Went well:</b> ' + esc(wNo.well) + '</span>' : '') +
+          (wNo.look ? '<span class="wc-ln"><b>Worth a look:</b> ' + esc(wNo.look) + '</span>' : '');
+        wrapCard = '<button class="wrap-card" id="wrapOpen" aria-label="Week wrap-up, ' + esc(wrapRange(wf.start)) + ': ' + esc(wSay) +
+            (wNo.well ? '. Went well: ' + esc(wNo.well) : '') + (wNo.look ? ' Worth a look: ' + esc(wNo.look) : '') + '">' +
             '<span class="wc-k">Week wrap-up \u00b7 ' + esc(wrapRange(wf.start)) + '</span>' +
             '<span class="wc-say">' + esc(wSay) + '</span>' +
             '<span class="wc-go" aria-hidden="true">See it</span>' +
+            (wLines ? '<span class="wc-lines" aria-hidden="true">' + wLines + '</span>' : '') +
           '</button>';
       }
     }
@@ -18668,6 +18751,14 @@
     if (lm) lm.addEventListener("click", function () { liftsAll = !liftsAll; render(); });
     var wo = document.getElementById("wrapOpen");
     if (wo) wo.addEventListener("click", function () { showWrap(wrapStart()); });
+    // The two i's (b121) keep their place when they open.
+    [["bwWhyI", function () { bwWhy = !bwWhy; }], ["logHowI", function () { logHow = !logHow; }]].forEach(function (x) {
+      var el = document.getElementById(x[0]);
+      if (el) el.addEventListener("click", function () {
+        x[1](); render();
+        var again = document.getElementById(x[0]); if (again) again.focus({ preventScroll: true });
+      });
+    });
     document.getElementById("prevYear").addEventListener("click", function () { logYear--; logPeek = null; render(); });
     document.getElementById("nextYear").addEventListener("click", function () { logYear++; logPeek = null; render(); });
     document.getElementById("prevMonth").addEventListener("click", function () {
@@ -19086,9 +19177,9 @@
 
   // A Beginner's Progress card (b120). Why the scale jumps, behind an i: the
   // thing that makes people starting out give up.
-  function pgWhyHtml() {
+  function pgWhyHtml(id) {
     var kg = bwUnit() === "kg";
-    return '<div class="beg-why" id="pgWhy">' +
+    return '<div class="beg-why" id="' + (id || "pgWhy") + '">' +
       '<p>Your weight can move ' + (kg ? "0.5–2 kg" : "1–4 lb") + ' from one morning to the next with no change in fat. Usually it’s water:</p>' +
       '<ul class="sp-why">' +
         '<li><b>Salty food</b> holds water for a day or two.</li>' +

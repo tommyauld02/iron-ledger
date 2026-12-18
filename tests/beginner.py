@@ -1209,6 +1209,43 @@ with sync_playwright() as pw:
           "−5" in text(p, "#pgBeyond") and "WAIST" not in text(p, "#pgBeyond").upper() and not shown(p, ".pg-beyond"), text(p, "#pgSince"))
     ctx.close()
 
+    # ---- the Log, easier to read (b121) ----
+    ld = {ymd(i): {"food": [{"id": "f%d" % i, "cal": 1800, "pro": 160, "note": "Day"}], "lifts": [], "updated": 1, "goal": G, "bw": 190 - i * 0.1}
+          for i in range(1, 4)}
+    ld[T] = {"food": [], "lifts": [], "updated": 1, "goal": G}
+    ctx, p = open_phone(b, stored=fixture(days=ld, profile=begp, bwUnit="lb"))
+    p.click('[data-tab="log"]'); p.wait_for_timeout(500)
+    yc = p.text_content(".year-card") or ""   # all of it, drawn on screen or not
+    check("a quieter start: in the first week only Gym days and Days logged", p.eval_on_selector_all(".year-card .yearstats div", "e => e.length") == 2
+          and "Days logged" in yc and "Avg session" not in yc and "fill in after your first week of logging" in yc, yc)
+    check("Beginner: How to read it, shut to start, the key kept", shown(p, "#logHowI") and not shown(p, "#logHow") and shown(p, ".legend"))
+    p.click("#logHowI"); p.wait_for_timeout(250)
+    hw = text(p, "#logHow")
+    check("How to read it: hit and missed, today, the bar, tap a day", "both your calorie and protein targets" in hw and "No bar, no gym that day" in hw
+          and "Tap any day" in hw, hw)
+    check("How to read it keeps its place", p.evaluate("() => document.activeElement && document.activeElement.id") == "logHowI")
+    targets(p, ".month.is-big .mo-how button", "the Log's How to read it")
+    contrast(p, "#logHow *", "How to read it, light")
+    p.click("#bwWhyI"); p.wait_for_timeout(250)
+    check("Body weight: the i on why the scale jumps", "Salty food" in text(p, "#bwWhy") and p.get_attribute("#bwWhyI", "aria-expanded") == "true", text(p, "#bwWhy"))
+    targets(p, "#bwCard .bw-head button", "Body weight's i")
+    contrast(p, "#bwCard *", "Body weight with its i, light")
+    no_sideways(p, "the Log for a Beginner")
+    ctx.close()
+    ctx, p = open_phone(b, stored=fixture(days=ld, profile=begp, bwUnit="lb"), scheme="dark")
+    p.click('[data-tab="log"]'); p.wait_for_timeout(500)
+    p.click("#logHowI"); p.click("#bwWhyI"); p.wait_for_timeout(250)
+    contrast(p, "#logHow *", "How to read it, dark")
+    contrast(p, "#bwWhy *", "Body weight's i, dark")
+    ctx.close()
+    old = dict(ld); old[ymd(40)] = {"food": [{"id": "o", "cal": 1800, "pro": 160, "note": "x"}], "lifts": [], "updated": 1, "goal": G}
+    ctx, p = open_phone(b, stored=fixture(days=old, profile=dict(begp, mode="pro"), bwUnit="lb"))
+    p.click('[data-tab="log"]'); p.wait_for_timeout(500)
+    check("Pro: no How to read it, the key as it was", not shown(p, "#logHowI") and shown(p, ".legend"))
+    check("Pro: the scale's i on Body weight too", shown(p, "#bwWhyI"))
+    check("past the first week, every tile", p.eval_on_selector_all(".year-card .yearstats div", "e => e.length") == 4 and "fill in after" not in (p.text_content(".year-card") or ""))
+    ctx.close()
+
     # ---- 320px, and dark ----
     ctx, p = open_phone(b, size=SMALL)
     born(p)
