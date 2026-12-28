@@ -141,6 +141,13 @@ with no check-in. The bar says *your numbers, your plan and your starting point
 are in*, and its Undo takes the check-in off and puts the photo in the bin.
 Pro's setup is unchanged.
 
+**The weight on the last step works the numbers out again (b124).** It was
+saved as the weigh-in while the calories and protein stayed those of the weight
+on About you, and nothing said so. `pfStartNumHtml()` now shows the new numbers
+as it is typed and `pfStartNums()` sets them on Save and on Skip. A weight the
+pace isn't safe at saves nothing and offers *Pick another pace*, back to Your
+numbers.
+
 **A check-in reminder, every 2 or 4 weeks (b120).** Asked on the starting
 point in the iPhone app only, Off chosen, and in Settings → Reminders as *Check
 in, every* Off / 2 weeks / 4 weeks. It is the morning (8:00) a check-in falls

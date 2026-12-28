@@ -491,7 +491,10 @@ time: about 3 minutes a set and 5 to warm up, at most 20 hard sets a workout,
 18 for someone new; what they want least and the small movements go first,
 and a movement for what they want to grow keeps 2 sets. Someone new also gets
 a machine for a barbell lift (`GP_NEW`), the heavy reps lighter, and 2
-learning weeks of 2 sets each. Reps and rest come from the movement's kind
+learning weeks of 2 sets each. Nothing at the hardest level goes to someone
+new: Hanging Leg Raise was missing from `GP_NEW` until b124 and was in 69 of
+their 225 plans, so `beginner` now checks the level of every movement in every
+plan. A plan already in use keeps it; Swap changes it. Reps and rest come from the movement's kind
 (`GP_KIND`) and the goal: Get stronger is heavier for fewer reps. The bars
 count sets the way the recovery map does, from `worksOf()`, helpers half, in
 ten groups a beginner knows (`GP_GROUPS`); a press's front shoulders are left
@@ -580,6 +583,20 @@ smallest steps most gyms have. One set short of the top, and it waits. **The
 rest timer starts on its own** for a Beginner (`restAutoOn()`) until they
 choose in Settings; Pro's default stays off. Pro's card is unchanged.
 
+
+**The learning weeks start with the first workout (b124).** `gpWeekNo()`
+counted from `gymPlan.at`, the day of setup, so someone who set up and went
+to the gym two weeks later was in week 3, on the full sets, having had no
+learning weeks. It now counts from the first day on or after `at` with a set
+logged, worked out from the log each time (so Undo needs nothing), and is week
+1 until then. A row put on with no set is not a workout.
+
+**One gym day, and seven (b124).** *Your numbers* offers None to 7 days and the
+training questions offered 2 to 6, so 1 or 7 arrived with nothing picked. One
+day is now a plan (`GP_T[focus][1]`, the whole body in one workout, saying a
+second day is the first thing to add); 7 arrives as 6 with a line on why there
+is a rest day. The two questions are one answer, so a change on *Your numbers*
+comes along too.
 
 **Start workout puts the plan's day on (b122).** From the end-of-build
 walk-through: a Beginner's plan card listed today's movements, but logging

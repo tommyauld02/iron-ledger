@@ -133,6 +133,16 @@ ordinary `store.cardioGoal`, so the lap and the Log count it as they always
 have, and the kinds join `store.cardioTypes`.
 
 
+**No session over 45 minutes (b124).** *On rest days* with 5 gym days left one
+day (the other rest day is kept free), and the app asked for all 150 minutes on
+it. `bcDays()` now takes the goal: when the days they picked would make a
+session longer than `BC_MOST`, other days join, the furthest from the ones it
+has first, and the free rest day stays free. For calories the length is that of
+the gentlest cardio they like (`bcMins()`). Setup says how many sessions, how
+long, and where the others went (`#pfCShare`); the i on the Cardio tab says the
+other days share it. Past six days there is nowhere left, so a goal set by hand
+well over 250 minutes can still go over.
+
 **No gym days still gets the cardio questions (b122).** Found by the
 end-of-build walk-through (2026-12-17): a Beginner who answered None for gym
 days went straight to Your starting point and never set any cardio, though

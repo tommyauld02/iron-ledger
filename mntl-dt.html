@@ -787,6 +787,8 @@
     padding-top: 3px;
   }
   .welcome dd { margin: 0; color: var(--ink-2); }
+  /* The plate floats over the right of the page; Got it stays left of it (b124). */
+  .welcome #dismissWelcome { align-self: flex-start; width: 42%; }
 
   /* ---------- the age check ---------- */
   /* The whole screen, over the app, until it is answered: a card styled as
@@ -5251,7 +5253,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-17.122";
+  var BUILD = "2026-12-28.124";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6712,12 +6714,37 @@
   }
   // Which days of the week have cardio: after each workout, on rest days
   // (one kept free), or both. No gym days planned: every day can.
-  function bcDays(when, gymDow) {
+  // From b124 a session is 45 minutes at most (the owner, 2026-12-23): On
+  // rest days with 5 gym days left one day, and asked for all 150 minutes on
+  // it. When the days they picked can't hold the goal, the others share it,
+  // the furthest from the ones it has first; the free rest day stays free.
+  var BC_MOST = 45;
+  function bcDays(when, gymDow, goal, kg, likes) {
     var start = weekStartsOn(), gym = [], rest = [];
     for (var j = 0; j < 7; j++) { var dw = (start + j) % 7; (gymDow[dw] ? gym : rest).push(dw); }
     if (!gym.length) return rest;
     var free = rest.slice(0, Math.max(rest.length - 1, 0));
-    return when === "after" ? gym : when === "rest" ? (free.length ? free : rest) : gym.concat(free);
+    var on = (when === "after" ? gym : when === "rest" ? (free.length ? free : rest) : gym.concat(free)).slice();
+    var more = when === "after" ? free.slice() : when === "rest" ? gym.slice() : [];
+    var mins = bcMins(goal, kg, likes);
+    function gap(a) {
+      return Math.min.apply(null, on.map(function (b) { var x = Math.abs(a - b); return Math.min(x, 7 - x); }));
+    }
+    while (more.length && mins / on.length > BC_MOST) {
+      var best = 0;
+      for (var m = 1; m < more.length; m++) if (gap(more[m]) > gap(more[best])) best = m;
+      on.push(more.splice(best, 1)[0]);
+    }
+    return on;
+  }
+  // The minutes a week's goal takes: its own, or for calories those of the
+  // gentlest cardio they like, which takes the longest.
+  function bcMins(goal, kg, likes) {
+    if (!goal || goal.period !== "week") return 0;
+    if (goal.kind === "min") return goal.v;
+    if (goal.kind !== "cal" || !kg) return 0;
+    var slow = Math.min.apply(null, (likes && likes.length ? likes : ["Walking"]).map(function (t) { return bcKcalMin(t, kg) || Infinity; }));
+    return slow > 0 && slow < Infinity ? goal.v / slow : 0;
   }
   function bcWeekGym() {
     var g = [];
@@ -6958,6 +6985,12 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-28.124", t: "Beginner plans, put right", items: [
+      "Your 2 learning weeks start with your first workout, not the day you set up.",
+      "No planned cardio session is over 45 minutes while another day can share it.",
+      "New to lifting? Hanging Leg Raise is now Lying Leg Raise in new plans. To change one you have, tap Swap on the Gym tab.",
+      "Setup makes a plan for 1 gym day, and turns 7 into 6 and a rest day.",
+      "Change your weight on setup’s last step and your calories and protein change with it." ] },
     { b: "2026-12-17.122", t: "Beginner, smoothed out", items: [
       "Start workout puts today’s movements from your plan on, a row for each set.",
       "A plan started midweek counts only the workouts left that week.",
@@ -11486,7 +11519,7 @@
         ? '<div class="field"><label for="gcCm">Height \u00b7 cm</label><input id="gcCm" inputmode="numeric" value="' + esc(pr.cm || "") + '"></div>'
         : '<div class="pair">' +
             '<div class="field"><label for="gcFt">Height \u00b7 ft</label><input id="gcFt" inputmode="numeric" value="' + esc(pr.ft || "") + '"></div>' +
-            '<div class="field"><label for="gcIn">and in</label><input id="gcIn" inputmode="numeric" value="' + esc(pr.inch == null ? "" : pr.inch) + '"></div>' +
+            '<div class="field"><label for="gcIn">In</label><input id="gcIn" inputmode="numeric" value="' + esc(pr.inch == null ? "" : pr.inch) + '"></div>' +
           '</div>') +
       '<div class="field"><label for="gcAct">How active</label><select id="gcAct">' + calcOpts(ACTIVITY, pr.act || "1.55") + '</select></div>' +
       '<div class="field"><label for="gcAim">Aim</label><select id="gcAim">' + calcOpts(AIMS, pr.aim || "-500") + '</select></div>' +
@@ -11688,7 +11721,7 @@
   // How a Beginner's numbers were worked out, for the i in setup and on Macros.
   function begWhyHtml(r, aim, kg) {
     var per = kg ? Math.round(r.per / LB_KG * 10) / 10 : r.per, unit = kg ? "kilo" : "pound";
-    return '<p>From published equations (Mifflin-St Jeor): your body burns about ' + fmt(Math.round(r.bmr / 10) * 10) + ' kcal a day at rest. ' +
+    return '<p>From published equations (' + (r.bf ? 'Katch-McArdle, from your body fat' : 'Mifflin-St Jeor') + '): your body burns about ' + fmt(Math.round(r.bmr / 10) * 10) + ' kcal a day at rest. ' +
         'Your day and your gym days make that about ' + fmt(Math.round(r.tdee / 10) * 10) + '.</p>' +
       '<p>' + (aim === 0 ? 'Eating about that keeps your weight where it is.'
         : (kg ? 'A kilo of fat is about 7,700 kcal' : 'A pound of fat is about 3,500 kcal') + ', so eating about ' +
@@ -11717,7 +11750,8 @@
   var GP_NEW = {
     "Bench Press": ["Machine Chest Press", "Dumbbell Bench Press"], "Back Squat": ["Leg Press", "Hack Squat", "Goblet Squat"],
     "Barbell Row": ["Chest-Supported Row", "Seated Cable Row"], "Overhead Press": ["Machine Shoulder Press", "DB Shoulder Press"],
-    "Pull-Up": ["Lat Pulldown", "Seated Cable Row"], "Dip": ["Machine Chest Press", "Dumbbell Bench Press"]
+    "Pull-Up": ["Lat Pulldown", "Seated Cable Row"], "Dip": ["Machine Chest Press", "Dumbbell Bench Press"],
+    "Hanging Leg Raise": ["Lying Leg Raise", "Crunch"]   // b124: it was in 69 of 225 plans for someone new
   };
   // The bars: the app's sixteen muscles in ten groups a beginner knows. A
   // press's front shoulders are left off Shoulders, as the scenarios were:
@@ -11777,8 +11811,12 @@
   // [name, what it works, [movement, sets]...], written for building muscle
   // with time to spare; the passes in gpBuild() take sets away from there.
   // `at` is the days of the week (0 Sunday), rest days spread between.
+  // One day (b124) is the whole body in one workout, the rest of the body
+  // placed early so a short workout, which loses its last movements, keeps it.
   var GP_T = {
     all: {
+      1: { title: "Full body, 1 day", at: [1], d: [
+        ["Full body", "", [["Back Squat", 3], ["Bench Press", 3], ["Lat Pulldown", 3], ["Romanian Deadlift", 3], ["DB Shoulder Press", 2], ["Seated Cable Row", 2], ["Cable Crunch", 2]]]] },
       2: { title: "Full body, 2 days", at: [1, 4], d: [
         ["Full A", "", [["Back Squat", 3], ["Bench Press", 3], ["Lat Pulldown", 3], ["Romanian Deadlift", 3], ["DB Shoulder Press", 2], ["Cable Curl", 2], ["Triceps Pushdown", 2], ["Cable Crunch", 2]]],
         ["Full B", "", [["Leg Press", 3], ["Incline DB Press", 3], ["Seated Cable Row", 3], ["Seated Leg Curl", 3], ["Lateral Raise", 3], ["Hip Thrust", 2], ["Hammer Curl", 2]]]] },
@@ -11806,6 +11844,8 @@
         ["Legs B", "", [["Leg Press", 4], ["Hip Thrust", 3], ["Walking Lunge", 3], ["Lying Leg Curl", 3], ["Seated Calf Raise", 3]]]] }
     },
     upper: {
+      1: { title: "Upper body, 1 day", at: [1], d: [
+        ["Full body", "upper first", [["Bench Press", 3], ["Lat Pulldown", 3], ["Leg Press", 2], ["DB Shoulder Press", 3], ["Seated Cable Row", 3], ["Cable Curl", 2], ["Triceps Pushdown", 2]]]] },
       2: { title: "Upper body, 2 days", at: [1, 4], d: [
         ["Full A", "upper first", [["Bench Press", 3], ["Lat Pulldown", 3], ["DB Shoulder Press", 3], ["Seated Cable Row", 3], ["Lateral Raise", 2], ["Cable Curl", 2], ["Triceps Pushdown", 2], ["Leg Press", 2]]],
         ["Full B", "upper first", [["Incline DB Press", 3], ["Chest-Supported Row", 3], ["Machine Chest Press", 2], ["Lat Pulldown", 2], ["Lateral Raise", 3], ["Hammer Curl", 2], ["Overhead Triceps Ext", 2], ["Romanian Deadlift", 2]]]] },
@@ -11833,6 +11873,8 @@
         ["Shoulders & arms B", "legs kept", [["Machine Shoulder Press", 3], ["Lateral Raise", 2], ["Preacher Curl", 3], ["Rope Pushdown", 3], ["Seated Leg Curl", 3]]]] }
     },
     lower: {
+      1: { title: "Lower body & glutes, 1 day", at: [1], d: [
+        ["Full body", "lower first", [["Hip Thrust", 3], ["Back Squat", 3], ["Lat Pulldown", 3], ["Machine Chest Press", 3], ["Romanian Deadlift", 3], ["Abduction Machine", 2]]]] },
       2: { title: "Lower body & glutes, 2 days", at: [1, 4], d: [
         ["Full A", "lower first", [["Hip Thrust", 3], ["Back Squat", 3], ["Seated Leg Curl", 3], ["Abduction Machine", 2], ["Lat Pulldown", 3], ["Machine Chest Press", 3], ["Lateral Raise", 2]]],
         ["Full B", "lower first", [["Romanian Deadlift", 3], ["Bulgarian Split Squat", 3], ["Leg Press", 3], ["Cable Kickback", 2], ["Seated Cable Row", 3], ["DB Shoulder Press", 2], ["Standing Calf Raise", 2]]]] },
@@ -11893,7 +11935,7 @@
   // while an answer is missing.
   function gpBuild(a) {
     var n = a.days === "ns" ? 3 : Number(a.days);
-    if (!(n >= 2 && n <= 6) || !a.time || !a.goal || !a.lifted) return null;
+    if (!(n >= 1 && n <= 6) || !a.time || !a.goal || !a.lifted) return null;
     var focus = a.goal === "keep" ? "all" : a.focus;
     if (!focus || (focus !== "all" && !a.rest)) return null;
     var isNew = a.lifted === "new", t = GP_T[focus][n];
@@ -11968,7 +12010,7 @@
     });
     var wk2 = gpWeekly(days);
     var bars = GP_GROUPS.map(function (g) { return { id: g[0], name: g[1], v: Math.round(wk2[g[0]] * 2) / 2, grow: grow.indexOf(g[0]) > -1 }; });
-    var title = a.goal === "keep" ? "Keep your muscle, " + n + " days" : t.title;
+    var title = a.goal === "keep" ? "Keep your muscle, " + n + (n === 1 ? " day" : " days") : t.title;
     return { title: title, n: n, focus: focus, days: days, bars: bars, budget: budget, mins: mins, isNew: isNew,
       capped: Math.floor((mins - 5) / 3) > budget };
   }
@@ -11984,7 +12026,9 @@
   // decides the shape of the week (the owner, 2026-12-07).
   function pfGymQHtml() {
     var h = '<div class="pf-grp"><span class="eyebrow" id="pfGDaysK">How many days a week can you train?</span>' +
-      pfSeg("pfgdays", [["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"], ["ns", "Not sure"]], pf.gDays, "pfGDaysK");
+      pfSeg("pfgdays", [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"], ["ns", "Not sure"]], pf.gDays, "pfGDaysK", "four");
+    // Seven on Your numbers is six here (b124): it used to pick nothing.
+    if (pf.gDays === "6" && pf.bGym === "7") h += '<p class="set-hint" id="pfG7">You said 7 days. The plan is 6 workouts and a rest day, because muscle grows while it rests.</p>';
     if (pf.gDays === "ns") h += '<p class="set-hint">Then the plan uses 3: every muscle twice a week with a day to recover between. Change it any time.</p>';
     h += '<span class="sec-k" id="pfGTimeK">How long each time?</span>' + pfSeg("pfgtime", GP_TIMES, pf.gTime, "pfGTimeK");
     if (pf.gTime === "ns") h += '<p class="set-hint">Then the plan uses about an hour. Change it any time.</p>';
@@ -12050,13 +12094,24 @@
         }).join("") + '</div>' +
         (pf.bGym === "0" && pfMode === "setup" ? ''
           : '<span class="sec-k" id="pfCWhenK">When suits you?</span>' + pfSeg("pfcwhen", BC_WHEN, pf.cWhen, "pfCWhenK"));
+      var gd = Number(pf.gDays === "ns" ? 3 : pf.gDays) || 0, gym = [0, 0, 0, 0, 0, 0, 0], shared = "";
+      for (var i = 0; i < gd; i++) gym[(weekStartsOn() + Math.round(i * 7 / gd)) % 7] = 1;
+      // When the days they picked can't hold it, say where the rest went (b124).
+      if (gd && (pf.cWhen === "after" || pf.cWhen === "rest")) {
+        var bg = bcGoalFor(pf.cCount, kg), was = bcDays(pf.cWhen, gym).length;
+        if (bcDays(pf.cWhen, gym, bg, kg, likes).length > was)
+          shared = ' ' + (pf.cWhen === "rest" ? 'Your rest days can’t hold it all' + (gd < 6 ? ' with one kept free' : '') + ', so the others go after workouts'
+            : (gd === 1 ? 'You have one workout a week' : 'You have ' + gd + ' workouts a week') + ', so the others go on rest days') + ' to keep each one short.';
+      }
+      if (pf.cCount === "min" && gd && pf.cWhen) {
+        var mg = bcGoalFor("min", kg), mn = bcDays(pf.cWhen, gym, mg, kg, likes).length;
+        h += '<p class="set-hint" id="pfCShare">' + mg.v + ' minutes a week: ' + mn + ' sessions of about ' + bcSession({}, mg, mn) + ' minutes.' + shared + '</p>';
+      }
       if (pf.cCount === "cal" && likes.length && kg) {
-        var gd = Number(pf.gDays === "ns" ? 3 : pf.gDays) || 0, gym = [0, 0, 0, 0, 0, 0, 0];
-        for (var i = 0; i < gd; i++) gym[(weekStartsOn() + Math.round(i * 7 / gd)) % 7] = 1;
-        var n = bcDays(pf.cWhen || "after", gym).length || 3, goal = bcGoalFor("cal", kg), per = bcSession({}, goal, n);
+        var goal = bcGoalFor("cal", kg), n = bcDays(pf.cWhen || "after", gym, goal, kg, likes).length || 3, per = bcSession({}, goal, n);
         h += '<p class="set-hint">About ' + fmt(goal.v) + ' kcal a week' + (pf.cWhen ? ', about ' + fmt(per) + ' a time over ' + n + ' days' : '') + '. ' +
           (pf.cWhen ? fmt(per) + ' kcal is about ' + likes.slice(0, 4).map(function (t) {
-            return Math.max(5, Math.round(per / bcKcalMin(t, kg))) + ' min of ' + t.toLowerCase(); }).join(', ') + '.' : '') + '</p>';
+            return Math.max(5, Math.round(per / bcKcalMin(t, kg))) + ' min of ' + t.toLowerCase(); }).join(', ') + '.' : '') + shared + '</p>';
       }
     } else if (pf.cCount === "steps") {
       h += '<p class="set-hint">8,000 steps a day to start. Your phone or watch counts them; type in the day’s number on the Cardio tab.</p>';
@@ -12104,7 +12159,9 @@
   // What the plan is for, in a sentence or two each.
   function gpNotes(p, a) {
     var out = [], kept = a.rest === "keep";
-    if (a.goal === "keep") {
+    if (p.n === 1) {
+      out.push('<b>One workout, your whole body.</b> It’s a real start. Published guidelines suggest 2 days a week or more, so a second day is the first thing to add when you can.');
+    } else if (a.goal === "keep") {
       out.push('<b>Keeping muscle takes about a third of the work of growing it:</b> about 6 to 8 hard sets a week for each muscle, so the workouts are short.' +
         (p.n >= 4 ? ' The time to spare is yours for cardio.' : ''));
     } else if (p.focus === "upper") {
@@ -12117,7 +12174,7 @@
     }
     if (a.goal === "strong") out.push('<b>For strength,</b> the big movements use heavier weights for fewer reps, with longer rests between sets.');
     if (a.goal === "fat") out.push('<b>Lifting while you lose fat</b> tells your body to keep its muscle, so the workouts stay full. The weight comes off through what you eat.');
-    if (p.isNew) out.push('<b>Your first 2 weeks are learning weeks:</b> 2 sets of each movement, lighter, to learn how each one feels. From week 3, the sets shown here.');
+    if (p.isNew) out.push('<b>Your first 2 weeks are learning weeks:</b> 2 sets of each movement, lighter, to learn how each one feels. They start with your first workout. From week 3, the sets shown here.');
     if (p.isNew && a.long) out.push('<b>Your ' + gpTimeName(a.time) + ':</b> about an hour of lifting, then a 10-minute warm-up before, 2 lighter warm-up sets on each movement, longer rests, and 20 minutes of cardio to finish.');
     else {
       // Time left over: either the workout hit the sets a workout can use,
@@ -12134,7 +12191,7 @@
   function pfPlanHtml() {
     var a = pfGpAns(), p = gpBuild(a);
     if (!p) return '<p class="set-hint">Answer the questions on the last step to see your plan.</p>';
-    var chips = [p.n + " days", gpTimeName(a.time)];
+    var chips = [p.n + (p.n === 1 ? " day" : " days"), gpTimeName(a.time)];
     GP_GOALS.forEach(function (g) { if (g[0] === a.goal) chips.push(g[1]); });
     if (a.goal !== "keep") GP_FOCI.forEach(function (f) { if (f[0] === a.focus) chips.push(f[1] + (f[0] === "all" ? "" : " first")); });
     if (a.goal !== "keep" && a.focus !== "all") chips.push("the rest: " + (a.rest === "keep" ? "kept" : "grows a little"));
@@ -12234,9 +12291,17 @@
       return { id: uid(), cat: pl.c.id, movement: (d.swaps && d.swaps[x.m]) || x.m, sets: [] };
     });
   }
+  // The plan's week, counted from its first workout with a set logged (b124).
+  // Counted from setup, someone who started 2 weeks later went straight to
+  // the full sets and never had the learning weeks. Until then it is week 1.
   function gpWeekNo(key) {
-    var gp = store.gymPlan;
-    return Math.max(1, Math.floor(Math.round((parseYmd(key) - parseYmd(gp.at)) / 864e5) / 7) + 1);
+    var gp = store.gymPlan, from = "";
+    Object.keys(store.days).forEach(function (k) {
+      if (k < gp.at || (from && k >= from)) return;
+      if ((store.days[k].lifts || []).some(function (l) { return l.sets && l.sets.length; })) from = k;
+    });
+    if (!from) return 1;
+    return Math.max(1, Math.floor(Math.round((parseYmd(key) - parseYmd(from)) / 864e5) / 7) + 1);
   }
   function gpLineHtml(key) {
     if (!isBeginner()) return "";
@@ -12248,8 +12313,8 @@
       '<span>' + (learn ? 'Week ' + wk + ' of 2 learning weeks' : 'Week ' + wk) + ' · about ' + esc(gpTimeName(gp.ans && gp.ans.time)) + ' a workout</span></p>' +
       gpWhyBtn("gpI", gpWhy, "How your plan works") + '</div>';
     if (gpWhy)
-      h += '<div class="beg-why"><p>Built from your answers in setup, from published training guidelines: each muscle about twice a week, with the most sets going where you want to grow.</p>' +
-        (gp.isNew ? '<p>Your first 2 weeks are learning weeks: 2 sets of each movement, lighter, to learn how each one feels. From week 3, the full sets.</p>' : '') +
+      h += '<div class="beg-why"><p>Built from your answers in setup, from published training guidelines: ' + (Object.keys(gp.days).length === 1 ? 'your whole body in one workout' : 'each muscle about twice a week') + ', with the most sets going where you want to grow.</p>' +
+        (gp.isNew ? '<p>Your first 2 weeks are learning weeks: 2 sets of each movement, lighter, to learn how each one feels. They start with your first workout. From week 3, the full sets.</p>' : '') +
         '<p>A set counts when it’s hard: stop when you have about 2 good reps left in you. Missed a day? Do the next one when you can.</p>' +
         '<p>Change a day by tapping it on the week above, and any movement the same way as always.</p></div>';
     // The planned workout for the day on screen, with its sets and reps.
@@ -12327,7 +12392,7 @@
     };
     // Setup opens on Pro or Beginner; Settings → You on the page itself; the
     // Gym tab's Build my plan on the training questions (b114).
-    if (mode === "plan" && !pf.gDays && Number(store.gymGoal) >= 2 && Number(store.gymGoal) <= 6) pf.gDays = String(store.gymGoal);
+    if (mode === "plan" && !pf.gDays && Number(store.gymGoal) >= 1) pf.gDays = String(Math.min(6, Math.round(Number(store.gymGoal))));
     // A Beginner's answers come back in Settings → You (b122), so changing
     // one works the numbers out again. A plan by a date picks up where it
     // is: what's left to lose, in the weeks left.
@@ -12566,7 +12631,7 @@
       '<p class="set-hint">A new weight here is logged as today’s weigh-in on the Log tab.</p>';
     h += pf.unit === "kg"
       ? '<div class="pair">' + pfField("pfCm", "cm", "Height · cm") + '<div></div></div>'
-      : '<div class="pair">' + pfField("pfFt", "ft", "Height · ft") + pfField("pfIn", "inch", "and in") + '</div>';
+      : '<div class="pair">' + pfField("pfFt", "ft", "Height · ft") + pfField("pfIn", "inch", "In") + '</div>';
     h += '<div class="pair">' + pfField("pfBf", "bf", "Body fat % · optional", 'inputmode="decimal" maxlength="4"') +
         '<div class="field"><span class="sec-k" aria-hidden="true">&nbsp;</span>' +
           '<button class="btn ghost pf-bfhow" id="pfBfHow" aria-haspopup="dialog">Don’t know it?</button></div>' +
@@ -12767,6 +12832,7 @@
   function pfBegApply() {
     var n = pfBegNumbers();
     if (n.need) return n.need === "about" ? "Your numbers need your gender, birth date, weight and height. Go back a step to fill them in."
+      : n.need === "pace" && pf.bPace ? "At your weight, the pace you picked isn’t safe. Go back to Your numbers and pick another."
       : "Answer each question to work out your numbers.";
     if (n.unsafe) return "That pace isn’t safe. Pick a safe one, or Make it longer.";
     var r = n.r, cal = n.plan ? n.plan.cal : r.cal;
@@ -12858,13 +12924,42 @@
       '<div class="pg-two"><button class="btn" id="pfSShoot">Take photo</button><button class="btn ghost" id="pfSPick">Choose one</button></div>' + ins + '</div>';
     h += '<div class="pf-grp">' + slot + (pf.sErr ? '<p class="pg-err" role="alert">' + esc(pf.sErr) + '</p>' : '') + '</div>';
     h += '<div class="pf-grp">' + pfField("pfSWt", "wt", "Weight today · " + pf.unit, 'inputmode="decimal"') +
-      '<p class="set-hint">The same number as About you. It goes on Body weight as your first weigh-in.</p></div>';
+      '<p class="set-hint">Filled in from About you. It goes on Body weight as your first weigh-in.</p>' +
+      '<div id="pfSNum" aria-live="polite">' + pfStartNumHtml() + '</div></div>';
     if (shellHas("LocalNotifications")) h += '<div class="pf-grp"><span class="eyebrow" id="pfRemK">Remind me to check in</span>' +
       pfSeg("pfrem", [["14", "Every 2 weeks"], ["28", "Every 4 weeks"], ["off", "Off"]], pf.remProg, "pfRemK") +
       '<p class="set-hint">A reminder on this iPhone the morning one is due. Photos show change over weeks, not days, so more often won’t show more. Change it any time in Settings.</p></div>';
     return h;
   }
-  function pfStartGo(from) { pfStep = 5; pf.sFrom = from; pf.err = ""; drawProfile(); profGate.scrollTop = 0; }
+  // The weight on the last step is what the numbers come from, so a new one
+  // works them out again and says so (b124); before, it was the weigh-in and
+  // the calories stayed those of the old weight. A pace that isn't safe at
+  // the new weight is said, with the way back to pick another.
+  function pfStartNumHtml() {
+    if (pf.wt === pf.sWt0 || !(num1(pf.wt) > 0)) return "";
+    var n = pfBegNumbers();
+    if (n.need || n.unsafe) return '<div class="beg-unsafe"><p>' + (n.need === "about" ? 'Check that weight.' : 'At that weight, the pace you picked isn’t safe.') + '</p>' +
+      (n.need === "about" ? '' : '<button class="btn ghost" id="pfSPace">Pick another pace</button>') + '</div>';
+    var cal = n.plan ? n.plan.cal : n.r.cal;
+    if (String(cal) === pf.cal && String(n.r.pro) === pf.pro) return "";
+    // No cardio and eating a little less for it: the number that will be saved.
+    var pn = pf.cCount === "none" && pf.cNone === "less" && pfLose() ? pfCardioNone() : null;
+    var less = !!pn && cal - pn.perDay >= pn.floor;
+    if (less) cal -= pn.perDay;
+    return '<p class="set-hint"><b>Your numbers change with it:</b> ' + fmt(cal) + ' kcal and ' + n.r.pro + ' g of protein a day' +
+      (less ? '' : ', instead of ' + fmt(num1(pf.cal)) + ' and ' + pf.pro) + '.</p>';
+  }
+  function pfStartNums() {
+    if (pf.wt === pf.sWt0 || !(num1(pf.wt) > 0)) return "";
+    var n = pfBegNumbers();
+    if (n.need === "about") return "Check the weight on this page.";
+    if (n.need || n.unsafe) return "At that weight, the pace you picked isn’t safe. Tap Pick another pace.";
+    // The numbers now go with this weight, so typing the old one back (a
+    // photo that couldn't be kept leaves them here) works them out again.
+    pf.sWt0 = pf.wt;
+    return pfBegApply();
+  }
+  function pfStartGo(from) { pf.sWt0 = pf.wt; pfStep = 5; pf.sFrom = from; pf.err = ""; drawProfile(); profGate.scrollTop = 0; }
   function pfStartPhoto(file) {
     if (!pf || !file) return;
     var mine = pf;
@@ -12882,7 +12977,7 @@
   // once. A photo that can't be kept saves nothing and says so.
   function pfStartSave() {
     if (pf.sBusy) return;
-    var err = pfCheck("all");
+    var err = pfCheck("all") || pfStartNums();
     if (err) { pfSay(err); return; }
     if (!pf.sBlob) { pf.sTake = true; pfSave(); return; }
     var mine = pf, id = uid() + uid();
@@ -13191,6 +13286,7 @@
     if (k === "bf") pf.bfBy = "typed";
     if (k === "tapeW" || k === "tapeN" || k === "tapeH") { pfTapeDraw(); return; }
     if (k === "bLose" || k === "bWeeks") { pfBegDraw(); return; }
+    if (k === "wt" && pfStep === 5) { document.getElementById("pfSNum").innerHTML = pfStartNumHtml(); return; }
     // A new "how often" starts from that pair's own number, as on the Cardio tab.
     if (k === "cPeriod") {
       pf.cV = String(CARDIO_GOAL_START[pf.cKind][pf.cPeriod]);
@@ -13261,7 +13357,8 @@
     if (b.id === "pfGymNext") {
       var ge = pfBegApply();
       if (ge) { pfSay(ge); return; }
-      if (!pf.gDays && Number(pf.bGym) >= 2 && Number(pf.bGym) <= 6) pf.gDays = pf.bGym;
+      // The two are one answer, so a change on Your numbers comes along too.
+      if (Number(pf.bGym) >= 1 && !(pf.gDays === "ns" && pf.bGym === "3")) pf.gDays = String(Math.min(6, Number(pf.bGym)));
       pfStep = 3; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfPlanNext") {
@@ -13281,7 +13378,8 @@
     if (b.id === "pfCardioNext") { var cc = pfCardioCheck(); if (cc) { pfSay(cc); return; } pfStartGo(3); return; }
     if (b.id === "pfStartNext") { var se = pfBegApply(); if (se) { pfSay(se); return; } pf.gUse = false; pfStartGo(2); return; }
     if (b.id === "pfStartSave") { pfStartSave(); return; }
-    if (b.id === "pfStartSkip") { if (pf.sBusy) return; pf.sTake = false; pf.remProg = "off"; pfSave(); return; }
+    if (b.id === "pfSPace") { pfStep = 2; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return; }
+    if (b.id === "pfStartSkip") { if (pf.sBusy) return; var ke = pfStartNums(); if (ke) { pfSay(ke); return; } pf.sTake = false; pf.remProg = "off"; pfSave(); return; }
     if (b.id === "pfSShoot" || b.id === "pfSSwap") { document.getElementById("pfSCam").click(); return; }
     if (b.id === "pfSPick") { document.getElementById("pfSLib").click(); return; }
     if (b.id === "pfSDrop") { if (pf.sShown) URL.revokeObjectURL(pf.sShown); pf.sShown = pf.sBlob = null; drawProfile(); return; }
@@ -14952,6 +15050,8 @@
     var sub = ours && !cp.noUp && g.v < cap
       ? 'Goes up ' + bcNum(g, bcStep(g)) + ' after each week you reach it, to ' + bcNum(g, cap) + '.'
       : 'From published guidelines. Change the goal under the lap below.';
+    var gymDow = bcWeekGym(), kg = burnKg(key), days = bcDays(cp.when, gymDow, g, kg, cp.likes);
+    var shares = days.length > bcDays(cp.when, gymDow).length;   // other days help hold it (b124)
     var h = '<div class="wp-line bc-line" id="bcLine"><div class="beg-head"><p><b>Your cardio · ' + head + '</b>' +
       '<span>' + sub + '</span></p>' + gpWhyBtn("bcI", bcWhy, "Where your cardio goal comes from") + '</div>';
     if (bcWhy)
@@ -14960,16 +15060,17 @@
           : '<p>Published guidelines (WHO, ACSM) give adults 150 minutes a week of moderate cardio: hard enough that you can talk, but not sing.</p>' +
             (g.kind === "cal" ? '<p>Your goal is what those minutes burn at your weight. Harder cardio burns it in fewer minutes, so each kind shows its own time.</p>' +
               (bcStepBase() ? '<p>Steps above your usual day (about ' + fmt(bcStepBase()) + ' a day, from Apple Health) count too. Your usual day is already in your food, so it doesn’t.</p>' : '') : '') +
-            '<p>It’s spread over the days you said suit you' + (cp.when === "after" ? ', after your workouts: lift first, then cardio, so your legs are fresh for lifting.' : '.') + '</p>') +
+            '<p>It’s spread over the days you said suit you' + (cp.when === "after" ? ', after your workouts: lift first, then cardio, so your legs are fresh for lifting.' : '.') +
+              (shares ? ' Those days alone would make each one long, so ' + (cp.when === "after" ? 'some rest days' : 'some workout days') + ' share it.' : '') + '</p>') +
         (ours && cap > g.v && !cp.noUp ? '<p>' + (g.kind === "steps"
             ? 'It starts at 8,000 and goes up 500 after each week your steps average the goal, to 10,000.'
             : 'While you’re losing weight it builds toward 250 minutes' + (g.kind === "cal" ? '’ worth' : '') + ' a week, the amount published guidelines (ACSM) give for weight loss, a little after each week you reach it.') + '</p>' : '') +
         '<p>Estimates from your weight, not medical advice.</p></div>';
     h += bcUpHtml(cp, g) + bcOfferHtml(cp, g);
     if (g.kind === "steps") return h + '</div>';
-    var days = bcDays(cp.when, bcWeekGym()), on = days.indexOf(parseYmd(key).getDay()) > -1;
+    var on = days.indexOf(parseYmd(key).getDay()) > -1;
     if (!on) return h + '<p class="wp-today-k">' + dn + ' · no cardio planned</p></div>';
-    var per = bcSession(cp, g, days.length || 1), kg = burnKg(key);
+    var per = bcSession(cp, g, days.length || 1);
     h += '<p class="wp-today-k">' + dn + ' · ' + (g.kind === "cal" ? 'about ' + fmt(per) + ' kcal' : per + ' min') + '</p>';
     var canGo = key === TODAY && !done && !running;
     h += '<ul class="wp-today">' + (cp.likes.length ? cp.likes : ["Walking"]).map(function (t) {

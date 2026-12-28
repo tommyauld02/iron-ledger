@@ -172,6 +172,12 @@ weigh-ins, says so, saves where it came from; 5 days can't tell; no Health
 says so; the web shows none of it. Macros offers On your feet at 11,000 with
 the target it gives; Make it, Undo, Keep. 5,000 steps above a 4,300 day
 count toward a calorie goal, and the i says so; Pro doesn't count them.
+From b124 the faults found designing setup again: every plan's movements under
+the hardest level for someone new, and the 1-day plans in the same sweep; 90
+weeks of cardio none over 45 minutes; 7 days arriving as 6 and 1 as 1; a
+weight on the last step changing the numbers saved, and one the pace isn't safe
+at saving nothing, with the way back; a plan made 20 days ago in week 1, 2 or 3
+by its first set logged; Got it clear of the plate at 393 and 320px.
 From b120 every Beginner setup goes through Your starting point (6 of 6, or 4
 of 4 with no gym days): the tips, today's weight, Back to where it came from,
 a photo picked shown and kept in IndexedDB with the check-in (never in the
