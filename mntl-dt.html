@@ -985,6 +985,28 @@
   .bc-howto li { margin: 0 0 6px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
   .bc-howto p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
   .bc-howto p:last-child { margin: 0; }
+  /* Where you train (b125): a box for each gym, what's in it ticked. */
+  .pf-place { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 14px; }
+  .pf-place p { margin: 0; }
+  .pf-place .sec-k { margin-top: 4px; }
+  .pf-place .pf-link, .pf-where > .pf-link, .pf-gear .pf-link, .swap-sheet .pf-link { align-self: flex-start; padding: 0; text-align: left; }
+  .pf-where { display: flex; flex-direction: column; gap: 12px; }
+  .pf-dash {
+    width: 100%; min-height: 44px; padding: 0 10px; background: none; border: 1.5px dashed var(--ink-3); border-radius: 2px;
+    font-family: var(--font-num); font-size: 12px; letter-spacing: .04em; color: var(--accent);
+  }
+  .pf-gear { display: flex; flex-direction: column; gap: 10px; }
+  .pf-gear .sec-k { margin-top: 6px; }
+  .wp-what .wp-gym { font-weight: 700; color: var(--ink); }
+  .wp-where { display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 10px; }
+  .wp-where .wp-q { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .wp-line > p .wp-at { margin-top: 2px; font-family: var(--font-ui); font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .gym-has {
+    grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    min-height: 44px; padding: 6px 0; margin-top: -4px; border: 0; background: none; text-align: left; font: inherit; font-size: 14px; color: var(--ink-2);
+  }
+  .gym-has b { flex: none; font-weight: 600; color: var(--accent); }
+  .gym-has span { min-width: 0; overflow-wrap: anywhere; }
   .pf-dob { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); }
   .pf-link {
     min-height: 44px; min-width: 44px; padding: 0 6px; background: none; border: 0;
@@ -5253,7 +5275,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-28.124";
+  var BUILD = "2026-12-28.125";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -5380,7 +5402,8 @@
   // on the body map at all (a treadmill), said so rather than guessed at.
   var MOVE_WORKS = {
     "Bench Press": "chest|triceps fdelt", "Incline Bench Press": "chest fdelt|triceps",
-    "Decline Bench Press": "chest|triceps", "Dumbbell Bench Press": "chest|triceps fdelt",
+    "Decline Bench Press": "chest|triceps", "Dumbbell Floor Press": "chest triceps|fdelt", "Bent-Over DB Row": "upback lats|biceps rdelt lowback",
+    "Cable Leg Curl": "hams|", "Dumbbell Leg Curl": "hams|", "Hanging Knee Raise": "abs|forearms", "Dumbbell Bench Press": "chest|triceps fdelt",
     "Incline DB Press": "chest fdelt|triceps", "Machine Chest Press": "chest|triceps fdelt",
     "Cable Fly": "chest|fdelt", "Pec Deck": "chest|fdelt", "Dumbbell Fly": "chest|fdelt",
     "Dip": "chest triceps|fdelt", "Push-Up": "chest|triceps fdelt abs", "Svend Press": "chest|fdelt",
@@ -5471,6 +5494,7 @@
     "Incline Push-Up": "chestpress|c|1|w|a bench or a sturdy table",
     "Knee Push-Up": "chestpress|c|1|w|nothing, just the floor",
     "Band Chest Press": "chestpress|c|1|r|a band around something sturdy",
+    "Dumbbell Floor Press": "chestpress|c|1|d|two dumbbells, on the floor",
     "Incline Bench Press": "incpress|h|3|b|a barbell and an incline bench in a rack",
     "Incline DB Press": "incpress|c|2|d|two dumbbells and an incline bench",
     "Incline Machine Press": "incpress|c|1|m|an incline chest press machine",
@@ -5501,6 +5525,7 @@
     "Barbell Row": "row|h|3|b|a barbell",
     "Pendlay Row": "row|h|3|b|a barbell",
     "Meadows Row": "row|c|3|b|a barbell in a landmine|1",
+    "Bent-Over DB Row": "row|c|2|d|two dumbbells",
     "Straight-Arm Pulldown": "pullover|i|1|c|a cable with a straight bar or a rope, set high",
     "Dumbbell Pullover": "pullover|i|2|d|one dumbbell and a flat bench",
     "Shrug": "shrug|i|1|d|two dumbbells or a barbell",
@@ -5511,7 +5536,7 @@
     "Rack Pull": "hinge|h|3|b|a barbell in a rack",
 
     "Machine Shoulder Press": "ohpress|c|1|m|a shoulder press machine",
-    "DB Shoulder Press": "ohpress|c|2|d|two dumbbells and a bench with a back",
+    "DB Shoulder Press": "ohpress|c|2|d|two dumbbells, and a bench with a back if there is one",
     "Smith Shoulder Press": "ohpress|c|2|s|a Smith machine and a bench with a back",
     "Arnold Press": "ohpress|c|2|d|two dumbbells and a bench with a back",
     "Band Shoulder Press": "ohpress|c|1|r|a band you can stand on",
@@ -5584,6 +5609,8 @@
     "Lying Leg Curl": "legcurl|i|1|m|a lying leg curl machine",
     "Seated Leg Curl": "legcurl|i|1|m|a seated leg curl machine",
     "Standing Leg Curl": "legcurl|i|1|m|a standing leg curl machine|1",
+    "Cable Leg Curl": "legcurl|i|1|c|a cable and an ankle strap, set low|1",
+    "Dumbbell Leg Curl": "legcurl|i|2|d|one dumbbell and a flat bench",
     "Swiss Ball Leg Curl": "legcurl|i|2|w|an exercise ball",
     "Nordic Curl": "legcurl|c|3|w|something to hold your heels down",
     "Glute-Ham Raise": "legcurl|c|3|m|a glute-ham raise bench",
@@ -5613,6 +5640,7 @@
     "Decline Sit-Up": "crunch|a|2|w|a decline bench",
     "Captain's Chair Knee Raise": "legraise|a|1|m|a captain's chair (dip station with a back)",
     "Lying Leg Raise": "legraise|a|1|w|nothing, just the floor",
+    "Hanging Knee Raise": "legraise|a|2|w|a pull-up bar",
     "Hanging Leg Raise": "legraise|a|3|w|a pull-up bar",
     "Plank": "plank|o|1|w|nothing, just the floor",
     "Side Plank": "plank|o|1|w|nothing, just the floor|1",
@@ -5636,6 +5664,7 @@
     "Incline Push-Up": "Hands on the edge of a bench, body straight, feet back. Lower your chest to the edge, then push away. The higher the bench, the easier it is.|Your chest and triceps.|Your hips sagging. Keep a straight line from head to heels.",
     "Knee Push-Up": "Knees on the floor, hands a little wider than your shoulders, a straight line from knees to head. Lower your chest to the floor, then push back up.|Your chest and triceps.|Bending at the hips. Move as one piece, like a plank.",
     "Band Chest Press": "Loop the band behind you at chest height and hold an end in each hand. Press your hands forward until your arms are almost straight, then come back slowly.|Your chest and triceps.|Letting the band snap back. Control it both ways.",
+    "Dumbbell Floor Press": "Lie on the floor, knees bent, a dumbbell in each hand over your chest. Lower them until the backs of your arms touch the floor, pause, then press up.|Your chest and triceps.|Bouncing your arms off the floor. Touch it softly.",
     "Incline Bench Press": "Set the bench at about 30 degrees. Lower the bar to your upper chest, just under your collarbones, then press it back up.|Your upper chest and the front of your shoulders.|A bench set too steep, which turns it into a shoulder press. About 30 degrees is enough.",
     "Incline DB Press": "Set the bench at about 30 degrees. Bring the dumbbells up over your upper chest, lower them to the sides of your chest, then press up.|Your upper chest, with your shoulders and triceps helping.|Dumbbells drifting apart at the bottom. Keep your wrists over your elbows.",
     "Incline Machine Press": "Set the seat so the handles start at your upper chest. Press up and forward until your arms are almost straight, then let them back slowly.|Your upper chest and the front of your shoulders.|Arching off the back pad to move more weight.",
@@ -5666,6 +5695,7 @@
     "Barbell Row": "Hold the bar, bend at the hips until your body is at about 45 degrees, back flat. Pull the bar to your belly button, then lower it.|Your whole back, with your biceps helping.|Standing up as you pull. Keep the angle the same all set.",
     "Pendlay Row": "Bend over until your back is almost level with the floor, the bar resting on the floor. Pull it fast to your lower chest, then set it down each rep.|Your upper back and lats.|Using your legs to jerk it up. Only your arms and back move.",
     "Meadows Row": "Stand side-on to a barbell in a landmine, hold the end of the bar with one hand, and bend at the hips. Pull it up past your hip, then lower.|Your back, on the side you're pulling with.|Twisting your body. Keep your hips square.",
+    "Bent-Over DB Row": "Hold a dumbbell in each hand and bend at the hips until your body is at about 45 degrees, back flat. Pull them to the sides of your waist, then lower until your arms are straight.|The middle of your back.|Rounding your lower back, or standing up to lift more. Go lighter and stay still.",
     "Straight-Arm Pulldown": "Face a high cable and hold the bar or rope with straight arms. Hinge forward a little and sweep your hands down to your thighs, then let them rise.|Your back, under your armpits.|Bending your elbows. Keep them nearly straight.",
     "Dumbbell Pullover": "Lie across or along a bench holding one dumbbell over your chest with both hands. Lower it behind your head with your arms slightly bent, then bring it back up.|Your back and chest, with a stretch.|Going deeper than your shoulders like. Stop where it feels a good stretch.",
     "Shrug": "Hold the weights at your sides. Lift your shoulders straight up toward your ears, hold a moment, then lower.|The top of your shoulders and neck (your traps).|Rolling your shoulders in circles. Straight up and down.",
@@ -5676,7 +5706,7 @@
     "Rack Pull": "Set the bar in the rack at about knee height. Grip it, back flat, and stand up tall, then lower it back to the pins.|Your upper back, glutes and hamstrings.|Leaning back at the top. Stand straight.",
 
     "Machine Shoulder Press": "Set the seat so the handles start at about shoulder height. Press them up until your arms are almost straight, then lower slowly.|The front of your shoulders and your triceps.|Arching your back off the pad. Keep it against the pad.",
-    "DB Shoulder Press": "Sit with your back against the pad, dumbbells at shoulder height, palms forward. Press them up until your arms are almost straight, then lower back to your shoulders.|Your shoulders and triceps.|Arching your lower back. Keep your back on the pad.",
+    "DB Shoulder Press": "Sit with your back against the pad, dumbbells at shoulder height, palms forward. Press them up until your arms are almost straight, then lower back to your shoulders. No bench with a back? Stand, feet under your hips.|Your shoulders and triceps.|Arching your lower back. Keep your middle tight.",
     "Smith Shoulder Press": "Set a bench with a back under the bar so it comes down in front of your face. Unhook, lower it to about chin height, press up, and twist to hook it back.|Your shoulders and triceps.|The bar coming down on your head. Check the bench position with an empty bar first.",
     "Arnold Press": "Start with the dumbbells at your shoulders, palms facing you. Press up while turning your palms to face forward, then reverse on the way down.|Your shoulders, front and side.|Rushing the turn. Keep it smooth.",
     "Band Shoulder Press": "Stand on the middle of the band and hold the ends at your shoulders. Press up until your arms are straight, then lower slowly.|Your shoulders and triceps.|Leaning back. Squeeze your bottom and stand tall.",
@@ -5749,6 +5779,8 @@
     "Lying Leg Curl": "Lie face down with the pad just above your heels and your knees just off the bench. Curl your heels toward your bottom, then lower slowly.|The back of your thighs.|Your hips lifting off the bench.",
     "Seated Leg Curl": "Sit with the pad above your heels and the thigh pad snug. Curl your heels down and under, then let them back slowly.|The back of your thighs.|Leaning back to help. Sit tall.",
     "Standing Leg Curl": "Stand with the pad behind one ankle. Curl your heel up toward your bottom, then lower slowly. Switch legs.|The back of your thigh.|Swinging your hip. Keep your thigh still.",
+    "Cable Leg Curl": "Set the cable at the bottom and strap it to one ankle. Face the machine and hold on. Curl your heel up toward your bottom, then lower it slowly. Switch legs.|The back of your thigh.|Your knee swinging forward. Keep your thigh still.",
+    "Dumbbell Leg Curl": "Lie face down on a flat bench, knees just past the end, a light dumbbell held between your feet. Curl your heels up until your shins are upright, then lower slowly.|The back of your thighs.|Going heavy too soon. Have someone set the dumbbell between your feet if you can.",
     "Swiss Ball Leg Curl": "Lie on your back with your heels on the ball. Lift your hips, then roll the ball in toward you with your heels and back out.|The back of your thighs and your glutes.|Your hips dropping. Keep them up the whole set.",
     "Nordic Curl": "Kneel with your heels held down. Keeping your body straight, lower yourself forward as slowly as you can, catch yourself with your hands, then push back up.|The back of your thighs, hard.|This one is advanced. Leave it until leg curls feel easy.",
     "Glute-Ham Raise": "Lock your feet in the bench with your knees on the pad. Lower your body forward, then curl yourself back up with your hamstrings.|The back of your thighs and your glutes.|Bending at the hips. Keep a straight line from knees to head.",
@@ -5777,6 +5809,7 @@
     "Crunch": "Lie on your back, knees bent, hands by your ears. Curl your shoulders off the floor, then lower slowly.|Your abs.|Pulling on your neck. Keep your hands light.",
     "Decline Sit-Up": "Hook your feet under the pads and lie back. Curl up to sitting, then lower slowly.|Your abs.|Throwing yourself up. Curl up one part at a time.",
     "Captain's Chair Knee Raise": "Rest your forearms on the pads, back against the pad. Lift your knees up toward your chest, then lower slowly.|Your lower abs.|Swinging your legs. Lift and lower under control.",
+    "Hanging Knee Raise": "Hang from a bar with your arms straight. Lift your knees up toward your chest, then lower them slowly.|Your lower abs.|Swinging. Let your body go still before each one.",
     "Lying Leg Raise": "Lie on your back, hands under your hips. Raise your legs to straight up, then lower them slowly toward the floor.|Your lower abs.|Your lower back arching off the floor. Bend your knees to make it easier.",
     "Hanging Leg Raise": "Hang from a bar. Lift your legs up in front of you, bending your knees if you need to, then lower slowly.|Your abs.|Swinging. Use the captain's chair until you can hang still.",
     "Plank": "Forearms on the floor, body straight from head to heels. Hold.|Your abs and your whole middle.|Your hips sagging or sticking up. A straight line, and keep breathing.",
@@ -6146,6 +6179,7 @@
   var liftNoting = null;    // the id of the movement whose note is being written
   var coachShare = null;
   var coachShareMsg = "";
+  var coachFit = null;      // { ids, gid }: a routine just added, with movements that gym can't do (b125)
   var pantryShot = null;
   var canSendImages = false;
   var imageTypes = "image/*";
@@ -6985,6 +7019,11 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-28.125", t: "Your plan fits your gym", items: [
+      "Beginner asks where you train and what’s there, and swaps anything your gym can’t do. More than one gym is fine.",
+      "Each day of the plan has its own gym. Choose another for today and the movements change to fit.",
+      "Edit gyms has a list of what’s at each one, with machines of your own. Swap offers what’s there first, for Pro too.",
+      "Five new movements, like Dumbbell Leg Curl and Hanging Knee Raise, for gyms without the machines." ] },
     { b: "2026-12-28.124", t: "Beginner plans, put right", items: [
       "Your 2 learning weeks start with your first workout, not the day you set up.",
       "No planned cardio session is over 45 minutes while another day can share it.",
@@ -7516,8 +7555,12 @@
     store.gymsRetired = store.gymsRetired || {};
     store.gymsRetired[id] = { name: g.name, tag: g.tag };
     if (store.gymLast === id) store.gymLast = null;
+    // The plan's days that were there go to a gym that's left (b125), fitted
+    // to it: left behind, they would list machines nobody can get to.
+    var before = gpSnap(), back = daySnap(TODAY), moved = gpLeaveGym(id);
     save(); render();
-    offerUndo("Removed " + g.name, function () {
+    offerUndo("Removed " + g.name + (moved ? " · " + moved + (moved === 1 ? " day" : " days") + " moved" : ""), function () {
+      if (moved) { gpRestore(before); back(); }
       store.gyms.splice(Math.min(idx, store.gyms.length), 0, g);
       delete store.gymsRetired[id];
       store.gymLast = wasLast;
@@ -7530,14 +7573,19 @@
   function chooseGym(key, id) {
     var g = gymById(id);
     if (!g) return;
-    var d = day(key), was = d.gym, wasLast = store.gymLast, before = dayGym(key);
+    var d = day(key), wasLast = store.gymLast, before = dayGym(key), back = daySnap(key);
     d.gym = id;
     if (key === TODAY) store.gymLast = id;
+    // A Beginner's planned day follows them there (b125).
+    var fit = dayRefit(key, g);
     touch(key); save(); render();
-    var label = key === TODAY ? "Training at " + g.name : shortDate(key) + " was at " + g.name;
-    if (before === id) { notify(label); return; }
-    offerUndo(label + " — targets from there", function () {
-      if (was) d.gym = was; else delete d.gym;
+    var label = key === TODAY ? "Training at " + g.name : key > TODAY ? shortDate(key) + " is at " + g.name : shortDate(key) + " was at " + g.name;
+    if (before === id && !fit.n) { notify(label); return; }
+    // What changed has to be said before the bar runs out of room.
+    if (fit.n || fit.cant) label = "At " + g.name + " · " + (fit.n ? fit.n + " swapped to fit" : "") + (fit.n && fit.cant ? ", " : "") + (fit.cant ? fit.cant + " can’t be done" : "");
+    else label += " — targets from there";
+    offerUndo(label, function () {
+      back();
       store.gymLast = wasLast;
       touch(key); save(); render();
     });
@@ -7581,6 +7629,9 @@
               '<input class="gym-in" data-gymtag="' + g.id + '" value="' + esc(g.tag || "") +
                 '" maxlength="8" placeholder="Tag" aria-label="Tag for ' + esc(g.name) + '">' +
               '<button class="split-rm" data-rmgym="' + g.id + '" aria-label="Remove ' + esc(g.name) + '">Remove</button>' +
+              // What it has (b125): the plan and Swap go by it.
+              '<button class="gym-has" data-gymgear="' + g.id + '" aria-label="What’s at ' + esc(g.name) + '"><span>' +
+                esc(gymHasWords(g) || "Say what it has, and Swap offers what’s there") + '</span><b>' + (g.kind ? "Change" : "What’s there") + '</b></button>' +
             '</div>';
           }).join("") +
           '<div class="gym-new">' +
@@ -7597,7 +7648,7 @@
     var here = dayGym(key), info = here ? gymInfo(here) : null;
     var chips = gl.map(function (g) {
       return '<button class="cat" data-gym="' + g.id + '" aria-pressed="' + (g.id === here) + '" ' +
-        'style="--catcolor:var(--accent)"><span class="tag">' + esc(gymTagOf(g)) + '</span>' + esc(g.name) + '</button>';
+        'style="--catcolor:var(--accent)">' + (g.tag ? '<span class="tag">' + esc(g.tag) + '</span>' : '') + esc(g.name) + '</button>';
     }).join("") +
       '<button class="cat cat-add" id="addGymChip" aria-label="Add a place you train">' +
         '<span class="tag">+</span>Add</button>';
@@ -7660,6 +7711,9 @@
     });
     view.querySelectorAll("[data-gymtag]").forEach(function (el) {
       el.addEventListener("change", function () { retagGym(el.dataset.gymtag, el.value); });
+    });
+    view.querySelectorAll("[data-gymgear]").forEach(function (b) {
+      b.addEventListener("click", function () { showProfile("gear", null, b.dataset.gymgear); });
     });
     view.querySelectorAll("[data-rmgym]").forEach(function (b) {
       b.addEventListener("click", function () { removeGym(b.dataset.rmgym); });
@@ -7798,6 +7852,10 @@
       added++;
     });
     if (!added) return 0;
+    // Movements the gym they train at can't do are offered a stand-in
+    // (b125), never swapped unasked: it is somebody's routine, as they wrote it.
+    var ids = store.routine.days.slice(before.days.length).map(function (dy) { return dy.id; }), fg = gymById(dayGym(TODAY));
+    coachFit = fg && fg.kind && routineAway(ids, fg).length ? { ids: ids, gid: fg.id } : null;
     save(); render();
     // Added, not replaced — your own days are untouched, and this is undoable
     // like anything else that changes the routine.
@@ -7805,9 +7863,32 @@
       function () {
         store.routine.days = before.days;
         store.moves = before.moves;
+        coachFit = null;
         save(); render();
       });
     return added;
+  }
+  function routineAway(ids, g) {
+    var out = [];
+    ids.forEach(function (id) { (store.moves[id] || []).forEach(function (m) { if (!gymHas(g, m)) out.push(m); }); });
+    return out;
+  }
+  function routineFit() {
+    var f = coachFit, g = f && gymById(f.gid);
+    coachFit = null;
+    if (!g) { render(); return; }
+    var before = {}, n = 0, isNew = isBeginner() && !!(store.gymPlan && store.gymPlan.isNew);
+    f.ids.forEach(function (id) {
+      var ml = store.moves[id];
+      if (!ml) return;
+      before[id] = ml.slice();
+      gymNames(ml.map(function (m) { return { m: m }; }), g, isNew).forEach(function (to, i) { if (to && to !== ml[i]) { ml[i] = to; n++; } });
+    });
+    save(); render();
+    offerUndo("Swapped " + n + (n === 1 ? " movement" : " movements") + " to fit " + g.name, function () {
+      Object.keys(before).forEach(function (id) { if (store.moves[id]) store.moves[id] = before[id]; });
+      save(); render();
+    });
   }
 
   // A meal is a row that holds other rows. Its numbers are always read through
@@ -9183,13 +9264,22 @@
   function dayGym(key) {
     var d = store.days[key];
     if (d && d.gym && gymInfo(d.gym)) return d.gym;
-    if (key === TODAY && gymById(store.gymLast)) return store.gymLast;
+    // A Beginner's plan says where each of its days is trained (b125).
+    if (key === TODAY) return planGym(key) || (gymById(store.gymLast) ? store.gymLast : null);
     return null;
+  }
+  function planGym(key) {
+    var gp = store.gymPlan;
+    if (!isBeginner() || !gp || !gp.gyms) return null;
+    var pl = plannedFor(key), id = pl && pl.c ? gp.gyms[pl.c.id] : null;
+    return id && gymById(id) ? id : null;
   }
   // Written onto today the moment something is logged, so the record says
   // where it happened even if the default changes later.
   function stampGym(key, d) {
-    if (!d.gym && key === TODAY && gymById(store.gymLast)) d.gym = store.gymLast;
+    if (d.gym || key !== TODAY) return;
+    var id = dayGym(key);
+    if (id && gymById(id)) { d.gym = id; store.gymLast = id; }
   }
   function sharedMove(name) { return !!(store.gymShared && store.gymShared[name]); }
   // Earlier workouts nobody has said the gym of, for the one-time question.
@@ -11775,6 +11865,146 @@
   function mainGroups(m) {
     return GP_GROUPS.filter(function (g) { return gpCredit(m, g[0]) === 1; }).map(function (g) { return g[0]; });
   }
+  // ----- what a gym has (b125) -----
+  // A gym can say what is in it: kind "big" (a commercial gym: everything,
+  // less what is in `no`) or "small" (an apartment, hotel or home gym: only
+  // what is in `have`). `own` holds machines the list doesn't know, by name.
+  // A gym with no kind has everything, as every gym did before b125, so
+  // nothing changes for one nobody has described. The ticks shape the plan
+  // and what Swap offers. They never stop anything being logged.
+  // Each is [key, its name, other words for it in the search].
+  var GEAR = [
+    ["db", "Dumbbells", "free weights"], ["bb", "Barbell", "olympic bar plates free weights"], ["rack", "Squat rack", "power rack cage"],
+    ["bar", "Pull-up bar", "chin up"], ["band", "Bands", "resistance band loop"],
+    ["flat", "Flat bench", ""], ["tilt", "Bench that tilts up", "incline adjustable"],
+    ["hi", "Cable, set high", "pulley"], ["lo", "Cable, set low", "pulley"], ["ankle", "Ankle strap", "cuff"],
+    ["smith", "Smith machine", ""], ["legpress", "Leg press", ""], ["pulldown", "Lat pulldown", ""], ["chestpress", "Chest press", "bench machine"], ["legcurl", "Leg curl", "hamstring curl"],
+    ["legext", "Leg extension", "quad knee"], ["hack", "Hack squat", ""], ["abduct", "Hip abduction", "abductor adductor outer thigh"], ["kick", "Glute kickback", "butt"],
+    ["thrust", "Hip thrust machine", "glute bridge"], ["calf", "Calf raise machine", "standing calf"], ["scalf", "Seated calf raise", ""],
+    ["pendulum", "Pendulum squat", ""], ["belt", "Belt squat", ""], ["donkey", "Donkey calf raise", ""], ["ghr", "Glute-ham raise", "ghd"],
+    ["rowm", "Seated row", "machine row low row"], ["csrow", "Chest-supported row", ""], ["pec", "Pec deck", "fly butterfly rear delt"], ["incm", "Incline chest press", ""],
+    ["shoulder", "Shoulder press", "overhead press"], ["assist", "Assisted pull-up", "assisted dip chin up"], ["latm", "Lateral raise machine", "side raise"],
+    ["backext", "Back extension bench", "hyperextension roman chair"], ["revhyper", "Reverse hyper", ""],
+    ["curlm", "Biceps curl", "arm curl"], ["preacher", "Preacher curl", ""], ["trim", "Triceps extension", ""], ["dip", "Dip bars", "parallel bars dip station"], ["captain", "Captain’s chair", "knee raise leg raise"],
+    ["kb", "Kettlebells", ""], ["ez", "EZ (curl) bar", "wavy bar"], ["trap", "Trap (hex) bar", ""], ["land", "Landmine or T-bar row", ""],
+    ["ball", "Exercise ball", "swiss stability"], ["wheel", "Ab wheel", "roller"], ["decline", "Decline bench", ""]
+  ];
+  var GEAR_NAME = {};
+  GEAR.forEach(function (g) { GEAR_NAME[g[0]] = g[1]; });
+  // What each movement on the list needs, movements grouped by what they
+  // share. A movement under two lines can be done either way; "" is nothing
+  // but the floor. `beginner` checks every movement on the list is here.
+  var GEAR_MOVES = {
+    "": "Push-Up|Incline Push-Up|Knee Push-Up|Diamond Push-Up|Pike Push-Up|Bodyweight Squat|Wall Sit|Sissy Squat|Split Squat|Reverse Lunge|Nordic Curl|Glute Bridge|Single-Leg Glute Bridge|Single-Leg Calf Raise|Crunch|Lying Leg Raise|Plank|Side Plank|Dead Bug|Russian Twist",
+    "flat": "Bench Dip|Step-Up|Bulgarian Split Squat",
+    "db": "DB Shoulder Press|Goblet Squat|Walking Lunge|Dumbbell RDL|Single-Leg RDL|Lateral Raise|Front Raise|Rear Delt Fly|Dumbbell Curl|Hammer Curl|Overhead DB Extension|Overhead Triceps Ext|Shrug|Farmer's Carry|Bent-Over DB Row|Dumbbell Floor Press",
+    "db flat": "Dumbbell Bench Press|Dumbbell Fly|Single-Arm DB Row|Dumbbell Pullover|Concentration Curl|Dumbbell Kickback|Dumbbell Hip Thrust|Dumbbell Leg Curl",
+    "db tilt": "Incline DB Press|Incline DB Curl|Spider Curl|Chest-Supported Row|Arnold Press",
+    "bb": "Barbell Row|Pendlay Row|Deadlift|Sumo Deadlift|Romanian Deadlift|Stiff-Leg Deadlift|Barbell Curl|Shrug|Svend Press",
+    "bb flat": "Hip Thrust",
+    "bb rack": "Back Squat|Front Squat|Overhead Press|Good Morning|Rack Pull|Inverted Row",
+    "bb rack flat": "Bench Press|Close-Grip Bench|JM Press",
+    "bb rack tilt": "Incline Bench Press",
+    "bb rack decline": "Decline Bench Press",
+    "trap": "Trap Bar Deadlift",
+    "land": "T-Bar Row|Landmine Press|Meadows Row",
+    "ez": "EZ-Bar Curl|Preacher Curl|Upright Row", "ez flat": "Skullcrusher",
+    "smith": "Smith Machine Squat|Smith Split Squat|Smith Calf Raise|Inverted Row", "smith flat": "Smith Machine Bench Press|Smith Machine Hip Thrust",
+    "smith tilt": "Smith Incline Press|Smith Shoulder Press",
+    "bar": "Pull-Up|Chin-Up|Hanging Leg Raise|Hanging Knee Raise", "bar band": "Band-Assisted Pull-Up",
+    "band": "Band Chest Press|Band Row|Band Shoulder Press|Band Lateral Raise|Band Pull-Apart|Band Curl|Band Pushdown|Banded Abduction|Pallof Press",
+    "dip": "Dip", "kb": "Kettlebell Swing|Goblet Squat", "ball": "Swiss Ball Leg Curl", "wheel": "Ab Wheel", "decline": "Decline Sit-Up",
+    "hi": "Single-Arm Cable Pulldown|Straight-Arm Pulldown|Triceps Pushdown|Rope Pushdown|Cable Crunch|Face Pull|Cable Woodchop",
+    "lo": "Seated Cable Row|Cable Lateral Raise|Cable Curl|Bayesian Cable Curl|Upright Row|Cable Pull-Through|Overhead Triceps Ext|Low-to-High Cable Fly",
+    "lo ankle": "Cable Kickback|Cable Hip Abduction|Cable Leg Curl",
+    "hi lo": "Cable Fly|Cable Rear Delt Fly|Pallof Press",
+    "legpress": "Leg Press|Leg Press Calf Raise", "pulldown": "Lat Pulldown|Close-Grip Pulldown|Neutral-Grip Pulldown", "chestpress": "Machine Chest Press",
+    "legcurl": "Lying Leg Curl|Seated Leg Curl|Standing Leg Curl", "legext": "Leg Extension", "hack": "Hack Squat", "abduct": "Abduction Machine",
+    "kick": "Glute Kickback Machine", "thrust": "Hip Thrust Machine", "calf": "Standing Calf Raise", "scalf": "Seated Calf Raise",
+    "pendulum": "Pendulum Squat", "belt": "Belt Squat", "donkey": "Donkey Calf Raise", "ghr": "Glute-Ham Raise",
+    "rowm": "Machine Row|Seated Cable Row", "csrow": "Chest-Supported Row", "pec": "Pec Deck|Reverse Pec Deck", "incm": "Incline Machine Press", "shoulder": "Machine Shoulder Press",
+    "assist": "Assisted Pull-Up|Assisted Dip", "latm": "Machine Lateral Raise", "backext": "Back Extension", "revhyper": "Reverse Hyper",
+    "curlm": "Machine Curl", "preacher": "Preacher Curl", "trim": "Machine Triceps Extension", "captain": "Captain's Chair Knee Raise"
+  };
+  var MOVE_GEAR = {};
+  Object.keys(GEAR_MOVES).forEach(function (k) {
+    GEAR_MOVES[k].split("|").forEach(function (m) { (MOVE_GEAR[m] = MOVE_GEAR[m] || []).push(k ? k.split(" ") : []); });
+  });
+  // Whether a gym has one piece of gear. A bench that tilts lies flat too.
+  function gearHas(g, k) {
+    if (!g || !g.kind) return true;
+    if (g.kind === "big") return (g.no || []).indexOf(k) === -1;
+    var h = g.have || [];
+    return h.indexOf(k) > -1 || (k === "flat" && h.indexOf("tilt") > -1);
+  }
+  function ownAt(g, name) { return !!g && (g.own || []).some(function (o) { return moveKey(o) === moveKey(name); }); }
+  // Whether a movement can be done at a gym. A name the list doesn't know is
+  // the owner's own and is never refused, unless it is another gym's machine.
+  function gymHas(g, name) {
+    if (!g || !g.kind || ownAt(g, name)) return true;
+    var mi = moveInfo(name), alts = mi && MOVE_GEAR[mi.n];
+    if (!alts) return !(store.gyms || []).some(function (o) { return o.id !== g.id && ownAt(o, name); });
+    return alts.some(function (a) { return a.every(function (k) { return gearHas(g, k); }); });
+  }
+  // When nothing with the same pattern can be done there: the patterns that
+  // work the same muscles, nearest first.
+  var GEAR_NEAR = {
+    chestpress: ["incpress", "dip", "tripress"], incpress: ["chestpress", "fly"], dip: ["chestpress", "tripress"], fly: ["chestpress", "incpress"],
+    pulldown: ["row", "pullover"], row: ["pulldown", "pullover"], pullover: ["pulldown", "row"], reardelt: ["row"], shrug: ["row"],
+    ohpress: ["latraise", "frontraise"], latraise: ["ohpress", "frontraise"], frontraise: ["ohpress", "latraise"],
+    triext: ["tripress"], tripress: ["triext"], squat: ["lunge"], lunge: ["squat"], kneeext: ["squat", "lunge"],
+    legcurl: ["hinge", "bridge"], hinge: ["bridge", "legcurl"], backext: ["hinge", "bridge"], bridge: ["glutekick", "hinge"],
+    glutekick: ["bridge", "abduct"], abduct: ["glutekick", "bridge"], crunch: ["legraise", "plank"], legraise: ["crunch", "plank"], plank: ["crunch", "legraise"], rotate: ["plank", "crunch"]
+  };
+  // How easily a movement stops being hard: 0 a weight goes on it, 1 a band,
+  // 2 only your body. A pull-up is hard enough to count as a weight.
+  function gearSoft(o) { return o.eq === "r" ? 1 : o.eq === "w" && !(o.lvl === 3 && o.kind !== "i") ? 2 : 0; }
+  // What stands in for a movement at a gym that can't do it: the same pattern
+  // first, then the near ones. Weights before bands before bodyweight, since
+  // a weight can go up, and a weighted near one before a bodyweight one of
+  // the same pattern. Someone new is never given the hardest level. `used`,
+  // when given, counts each movement's days this week, for some variety.
+  // Returns { m, tier }, tier 1 the same pattern and 2 a near one, or null.
+  function gymFit(g, name, skip, isNew, used) {
+    var me = moveInfo(name);
+    if (!me) return null;
+    var tiers = [me.pat].concat(GEAR_NEAR[me.pat] || []), got = null;
+    tiers.some(function (pat, ti) {
+      var pool = Object.keys(MOVE_INFO).filter(function (n) {
+        var o = moveInfo(n);
+        return o.pat === pat && n !== me.n && skip.indexOf(n) === -1 && !(isNew && o.lvl === 3) && (o.kind !== "o" || me.kind === "o" || me.kind === "a") && gymHas(g, n);
+      });
+      if (!pool.length) return false;
+      pool.sort(function (a, b) {
+        var x = moveInfo(a), y = moveInfo(b);
+        // The floor press is for a gym with no bench: with one, it comes last.
+        var fl = function (n) { return n === "Dumbbell Floor Press" && gearHas(g, "flat") ? 1 : 0; };
+        return gearSoft(x) - gearSoft(y) || fl(a) - fl(b) ||
+          (isNew ? x.lvl - y.lvl : Math.abs(x.lvl - me.lvl) - Math.abs(y.lvl - me.lvl)) ||
+          (used ? (used[a] || 0) - (used[b] || 0) : 0) || MOVE_ORDER[a] - MOVE_ORDER[b];
+      });
+      var soft = gearSoft(moveInfo(pool[0]));
+      if (!got || soft < got.soft) got = { m: pool[0], tier: ti ? 2 : 1, soft: soft };
+      return !got.soft;
+    });
+    return got;
+  }
+  // Whether two movements do the same job in a workout: one can take the
+  // other's sets when there is nothing else to give them to.
+  function gearKin(a, b) {
+    var x = moveInfo(a), y = moveInfo(b);
+    return !!x && !!y && (x.pat === y.pat || (GEAR_NEAR[x.pat] || []).indexOf(y.pat) > -1);
+  }
+  // The muscle groups nothing at a gym works, for the line that says so.
+  function gymGaps(g, isNew) {
+    return GP_GROUPS.filter(function (gr) {
+      return !Object.keys(MOVE_INFO).some(function (n) {
+        var o = moveInfo(n);
+        return !(isNew && o.lvl === 3) && gpCredit(n, gr[0]) === 1 && gymHas(g, n);
+      });
+    });
+  }
+
   // Swap (b115): what else gives the result, closest first. The same
   // pattern is the same result (a glute bridge for a hip thrust); a
   // different movement for the same main muscles is close (a cable kickback),
@@ -11782,7 +12012,17 @@
   // that workout are left out, so a swap never doubles one up. Any reason to
   // swap — no machine, it's taken, it hurts, you don't like it — gets the same
   // list (the owner, 2026-12-08).
-  function swapOptions(name, skip) {
+  // From b125 what the gym being trained at has comes first, its own machines
+  // among them, and something it doesn't have is offered only when there is
+  // room, saying so: a list that hid it would be a dead end.
+  function swapOptions(name, skip, g) {
+    if (g && g.kind) {
+      var all = swapOptionsAll(name, skip, g), here = all.filter(function (x) { return gymHas(g, x.n); }).slice(0, 7);
+      return here.concat(all.filter(function (x) { return !gymHas(g, x.n); }).slice(0, Math.min(3, 7 - here.length)).map(function (x) { x.away = true; return x; }));
+    }
+    return swapOptionsAll(name, skip).slice(0, 7);
+  }
+  function swapOptionsAll(name, skip, g) {
     var me = moveInfo(name), mine = worksOf(name).p, same = [], close = [];
     if (!mine.length) return [];
     Object.keys(MOVE_INFO).forEach(function (n) {
@@ -11802,9 +12042,18 @@
     var gym = same.filter(function (x) { return !x.home; }).sort(byLvl);
     var home = same.filter(function (x) { return x.home; }).sort(byLvl);
     same = gym.slice(0, 4).concat(home.slice(0, 1));
-    same = same.concat(gym.slice(4).concat(home.slice(1)).sort(byLvl)).slice(0, 5);
-    close.sort(function (a, b) { return b.fit - a.fit || byLvl(a, b); });
-    return same.concat(close).slice(0, 7);
+    same = same.concat(gym.slice(4).concat(home.slice(1)).sort(byLvl));
+    // Every one of the same, when a gym's list is about to thin them out.
+    if (!g) same = same.slice(0, 5);
+    // Their own machines there that share its main muscles.
+    ((g && g.own) || []).forEach(function (n) {
+      if (moveInfo(n) || moveKey(n) === moveKey(name) || (skip && skip.indexOf(n) > -1)) return;
+      var p = worksOf(n).p, share = p.filter(function (x) { return mine.indexOf(x) > -1; }).length;
+      if (share) close.push({ n: n, lvl: 1, fit: share / (p.length + mine.length - share) + 0.01, home: false, own: true });
+    });
+    var easy = store.gymPlan && store.gymPlan.isNew && isBeginner();     // new to lifting: the hardest ones last
+    close.sort(function (a, b) { return (easy ? (a.lvl > 2) - (b.lvl > 2) : 0) || b.fit - a.fit || (MOVE_INFO[a.n] && MOVE_INFO[b.n] ? byLvl(a, b) : 0); });
+    return same.concat(close);
   }
 
   // The workouts, by how many days and what comes first. Each is
@@ -11931,9 +12180,9 @@
     });
     return t;
   }
-  // a: { days, time, goal, focus, rest, lifted }. Returns the plan, or null
-  // while an answer is missing.
-  function gpBuild(a) {
+  // The answers' workouts before any sets come off, or null while one is
+  // missing: the template, with someone new's machines in it.
+  function gpBase(a) {
     var n = a.days === "ns" ? 3 : Number(a.days);
     if (!(n >= 1 && n <= 6) || !a.time || !a.goal || !a.lifted) return null;
     var focus = a.goal === "keep" ? "all" : a.focus;
@@ -11950,6 +12199,109 @@
       });
       return { n: d[0], sub: d[1], dow: t.at[i], s: s };
     });
+    return { n: n, focus: focus, isNew: isNew, t: t, days: days };
+  }
+  // One day's movements made to fit a gym (b125): what it can't do is
+  // swapped for what it can (`o` keeps the name it stands in for). With no
+  // stand-in left, its sets go to one there that does the same job, and with
+  // none of those it comes off. Returns how much had to change.
+  function gpFitDay(d, g, isNew, used) {
+    if (!g || !g.kind) return { near: 0, none: 0, same: 0, lost: [] };
+    var r = { near: 0, none: 0, same: 0, lost: [] };
+    // A pull-up bar earns its place from week one.
+    if (isNew && g.kind === "small" && gymHas(g, "Hanging Knee Raise")) d.s.forEach(function (x) { if (x.m === "Lying Leg Raise") x.m = "Hanging Knee Raise"; });
+    d.s.slice().forEach(function (x) {
+      if (gymHas(g, x.m)) return;
+      var alt = gymFit(g, x.m, d.s.map(function (y) { return y.m; }), isNew, used);
+      if (alt) { x.o = x.m; x.m = alt.m; r[alt.tier === 1 ? "same" : "near"]++; return; }
+      var kin = d.s.filter(function (y) { return y !== x && gymHas(g, y.m) && gearKin(x.m, y.m); })[0];
+      d.s.splice(d.s.indexOf(x), 1);
+      if (kin) { kin.sets = Math.min(5, kin.sets + x.sets); r.near++; }
+      else { r.none++; r.lost.push({ m: x.m, sets: x.sets }); }
+    });
+    if (used) d.s.forEach(function (x) { used[x.m] = (used[x.m] || 0) + 1; });
+    return r;
+  }
+  // A workout a gym leaves nearly bare (a back day with only a kettlebell)
+  // is filled from what is there, the muscles with the fewest sets first, and
+  // called Full body when little of it is left, since that is what it is.
+  function gpFillDay(d, g, isNew, days) {
+    if (!g || !g.kind || d.s.length > 2) return;
+    var was = d.s.length;
+    for (var guard = 0; guard < 6 && d.s.length < 4; guard++) {
+      var wk = gpWeekly(days), have = d.s.map(function (x) { return x.m; }), got = null;
+      GP_GROUPS.slice().sort(function (x, y) { return wk[x[0]] - wk[y[0]]; }).some(function (gr) {
+        if (d.s.some(function (x) { return gpCredit(x.m, gr[0]) === 1; })) return false;
+        got = Object.keys(MOVE_INFO).filter(function (n) {
+          var o = moveInfo(n);
+          return have.indexOf(n) === -1 && !(isNew && o.lvl === 3) && gpCredit(n, gr[0]) === 1 && gymHas(g, n);
+        }).sort(function (x, y) {
+          var a = moveInfo(x), b = moveInfo(y);
+          return gearSoft(a) - gearSoft(b) || a.lvl - b.lvl || MOVE_ORDER[x] - MOVE_ORDER[y];
+        })[0] || null;
+        return !!got;
+      });
+      if (!got) break;
+      d.s.push({ m: got, sets: 3 });
+    }
+    // The big movements first, as in every other workout.
+    d.s.sort(function (x, y) { return "hcilao".indexOf(GP_KIND[x.m]) - "hcilao".indexOf(GP_KIND[y.m]); });
+    if (was < 2) { d.n = "Full body"; d.sub = ""; }
+  }
+  // Which gym each day goes to, when they train at more than one (b125). A
+  // day whose movements mostly work at the smaller gym goes there; one that
+  // is mostly machines goes where the machines are. Everyone's gyms each get
+  // a day, and a tap on Your plan moves any of them. Returns a place's index
+  // for each day.
+  function gpSpots(a, places) {
+    var base = gpBase(a);
+    return base ? gpSpotsFor(base.days, base.isNew, places) : [];
+  }
+  function gpSpotsFor(days, isNew, places) {
+    var cost = days.map(function (d) {
+      return places.map(function (g) {
+        var c = { s: d.s.map(function (x) { return { m: x.m, sets: x.sets }; }) }, len = c.s.length || 1;
+        var r = gpFitDay(c, g, isNew);
+        return (r.same + r.near * 1.5 + r.none * 3) / len;
+      });
+    });
+    var used = places.map(function () { return 0; });
+    var at = cost.map(function (row) {
+      var best = 0;
+      row.forEach(function (c, i) {
+        // At a smaller gym, fewer than half its movements swapped is still a fit.
+        // With one workout a week, the gym that changes it least.
+        function cl(j) { return cost.length > 1 && row[j] < 0.45 && places[j].kind === "small" ? -1 + row[j] / 10 : row[j]; }
+        if (i && (cl(i) < cl(best) - 0.001 || (Math.abs(cl(i) - cl(best)) <= 0.001 && used[i] < used[best]))) best = i;
+      });
+      used[best]++;
+      return best;
+    });
+    places.forEach(function (g, i) {
+      if (used[i] || at.length < places.length) return;
+      var pick = -1, score = null;
+      at.forEach(function (p, di) {
+        if (used[p] < 2) return;
+        var sc = cost[di][i] - cost[di][p];
+        if (score === null || sc < score) { score = sc; pick = di; }
+      });
+      if (pick > -1) { used[at[pick]]--; at[pick] = i; used[i]++; }
+    });
+    return at;
+  }
+  // a: { days, time, goal, focus, rest, lifted }. spots, when given, is the
+  // gym each day is trained at. Returns the plan, or null while an answer is
+  // missing.
+  function gpBuild(a, spots) {
+    var base = gpBase(a);
+    if (!base) return null;
+    var n = base.n, focus = base.focus, isNew = base.isNew, t = base.t, days = base.days, lost = [];
+    var used = {};
+    if (spots) days.forEach(function (d, i) {
+      d.g = spots[i] || null;
+      gpFitDay(d, d.g, isNew, used).lost.forEach(function (m) { lost.push({ day: i, m: m.m, sets: m.sets }); });
+    });
+    if (spots) days.forEach(function (d) { gpFillDay(d, d.g, isNew, days); });
     var grow = focus === "upper" ? GP_UPPER : focus === "lower" ? GP_LOWER : [];
     function isFocus(x) { return grow.some(function (g) { return gpCredit(x.m, g) === 1; }); }
     // 1. What each group may have a week. Keeping a muscle takes about a third
@@ -12011,7 +12363,7 @@
     var wk2 = gpWeekly(days);
     var bars = GP_GROUPS.map(function (g) { return { id: g[0], name: g[1], v: Math.round(wk2[g[0]] * 2) / 2, grow: grow.indexOf(g[0]) > -1 }; });
     var title = a.goal === "keep" ? "Keep your muscle, " + n + (n === 1 ? " day" : " days") : t.title;
-    return { title: title, n: n, focus: focus, days: days, bars: bars, budget: budget, mins: mins, isNew: isNew,
+    return { title: title, n: n, focus: focus, days: days, bars: bars, budget: budget, mins: mins, isNew: isNew, lost: lost,
       capped: Math.floor((mins - 5) / 3) > budget };
   }
   // The training answers on screen, as gpBuild() wants them.
@@ -12045,12 +12397,6 @@
         h += '<span class="sec-k" id="pfGRestK">And the rest of you?</span>' +
           pfSeg("pfgrest", [["little", "Grow it a little"], ["keep", "Keep it as it is"]], pf.gRest, "pfGRestK", "two");
     }
-    h += '<div class="beg-head"><span class="sec-k" id="pfGLiftK">Ever lifted before?</span>' +
-      gpWhyBtn("pfGLiftI", pf.gI === "lift", "What this changes") + '</div>';
-    if (pf.gI === "lift")
-      h += '<div class="beg-why"><p><b>New to it:</b> your first 2 weeks are learning weeks: 2 sets of each movement, lighter, mostly on machines that guide the movement, so you learn how each one feels. From week 3, the full sets.</p>' +
-        '<p><b>Lifted before:</b> the full sets from the first day.</p></div>';
-    h += pfSeg("pfglift", [["new", "New to it"], ["lifted", "I’ve lifted before"]], pf.gLift, "pfGLiftK", "two");
     if (pfMode === "setup") h += pfCardioQHtml();
     // Someone new who picked more than an hour: about an hour is offered,
     // and keeping the time is theirs (the owner, 2026-12-06). Not unsafe,
@@ -12064,7 +12410,391 @@
           '<div class="pair"><button class="btn ghost" data-pfglong="0">Make it 1 hour</button><button class="btn ghost" data-pfglong="1">Keep ' + tn + '</button></div>') +
       '</div>';
     }
+    // Said before they start, not after (b125).
+    h += '<p class="set-hint" id="pfDoc">Pregnant, have a heart condition, or getting over an injury or surgery? Check with your doctor before you start.</p>';
     return h + '</div>';
+  }
+  // Ever lifted before (b114), asked on Where you train from b125: it
+  // decides which movements the plan starts with and which gear matters.
+  function pfLiftQHtml() {
+    var h = '<div class="beg-head"><span class="sec-k" id="pfGLiftK">Ever lifted before?</span>' +
+      gpWhyBtn("pfGLiftI", pf.gI === "lift", "What this changes") + '</div>';
+    if (pf.gI === "lift")
+      h += '<div class="beg-why"><p><b>New to it:</b> your first 2 weeks are learning weeks: 2 sets of each movement, lighter, mostly on machines that guide the movement where your gym has them, so you learn how each one feels. From week 3, the full sets.</p>' +
+        '<p><b>Lifted before:</b> the full sets from the first day.</p></div>';
+    return h + pfSeg("pfglift", [["new", "New to it"], ["lifted", "I’ve lifted before"]], pf.gLift, "pfGLiftK", "two");
+  }
+
+  // ----- Where you train (b125) -----
+  // A place on screen is a gym being described: { k, id, kind, name, have,
+  // no, own, works, out }. `id` is empty until it is saved; `out` is a gym
+  // they have that this plan leaves alone. Nothing is written to the log
+  // until pfPlacesCommit(), so Back, Cancel and Skip leave no trace.
+  var PF_WHERE = 6;
+  // The steps in order, by what this page was opened for.
+  function pfOrder() {
+    if (pfMode === "plan") return [PF_WHERE, 3, 4];
+    if (pfMode === "where" || pfMode === "gear") return [PF_WHERE];
+    if (pfMode !== "setup") return [1];
+    if (pf.mode !== "beginner") return [0, 1, 2];
+    return pf.bGym === "0" ? [0, 1, 2, 3, 5] : [0, 1, 2, PF_WHERE, 3, 4, 5];
+  }
+  function pfPlaceNew(kind) { return { k: uid(), id: "", kind: kind || "", name: "", have: [], no: [], own: [], works: {}, out: false }; }
+  // used: the ids of the gyms the plan is at now, or null when it has none.
+  function pfPlacesFrom(list, used) {
+    return list.map(function (g) {
+      return { k: g.id, id: g.id, kind: g.kind || "", name: g.name, have: (g.have || []).slice(), no: (g.no || []).slice(),
+               own: (g.own || []).slice(), works: {}, out: !!used && used.indexOf(g.id) === -1 };
+    });
+  }
+  function pfUsed() { return (pf.places || []).filter(function (p) { return !p.out; }); }
+  function pfPlaceSay(pl) { return String(pl.name || "").trim() || "this gym"; }
+  function pfPlaceDef(pl) { return pl.kind === "big" ? "Commercial gym" : "Small gym"; }
+  // What a tick stands for: a cable machine is its high and low settings,
+  // and an all-in-one station is what one usually has.
+  var GEAR_SETS = { cable: ["hi", "lo"], station: ["pulldown", "chestpress", "legext", "hi", "lo"] };
+  var GEAR_PICK = GEAR.filter(function (g) { return ["hi", "lo", "ankle"].indexOf(g[0]) === -1; }).concat([
+    ["cable", "Cable machine", "pulley crossover functional trainer"], ["station", "All-in-one station", "multi gym home gym universal"]]);
+  var GEAR_PICK_NAME = {};
+  GEAR_PICK.forEach(function (g) { GEAR_PICK_NAME[g[0]] = g[1]; });
+  var GEAR_BASE = ["db", "bb", "bar", "band"], GEAR_MAIN = ["smith", "legpress", "pulldown", "chestpress", "legcurl"];
+  // The Something else page's groups: the ones people ask for, then the rest.
+  var GEAR_GROUPS = [
+    ["Legs & glutes", ["legext", "hack", "abduct", "kick", "thrust", "calf"], ["scalf", "pendulum", "belt", "donkey", "ghr"]],
+    ["Chest, back & shoulders", ["rowm", "pec", "shoulder", "assist"], ["csrow", "incm", "latm", "backext", "revhyper"]],
+    ["Arms & abs", ["curlm", "trim", "dip", "captain"], ["preacher", "decline", "wheel"]],
+    ["Other gear", ["station", "kb"], ["rack", "ez", "trap", "land", "ball"]]
+  ];
+  var GEAR_MISS = [["Most often missing", ["bb", "rack", "smith", "hack", "thrust", "kick", "abduct", "cable"], ["db", "bar", "band", "flat", "tilt", "legpress", "pulldown", "chestpress", "legcurl"]]];
+  function pfGearOn(pl, k) {
+    var ks = GEAR_SETS[k] || [k], list = pl.kind === "big" ? pl.no : pl.have;
+    return ks.every(function (x) { return list.indexOf(x) > -1; });
+  }
+  function pfGearSet(pl, k, on) {
+    var ks = GEAR_SETS[k] || [k], big = pl.kind === "big", list = big ? pl.no : pl.have;
+    if (!big && on && k === "tilt") pfGearSet(pl, "flat", false);
+    if (!big && on && k === "flat") pfGearSet(pl, "tilt", false);
+    ks.forEach(function (x) {
+      var at = list.indexOf(x);
+      if (on && at === -1) list.push(x); else if (!on && at > -1) list.splice(at, 1);
+    });
+    // No low cable, nothing to strap an ankle to.
+    if (!big && list.indexOf("lo") === -1 && list.indexOf("ankle") > -1) list.splice(list.indexOf("ankle"), 1);
+  }
+  function pfTick(i, k, text, on, label) {
+    return '<button data-pfgear="' + i + '|' + k + '" aria-pressed="' + !!on + '"' + (label ? ' aria-label="' + esc(label) + '"' : '') + '>' + text + '</button>';
+  }
+  // The gear there, in words: "Dumbbells, Barbell, Bench that tilts up".
+  function gearWords(ks) {
+    var l = ks.slice(), out = [];
+    if (l.indexOf("hi") > -1 && l.indexOf("lo") > -1) { l.splice(l.indexOf("hi"), 1, "cable"); l.splice(l.indexOf("lo"), 1); }
+    l.forEach(function (k) { if (k !== "ankle") out.push(GEAR_PICK_NAME[k] || GEAR_NAME[k] || k); });
+    return out;
+  }
+  function pfPlaceHtml(pl, i) {
+    var gear = pfMode === "gear", nm = pfPlaceSay(pl);
+    if (pl.out) return '<div class="pf-place"><p class="set-hint"><b>' + esc(nm) + '</b> isn’t part of this plan.</p>' +
+      '<button class="pf-link" data-pfpin="' + i + '">Use it too</button></div>';
+    var h = '<div class="pf-place" data-place="' + i + '">';
+    if (!pl.kind || gear) h += '<span class="sec-k" id="pfPK' + i + '">' + (gear || !pl.id ? 'What kind of gym is it?' : 'What kind of gym is ' + esc(nm) + '?') + '</span>' +
+      '<div class="seg beg-pace" role="group" aria-labelledby="pfPK' + i + '">' +
+        [["big", "Commercial gym"], ["small", "Apartment, hotel or home gym"]].map(function (o) {
+          return '<button data-pfpkind="' + i + '|' + o[0] + '" aria-pressed="' + (pl.kind === o[0]) + '">' + o[1] + '</button>'; }).join("") + '</div>';
+    if (pl.kind && !gear) h += '<div class="field"><label for="pfPN' + i + '">' + (pl.kind === "big" ? "Commercial gym" : "Apartment, hotel or home gym") + ' · name</label>' +
+      '<input class="text" id="pfPN' + i + '" data-pfpname="' + i + '" maxlength="40" placeholder="' + (pl.kind === "big" ? "Like 24 Hour Fitness" : "Like Apartment") + '" value="' + esc(pl.name) + '"></div>';
+    if (pl.kind === "big") {
+      var no = gearWords(pl.no);
+      h += '<p class="set-hint">' + (no.length ? 'Everything but: ' + esc(no.join(", ")) + '.' : 'A commercial gym has it all, so nothing to tick.') + '</p>' +
+        '<button class="pf-link" data-pfmore="' + i + '">' + (no.length ? 'Change what’s missing' : 'Missing something here?') + '</button>';
+    }
+    if (pl.kind === "small") {
+      var has = function (k) { return pfGearOn(pl, k); };
+      // A squat rack matters to someone who has lifted: a new lifter's plan
+      // has nothing in it. It is under Something else for anyone.
+      var base = GEAR_BASE.concat(pf.gLift === "lifted" || has("rack") || !isBeginnerPf() ? ["rack"] : []);
+      h += '<span class="sec-k" id="pfPW' + i + '">What’s there?</span><div class="seg two" role="group" aria-labelledby="pfPW' + i + '">' +
+        base.map(function (k) { return pfTick(i, k, GEAR_NAME[k], has(k)); }).join("") + '</div>';
+      var bench = has("tilt") ? "tilt" : has("flat") ? "flat" : "none", cab = has("cable") ? "both" : has("hi") ? "hi" : has("lo") ? "lo" : "none";
+      h += '<span class="sec-k" id="pfPB' + i + '">Bench</span><div class="seg" role="group" aria-labelledby="pfPB' + i + '">' +
+        [["none", "None"], ["flat", "Flat"], ["tilt", "Tilts up"]].map(function (o) {
+          return '<button data-pfbench="' + i + '|' + o[0] + '" aria-pressed="' + (bench === o[0]) + '">' + o[1] + '</button>'; }).join("") + '</div>';
+      h += '<span class="sec-k" id="pfPC' + i + '">Cable machine</span><div class="seg" role="group" aria-labelledby="pfPC' + i + '">' +
+        [["none", "None"], ["hi", "High only"], ["both", "High and low"]].map(function (o) {
+          return '<button data-pfcable="' + i + '|' + o[0] + '" aria-pressed="' + (cab === o[0]) + '">' + o[1] + '</button>'; }).join("") + '</div>' +
+        (has("lo") ? '<div class="seg beg-pace">' + pfTick(i, "ankle", "It has an ankle strap", has("ankle")) + '</div>' : '');
+      var extra = pl.have.filter(function (k) { return GEAR_MAIN.concat(base, ["flat", "tilt", "hi", "lo", "ankle"]).indexOf(k) === -1; });
+      h += '<span class="sec-k" id="pfPM' + i + '">Any of these machines?</span><div class="seg two" role="group" aria-labelledby="pfPM' + i + '">' +
+        GEAR_MAIN.map(function (k) { return pfTick(i, k, GEAR_NAME[k], has(k)); }).join("") +
+        extra.map(function (k) { return pfTick(i, k, esc(GEAR_NAME[k]) + ' ✕', true, GEAR_NAME[k] + ", take it off"); }).join("") +
+        pl.own.map(function (n, oi) { return '<button data-pfown="' + i + '|' + oi + '" aria-pressed="true" aria-label="' + esc(n) + ', take it off">' + esc(n) + ' ✕</button>'; }).join("") +
+        '</div><button class="pf-dash" data-pfmore="' + i + '">+ Something else</button>';
+    }
+    if (pl.kind) h += pfFitSay(pl);
+    // One of two the same kind, or a gym that was here already, comes off by
+    // its own button: the two at the top speak for the whole kind.
+    if (!gear && (pl.id || !pl.kind || pfUsed().filter(function (o) { return o.kind === pl.kind; }).length > 1))
+      h += '<button class="pf-link" data-pfpout="' + i + '">' + (pl.id ? 'Leave ' + esc(nm) + ' out of my plan' : 'Take this one off') + '</button>';
+    return h + '</div>';
+  }
+  // Setup's own answer counts before there is a profile saved.
+  function isBeginnerPf() { return pfMode === "setup" ? pf.mode === "beginner" : isBeginner(); }
+  // What the ticks do to the plan, in a line under them.
+  function pfFitSay(pl) {
+    var any = pl.kind === "big" ? pl.no.length : pl.have.length;
+    if (!isBeginnerPf()) return '<p class="set-hint">Swap offers what’s here first.</p>';
+    if (!any) return pl.kind === "big" ? '' : '<p class="set-hint" data-fit="none">Tick what’s there, and your plan is built around it.</p>';
+    var gp = store.gymPlan, isNew = pfMode === "where" || pfMode === "gear" ? !!(gp && gp.isNew) : pf.gLift !== "lifted";
+    var gaps = gymGaps(pl, isNew);
+    if (gaps.length) {
+      var add = [["band", "a band"], ["db", "a pair of dumbbells"], ["bar", "a pull-up bar"]].filter(function (o) {
+        return pl.have.indexOf(o[0]) === -1 && !gymGaps({ kind: "small", have: pl.have.concat([o[0]]) }, isNew).length; }).map(function (o) { return o[1]; });
+      return '<p class="set-hint" data-fit="gap">Nothing ticked here works your ' + esc(listWords(gaps.map(function (g) { return g[1].toLowerCase(); }))) + ' directly, so that part of the plan is light.' +
+        (add.length ? ' ' + add[0].charAt(0).toUpperCase() + add[0].slice(1) + ' would fix that.' : '') + '</p>';
+    }
+    // The plan in use, or the one these answers point to.
+    var days = null;
+    if ((pfMode === "where" || pfMode === "gear") && gp && gp.days) days = Object.keys(gp.days).map(function (c) {
+      return { s: gp.days[c].map(function (x) { return { m: x.o || x.m, sets: x.sets }; }) }; });
+    else {
+      var a = pfGpAns(), n = Number(a.days || pf.bGym);
+      var b = gpBase({ days: a.days || String(Math.min(6, Math.max(1, n || 3))), time: a.time || "60", goal: a.goal || "build", focus: a.focus || "all", rest: a.rest || "little", lifted: isNew ? "new" : "lifted" });
+      days = b ? b.days : [];
+    }
+    var swaps = [], kept = "", used = {};
+    var mach = pl.kind === "small" ? pl.have.filter(function (k) { return GEAR_BASE.concat(["rack", "flat", "tilt", "hi", "lo", "ankle"]).indexOf(k) === -1; }) : [];
+    days.forEach(function (d) {
+      gpFitDay(d, pl, isNew, used);
+      d.s.forEach(function (x) {
+        if (x.o) swaps.push(x);
+        else if (!kept && mach.length && (MOVE_GEAR[x.m] || []).some(function (al) { return al.some(function (k) { return mach.indexOf(k) > -1; }); })) kept = x.m;
+      });
+    });
+    var eg = swaps.filter(function (x) { return moveInfo(x.o).pat === moveInfo(x.m).pat && !gearSoft(moveInfo(x.m)); })[0] || swaps[0];
+    return '<p class="set-hint" data-fit="ok"><b>Your plan fits here' + (eg ? '.</b> ' + (kept ? esc(kept) + ' stays in, and anything' : 'Anything') + ' this gym can’t do is swapped for something it can, like ' + esc(eg.m) + ' in place of ' + esc(eg.o) + '.' : '</b> as it is.') + '</p>';
+  }
+  function pfWhereHtml() {
+    if (pf.gear) return pfGearHtml();
+    var solo = pfMode === "where" || pfMode === "gear", h = '<div class="pf-where">';
+    if (!solo) h += '<div class="pf-grp">' + pfLiftQHtml() + '</div>';
+    if (pfMode !== "gear") {
+      var used = pfUsed();
+      h += '<span class="sec-k" id="pfWK">Where will you train?</span>' +
+        '<div class="seg beg-pace" role="group" aria-labelledby="pfWK">' + [["big", "Commercial gym"], ["small", "Apartment, hotel or home gym"]].map(function (o) {
+          return '<button data-pfwhere="' + o[0] + '" aria-pressed="' + used.some(function (p) { return p.kind === o[0]; }) + '">' + o[1] + '</button>'; }).join("") + '</div>';
+      if (!used.length) h += '<p class="set-hint">Pick both if you go to both. Not sure yet? Pick Commercial gym and change it any time.</p>';
+    }
+    h += (pf.places || []).map(pfPlaceHtml).join("");
+    if (pfMode !== "gear" && pfUsed().some(function (p) { return p.kind; })) h += '<button class="pf-dash" id="pfPlaceMore">+ Another gym</button>';
+    if (pfMode !== "gear" || gyms().length > 1) {
+      h += '<div class="beg-head"><span class="sec-k" id="pfSepK">Why each gym is separate</span>' + gpWhyBtn("pfSepI", pf.sep, "Why each gym is separate") + '</div>';
+      if (pf.sep) h += '<div class="beg-why" id="pfSep"><p>The same number isn’t the same effort on every machine. Pulleys, levers and weight stacks differ, so 100 lb at one gym can feel like much more or less at another.</p>' +
+        '<p>So each gym keeps its own numbers: what you did last time there, and when to go up there.</p></div>';
+    }
+    return h + '</div>';
+  }
+  // Something else: every machine the app knows, found by looking or by
+  // typing, and a way to add one it doesn't. For a commercial gym the same
+  // page asks what is missing instead.
+  function pfGearHtml() {
+    var g = pf.gear, pl = pf.places[g.i];
+    return '<div class="pf-gear"><div class="field"><label for="pfGearQ">' + (g.miss ? 'Search' : 'Search, or type a machine') + '</label>' +
+      '<input class="text" id="pfGearQ" data-pfgearq="1" autocomplete="off" placeholder="' + (g.miss ? 'Squat rack, hack squat…' : 'Leg extension, pec deck…') + '" value="' + esc(g.q) + '"></div>' +
+      '<div class="pf-gear" id="pfGearList" aria-live="polite">' + pfGearListHtml(pl, g) + '</div></div>';
+  }
+  function pfGearListHtml(pl, g) {
+    var i = g.i, q = moveKey(g.q), h = "";
+    var tick = function (k) { return pfTick(i, k, esc(GEAR_PICK_NAME[k]) + (g.miss && pfGearOn(pl, k) ? ' ✕' : ''), pfGearOn(pl, k), g.miss ? GEAR_PICK_NAME[k] + ", not there" : ""); };
+    if (q) {
+      var hits = GEAR_PICK.filter(function (x) { return moveKey(x[1] + " " + x[2]).split(" ").some(function (w) { return w.indexOf(q) === 0; }) || moveKey(x[1] + " " + x[2]).indexOf(q) > -1; });
+      if (hits.length) h += '<div class="seg two">' + hits.map(function (x) { return tick(x[0]); }).join("") + '</div>';
+      else h += '<p class="set-hint">' + (g.miss ? 'Nothing on the list is called “' + esc(g.q.trim()) + '”.' : '“' + esc(g.q.trim()) + '” isn’t on the list, so add it as your own.') + '</p>';
+    } else {
+      var hid = 0;
+      (g.miss ? GEAR_MISS.concat(GEAR_GROUPS) : GEAR_GROUPS).forEach(function (gr, gi) {
+        var ks = gr[1].concat(gr[2].filter(function (k) { return g.all || pfGearOn(pl, k); }));
+        // Missing: only the likely ones until Show everything is pressed.
+        if (g.miss && gi && !g.all) ks = gr[1].concat(gr[2]).filter(function (k) { return GEAR_MISS[0][1].indexOf(k) === -1 && pfGearOn(pl, k); });
+        else if (g.miss && gi) ks = ks.filter(function (k) { return k !== "station" && GEAR_MISS[0][1].indexOf(k) === -1; });
+        hid += gr[2].length;
+        if (ks.length) h += '<span class="sec-k">' + esc(gr[0]) + '</span><div class="seg two">' + ks.map(tick).join("") + '</div>';
+      });
+      if (!g.all && hid) h += '<button class="pf-link" id="pfGearAll">' + (g.miss ? 'Show everything' : 'Show more machines') + '</button>';
+      if (!g.miss && pfGearOn(pl, "station")) h += '<p class="set-hint">An all-in-one station usually has a lat pulldown, a chest press, a leg extension and a cable, so those are ticked. Take off any yours doesn’t have.</p>';
+    }
+    if (g.miss) return h;
+    if (pl.own.length) h += '<span class="sec-k">Your own</span><div class="seg two">' + pl.own.map(function (n, oi) {
+      return '<button data-pfown="' + i + '|' + oi + '" aria-pressed="true" aria-label="' + esc(n) + ', take it off">' + esc(n) + ' ✕</button>'; }).join("") + '</div>';
+    h += '<span class="sec-k">Not on the list?</span>';
+    if (!g.adding) return h + '<button class="pf-dash" id="pfOwnOpen">+ Add ' + (q ? '“' + esc(g.q.trim()) + '” as your own' : 'your own machine') + '</button>' +
+      '<p class="set-hint">Say what it works, and it shows up in Swap and Add movement at this gym.</p>' + (g.say ? '<p class="set-hint" id="pfGearSay" role="status"><b>' + esc(g.say) + '</b></p>' : '');
+    return h + '<div class="pf-place"><div class="field"><label for="pfOwnN">What’s it called?</label>' +
+        '<input class="text" id="pfOwnN" data-pfownname="1" maxlength="40" placeholder="The way you’ll look for it" value="' + esc(g.name) + '"></div>' +
+      '<span class="sec-k" id="pfOwnK">What does it work? Pick any</span><div class="mv-groups" role="group" aria-labelledby="pfOwnK">' + GP_GROUPS.map(function (x) {
+        return '<button data-pfownw="' + x[0] + '" aria-pressed="' + (g.works.indexOf(x[0]) > -1) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      (g.say ? '<p class="ag-err" id="pfGearSay" role="alert">' + esc(g.say) + '</p>' : '') +
+      '<div class="pair"><button class="btn" id="pfOwnAdd">Add it</button><button class="btn ghost" id="pfOwnNo">Not now</button></div></div>';
+  }
+  function pfGearDraw() {
+    var el = document.getElementById("pfGearList");
+    if (el && pf.gear) el.innerHTML = pfGearListHtml(pf.places[pf.gear.i], pf.gear);
+  }
+  function pfOwnAdd() {
+    var g = pf.gear, pl = pf.places[g.i], n = g.name.trim().replace(/\s+/g, " ");
+    if (!n) { g.say = "Give it a name first."; pfGearDraw(); return; }
+    // One the list knows already is ticked, not added twice under a new name.
+    var known = GEAR_PICK.filter(function (x) { return moveKey(x[1]) === moveKey(n); })[0], mi = moveInfo(n);
+    var ks = known ? GEAR_SETS[known[0]] || [known[0]] : mi && MOVE_GEAR[mi.n] ? MOVE_GEAR[mi.n][0] : null;
+    if (ks) {
+      ks.forEach(function (k) { pfGearSet(pl, k, true); });
+      g.say = (known ? known[1] : mi.n) + " is on the list, so it’s ticked."; g.adding = false; g.name = ""; g.q = ""; g.works = [];
+      drawProfile(); return;
+    }
+    if (!g.works.length) { g.say = "Pick what it works, so Swap knows when to offer it."; pfGearDraw(); return; }
+    if (!ownAt(pl, n)) pl.own.push(n);
+    var ids = [];
+    GP_GROUPS.forEach(function (x) { if (g.works.indexOf(x[0]) > -1) ids = ids.concat(x[2]); });
+    pl.works[n] = ids;
+    g.say = "Added " + n + "."; g.adding = false; g.name = ""; g.q = ""; g.works = [];
+    drawProfile();
+  }
+  function pfWhereCheck() {
+    if ((pfMode === "setup" || pfMode === "plan") && !pf.gLift) return "Say whether you’ve lifted before.";
+    var used = pfUsed();
+    if (!used.length) return "Pick where you’ll train. Not sure yet? Pick Commercial gym and change it any time.";
+    for (var i = 0; i < used.length; i++) {
+      if (!used[i].kind) return "Say what kind of gym " + pfPlaceSay(used[i]) + " is.";
+      if (used[i].kind === "small" && !used[i].have.length && !used[i].own.length)
+        return "Tick at least one thing at " + pfPlaceSay(used[i]) + ". One pair of dumbbells or a band is enough to plan around." +
+          (pfMode === "setup" ? " No equipment at all? Skip the plan, and log any movement you like." : "");
+    }
+    return "";
+  }
+  // The gyms written to the log. The caller saves, and has what was there.
+  function pfPlacesCommit() {
+    pfUsed().forEach(function (pl) {
+      var typed = String(pl.name || "").trim(), empty = pl.kind === "small" && !pl.have.length && !pl.own.length;
+      // Skipped halfway: a name is kept, a gym nobody described is not.
+      if (!pl.id && (!pl.kind || (empty && !typed))) return;
+      if (!Array.isArray(store.gyms)) store.gyms = [];
+      var g = pl.id && gymById(pl.id);
+      if (!g) {
+        var nm = typed || pfPlaceDef(pl), n = 2, base = nm;
+        while (store.gyms.some(function (o) { return moveKey(o.name) === moveKey(nm); })) nm = base + " " + n++;
+        g = { id: "g" + uid(), name: nm, tag: "" };
+        store.gyms.push(g); pl.id = g.id; pl.name = nm;
+      } else if (typed) g.name = typed;
+      if (!pl.kind || empty) return;
+      g.kind = pl.kind;
+      if (pl.kind === "small") { g.have = pl.have.slice(); delete g.no; }
+      else { delete g.have; if (pl.no.length) g.no = pl.no.slice(); else delete g.no; }
+      if (pl.own.length) g.own = pl.own.slice(); else delete g.own;
+      Object.keys(pl.works).forEach(function (o) {
+        if (pl.own.indexOf(o) === -1) return;
+        store.muscles = store.muscles || {};
+        store.muscles[moveKey(o)] = { p: pl.works[o].slice(), s: [], n: o };
+      });
+    });
+  }
+  // The place each of the plan's days is trained at, theirs over the app's
+  // suggestion. A choice is for the week it was made on: other answers make
+  // another week, so they start from the suggestion again.
+  function pfSpots(a) {
+    var used = pfUsed().filter(function (p) { return p.kind; });
+    if (!used.length) return null;
+    var sig = [a.days, a.goal, a.focus, a.rest].join("|") + "|" + used.map(function (p) { return p.k; }).join(",");
+    if (pf.gAtSig !== sig) { if (pf.gAtSig) pf.gAt = {}; pf.gAtSig = sig; }
+    return gpSpots(a, used).map(function (pi, di) {
+      return used.filter(function (p) { return p.k === pf.gAt[di]; })[0] || used[pi];
+    });
+  }
+  function pfPlan() { var a = pfGpAns(); return gpBuild(a, pfSpots(a)); }
+  // The clicks on Where you train and its Something else page. True when the
+  // press was one of them.
+  function pfWhereClick(b, ds) {
+    var pl, p2, sel = "";
+    function draw(focus) {
+      pf.err = ""; drawProfile();
+      var x = focus && document.querySelector(focus); if (x) x.focus({ preventScroll: true });
+      return true;
+    }
+    if (ds.pfwhere) {
+      var kind = ds.pfwhere, on = pfUsed().filter(function (p) { return p.kind === kind; });
+      sel = '[data-pfwhere="' + kind + '"]';
+      if (on.length) {
+        // Off: a gym already kept is only left out, and a new one is held in
+        // case the press was a slip, so on again brings back what was ticked.
+        on.forEach(function (p) { p.out = true; });
+        pf.held = pf.held || {}; pf.held[kind] = on.filter(function (p) { return !p.id; });
+        pf.places = pf.places.filter(function (p) { return !(p.out && !p.id); });
+      } else {
+        var back = pf.places.filter(function (p) { return p.out && p.kind === kind; }).concat((pf.held && pf.held[kind]) || []);
+        if (back.length) back.forEach(function (p) { p.out = false; if (pf.places.indexOf(p) === -1) pf.places.push(p); });
+        else pf.places.push(pfPlaceNew(kind));
+        if (pf.held) delete pf.held[kind];
+      }
+      return draw(sel);
+    }
+    if (b.id === "pfPlaceMore") { pf.places.push(pfPlaceNew("")); return draw('[data-pfpkind="' + (pf.places.length - 1) + '|big"]'); }
+    if (ds.pfpin) { pf.places[Number(ds.pfpin)].out = false; return draw(); }
+    if (ds.pfpout) {
+      pl = pf.places[Number(ds.pfpout)];
+      if (pl.id) pl.out = true; else pf.places.splice(Number(ds.pfpout), 1);
+      return draw();
+    }
+    if (ds.pfpkind) { p2 = ds.pfpkind.split("|"); pf.places[Number(p2[0])].kind = p2[1]; return draw(pfMode === "gear" ? '[data-pfpkind="' + ds.pfpkind + '"]' : "#pfPN" + p2[0]); }
+    if (ds.pfgear) {
+      p2 = ds.pfgear.split("|"); pl = pf.places[Number(p2[0])];
+      pfGearSet(pl, p2[1], !pfGearOn(pl, p2[1]));
+      if (pf.gear) pf.gear.say = "";
+      return draw('[data-pfgear="' + ds.pfgear + '"]');
+    }
+    if (ds.pfbench) {
+      p2 = ds.pfbench.split("|"); pl = pf.places[Number(p2[0])];
+      pfGearSet(pl, "flat", false); pfGearSet(pl, "tilt", false);
+      if (p2[1] !== "none") pfGearSet(pl, p2[1], true);
+      return draw('[data-pfbench="' + ds.pfbench + '"]');
+    }
+    if (ds.pfcable) {
+      p2 = ds.pfcable.split("|"); pl = pf.places[Number(p2[0])];
+      var strap = pl.have.indexOf("ankle") > -1;
+      pfGearSet(pl, "hi", p2[1] !== "none"); pfGearSet(pl, "lo", p2[1] === "both");
+      if (p2[1] === "both" && strap) pfGearSet(pl, "ankle", true);
+      return draw('[data-pfcable="' + ds.pfcable + '"]');
+    }
+    if (ds.pfown) {
+      p2 = ds.pfown.split("|"); pf.places[Number(p2[0])].own.splice(Number(p2[1]), 1);
+      return draw();
+    }
+    if (ds.pfmore) {
+      pl = pf.places[Number(ds.pfmore)];
+      pf.gear = { i: Number(ds.pfmore), q: "", all: false, adding: false, name: "", works: [], say: "", miss: pl.kind === "big", top: profGate.scrollTop };
+      draw(); profGate.scrollTop = 0; return true;
+    }
+    if (b.id === "pfGearDone") {
+      var g = pf.gear; pf.gear = null; draw('[data-pfmore="' + g.i + '"]'); profGate.scrollTop = g.top; return true;
+    }
+    if (b.id === "pfGearAll") { pf.gear.all = true; return draw(); }
+    if (b.id === "pfOwnOpen") { pf.gear.adding = true; pf.gear.say = ""; pf.gear.name = pf.gear.q.trim(); pfGearDraw(); var on2 = document.getElementById("pfOwnN"); if (on2) on2.focus({ preventScroll: true }); return true; }
+    if (b.id === "pfOwnNo") { pf.gear.adding = false; pf.gear.say = ""; pfGearDraw(); return true; }
+    if (ds.pfownw) {
+      var w = pf.gear.works, wi = w.indexOf(ds.pfownw);
+      if (wi > -1) w.splice(wi, 1); else w.push(ds.pfownw);
+      pf.gear.say = ""; pfGearDraw();
+      var wb = document.querySelector('[data-pfownw="' + ds.pfownw + '"]'); if (wb) wb.focus({ preventScroll: true });
+      return true;
+    }
+    if (b.id === "pfOwnAdd") { pfOwnAdd(); return true; }
+    if (b.id === "pfSepI") { pf.sep = !pf.sep; return draw("#pfSepI"); }
+    if (ds.pfgat) {
+      p2 = ds.pfgat.split("|"); pf.gAt[p2[0]] = p2[1]; return draw('[data-pfgat="' + ds.pfgat + '"]');
+    }
+    if (b.id === "pfWhereNext") {
+      var we = pfWhereCheck();
+      if (we) { pfSay(we); return true; }
+      pfStep = 3; draw(); profGate.scrollTop = 0; return true;
+    }
+    if (b.id === "pfWhereSave") { pfWhereSave(); return true; }
+    return false;
   }
   // Setup's cardio questions (b117).
   function pfKg() { var w = num1(pf.wt); return w ? (pf.unit === "kg" ? w : w * LB_KG) : 0; }
@@ -12159,7 +12889,14 @@
   // What the plan is for, in a sentence or two each.
   function gpNotes(p, a) {
     var out = [], kept = a.rest === "keep";
-    if (p.n === 1) {
+    // What no gym here can train (b125), said before anything about balance.
+    // Only what the plan would have had: one that leaves a muscle out on its
+    // own (one day a week, a focus) says nothing about the gym.
+    var at = p.days.map(function (d) { return d.g; }).filter(Boolean), full0 = at.length ? gpBuild(a) : null;
+    var bare = p.bars.filter(function (b) { return !b.v && full0 && full0.bars.some(function (x) { return x.id === b.id && x.v > 0; }); });
+    if (at.length && bare.length) {
+      out.push('<b>Nothing in this plan works your ' + esc(listWords(bare.map(function (b) { return b.name.toLowerCase(); }))) + ':</b> what you ticked can’t. A band or a pair of dumbbells would, and you can add one any time on the Gym tab.');
+    } else if (p.n === 1) {
       out.push('<b>One workout, your whole body.</b> It’s a real start. Published guidelines suggest 2 days a week or more, so a second day is the first thing to add when you can.');
     } else if (a.goal === "keep") {
       out.push('<b>Keeping muscle takes about a third of the work of growing it:</b> about 6 to 8 hard sets a week for each muscle, so the workouts are short.' +
@@ -12172,6 +12909,8 @@
     } else {
       out.push('<b>Every muscle is worked about twice a week</b>, with a day or more to recover in between. The big movements come first in each workout, while you’re fresh.');
     }
+    var sw = p.days.reduce(function (n, d) { return n + d.s.filter(function (x) { return x.o; }).length; }, 0);
+    if (sw) out.push('<b>Built around what your ' + (at.some(function (g) { return g !== at[0]; }) ? 'gyms have' : 'gym has') + ':</b> ' + sw + (sw === 1 ? ' movement is' : ' movements are') + ' swapped for something you can do there.');
     if (a.goal === "strong") out.push('<b>For strength,</b> the big movements use heavier weights for fewer reps, with longer rests between sets.');
     if (a.goal === "fat") out.push('<b>Lifting while you lose fat</b> tells your body to keep its muscle, so the workouts stay full. The weight comes off through what you eat.');
     if (p.isNew) out.push('<b>Your first 2 weeks are learning weeks:</b> 2 sets of each movement, lighter, to learn how each one feels. They start with your first workout. From week 3, the sets shown here.');
@@ -12187,9 +12926,10 @@
     out.push('<b>A set counts when it’s hard:</b> stop when you have about 2 good reps left in you.');
     return out;
   }
+  function pfPlaceShow(g) { return String(g.name || "").trim() || pfPlaceDef(g); }
   // The Your plan page: the week, the sets each muscle gets, and why.
   function pfPlanHtml() {
-    var a = pfGpAns(), p = gpBuild(a);
+    var a = pfGpAns(), p = pfPlan(), used = pfUsed();
     if (!p) return '<p class="set-hint">Answer the questions on the last step to see your plan.</p>';
     var chips = [p.n + (p.n === 1 ? " day" : " days"), gpTimeName(a.time)];
     GP_GOALS.forEach(function (g) { if (g[0] === a.goal) chips.push(g[1]); });
@@ -12208,10 +12948,13 @@
       var i = by[dow], d = p.days[i], open = pf.gOpen === i;
       rows += '<div class="wp-day"><button class="wp-row" data-gpday="' + i + '" aria-expanded="' + open + '">' +
         '<span class="wp-dow">' + dn + '</span><span class="wp-tag" style="--catcolor:' + DAY_COLORS[i % DAY_COLORS.length] + '">' + String.fromCharCode(65 + i) + '</span>' +
-        '<span class="wp-what"><b>' + esc(d.n + (d.sub ? " · " + d.sub : "")) + '</b><span>' + d.s.length + ' movements · ' + d.sets + ' sets · about ' + d.min + ' min</span></span>' +
+        '<span class="wp-what"><b>' + esc(d.n + (d.sub ? " · " + d.sub : "")) + '</b>' + (used.length > 1 && d.g ? '<span class="wp-gym">' + esc(pfPlaceShow(d.g)) + '</span>' : '') + '<span>' + d.s.length + ' movements · ' + d.sets + ' sets · about ' + d.min + ' min</span></span>' +
         '<svg class="wp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
         (open ? '<ul class="wp-moves">' + d.s.map(function (x) {
-          return '<li><span>' + esc(x.m) + '</span><b>' + x.sets + ' × ' + esc(x.reps) + '</b></li>'; }).join("") + '</ul>' : '') +
+          return '<li><span>' + esc(x.m) + '</span><b>' + x.sets + ' × ' + esc(x.reps) + '</b></li>'; }).join("") + '</ul>' +
+          (used.length > 1 ? '<div class="wp-where"><span class="wp-q" id="wpAt' + i + '">Where you do it</span><div class="mv-groups" role="group" aria-labelledby="wpAt' + i + '">' + used.map(function (g) {
+            return '<button data-pfgat="' + i + '|' + g.k + '" aria-pressed="' + (d.g === g) + '">' + esc(pfPlaceShow(g)) + '</button>'; }).join("") + '</div>' +
+            '<span class="set-hint">The movements change to what’s there.</span></div>' : '') : '') +
       '</div>';
     }
     var bars = p.bars.filter(function (b) { return b.v > 0 || b.grow; }).map(function (b) {
@@ -12239,28 +12982,45 @@
   // Use this plan: its workouts become the splits, its days the week's plan,
   // and the sets and reps are kept for the Gym tab. Returns what to put back
   // for Undo; the caller saves.
-  var GP_KEYS = ["routine", "moves", "week", "gymPlan", "retired", "gymGoal"];
-  function gpApply(a) {
-    var p = gpBuild(a);
-    if (!p) return null;
+  var GP_KEYS = ["routine", "moves", "week", "gymPlan", "retired", "gymGoal", "gyms", "gymLast", "muscles"];
+  function gpSnap() {
     var before = {};
     GP_KEYS.forEach(function (k) { before[k] = store[k] === undefined ? undefined : JSON.parse(JSON.stringify(store[k])); });
+    return before;
+  }
+  function gpApply(a) {
+    var p = pfPlan();
+    if (!p) return null;
+    var before = gpSnap();
+    pfPlacesCommit();   // the gyms first: the plan's days point at them
     // The splits it replaces keep their names for what was logged under
     // them, exactly as deleting one does.
     store.routine.days.forEach(function (dy) { if (!store.retired[dy.id]) store.retired[dy.id] = dy.name; });
-    var plan = { at: TODAY, ans: a, title: p.title, isNew: p.isNew, days: {} }, week = [PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST];
+    var plan = { at: TODAY, ans: a, title: p.title, isNew: p.isNew, days: {}, gyms: {} }, week = [PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST];
     store.routine.days = p.days.map(function (d) {
       var id = "d" + uid(), name = d.n + (d.sub ? " · " + d.sub : "");
       store.moves[id] = d.s.map(function (x) { return x.m; });
-      plan.days[id] = d.s.map(function (x) { return { m: x.m, sets: x.sets, reps: x.reps, rest: x.rest }; });
+      plan.days[id] = d.s.map(function (x) {
+        var e = { m: x.m, sets: x.sets, reps: x.reps, rest: x.rest };
+        if (x.o) e.o = x.o;   // what it stands in for, for a gym that has it
+        return e;
+      });
+      if (d.g && d.g.id) plan.gyms[id] = d.g.id;
       week[d.dow] = id;
       return { id: id, name: name, short: shortName(d.n) };
     });
+    // What no gym could do, kept so it can come back when one can.
+    p.lost.forEach(function (x) {
+      var id = store.routine.days[x.day].id;
+      plan.off = plan.off || {}; (plan.off[id] = plan.off[id] || []).push({ m: x.m, sets: x.sets });
+    });
+    if (!Object.keys(plan.gyms).length) delete plan.gyms;
     store.week = week;
     store.gymPlan = plan;
     store.gymGoal = p.n;
     var today = plannedFor(TODAY);
     activeCat = today && today.c ? today.c.id : store.routine.days[0].id;
+    if (gyms().length && !gymById(store.gymLast)) store.gymLast = planGym(TODAY) || (pfUsed()[0] || {}).id || null;
     planPickedFor = null;
     return before;
   }
@@ -12277,6 +13037,226 @@
     closeProfile();
     setTab("gym");
     if (ok) offerUndo("Your plan is in · " + title, function () { gpRestore(before); save(); render(); });
+  }
+
+  // ----- fitting a plan that is already in use to a gym (b125) -----
+  // list: [{ m, o }], a day's movements, `o` what one stands in for. Returns
+  // the name each should have at that gym: what was planned if it can be
+  // done there, the one it has now if that can, or a stand-in; null when
+  // nothing there does the job. The same movement never comes back twice.
+  // `keep` is names already spoken for that day.
+  function gymNames(list, g, isNew, keep) {
+    var out = [], taken = (keep || []).slice();
+    function take(i, n) { out[i] = n; taken.push(n); }
+    list.forEach(function (x, i) {
+      var base = x.o || x.m;
+      if (gymHas(g, base) && taken.indexOf(base) === -1 && !list.some(function (y) { return y !== x && y.m === base; })) take(i, base);
+      else if (gymHas(g, x.m) && taken.indexOf(x.m) === -1) take(i, x.m);
+    });
+    list.forEach(function (x, i) {
+      if (out[i]) return;
+      var fit = gymFit(g, x.o || x.m, taken.concat(list.map(function (y) { return y.m; })), isNew);
+      if (fit) take(i, fit.m); else out[i] = null;
+    });
+    return out;
+  }
+  // A plan's day made to fit a gym, its split's list with it. Returns how
+  // many movements changed, and says each change to today's cards.
+  function gpRefit(cat, g) {
+    var gp = store.gymPlan, all = gp && gp.days && gp.days[cat], ml = store.moves[cat] || [];
+    if (!all || !g) return 0;
+    var goal = (gp.ans && gp.ans.goal) || "build", n = 0;
+    // One they took off the split is theirs to leave off.
+    var list = all.filter(function (x) { return ml.indexOf(x.m) > -1; });
+    gymNames(list, g, gp.isNew).forEach(function (to, i) {
+      var x = list[i], was = x.m, base = x.o || x.m;
+      if (!to || to === was) return;
+      var at = ml.indexOf(was);
+      if (ml.indexOf(to) > -1) ml.splice(at, 1); else ml.splice(at, 1, to);
+      x.m = to; x.reps = gpReps(to, goal, gp.isNew); x.rest = gpRest(to, goal);
+      if (to === base) delete x.o; else x.o = base;
+      todayRename(cat, was, to);
+      n++;
+    });
+    // What no gym could do before comes back where one can.
+    var off = gp.off && gp.off[cat];
+    if (off) gp.off[cat] = off.filter(function (x) {
+      var here = all.map(function (y) { return y.m; });
+      var to = gymHas(g, x.m) && here.indexOf(x.m) === -1 ? x.m : (gymFit(g, x.m, here, gp.isNew) || {}).m;
+      if (!to) return true;
+      var e = { m: to, sets: x.sets, reps: gpReps(to, goal, gp.isNew), rest: gpRest(to, goal) };
+      if (to !== x.m) e.o = x.m;
+      all.push(e); if (ml.indexOf(to) === -1) ml.push(to);
+      n++;
+      return false;
+    });
+    return n;
+  }
+  // The plan's movement got a new name: today's swap for the old one has
+  // nothing left to stand in for, and a card with no sets on it follows.
+  // Sets already logged keep the name they were done as (rule 7).
+  function todayRename(cat, was, to) {
+    var d = store.days[TODAY], pl = plannedFor(TODAY);
+    if (!d || !pl || !pl.c || pl.c.id !== cat || todayGoing(cat)) return;
+    var now = (d.swaps && d.swaps[was]) || was;
+    if (d.swaps) { delete d.swaps[was]; if (!Object.keys(d.swaps).length) delete d.swaps; }
+    if (d.gymSwaps) delete d.gymSwaps[was];
+    (d.lifts || []).forEach(function (l) { if (l.cat === cat && l.movement === now && !l.sets.length) l.movement = to; });
+  }
+  // Today's workout under way: with a set logged, it is what it is, and a
+  // change to the plan is for the next one.
+  function todayGoing(cat) {
+    var d = store.days[TODAY];
+    return !!d && (d.lifts || []).some(function (l) { return l.cat === cat && l.sets.length; });
+  }
+  // A day as it is, to put back: where it was, what was swapped, and the name
+  // on every card with nothing logged on it.
+  function daySnap(key) {
+    var d = store.days[key];
+    if (!d) return function () {};
+    var gym = d.gym, sw = d.swaps ? JSON.stringify(d.swaps) : "", gs = d.gymSwaps ? JSON.stringify(d.gymSwaps) : "";
+    var names = (d.lifts || []).map(function (l) { return [l, l.movement]; });
+    return function () {
+      var dd = day(key);
+      if (gym) dd.gym = gym; else delete dd.gym;
+      if (sw) dd.swaps = JSON.parse(sw); else delete dd.swaps;
+      if (gs) dd.gymSwaps = JSON.parse(gs); else delete dd.gymSwaps;
+      names.forEach(function (x) { if (!x[0].sets.length) x[0].movement = x[1]; });
+      touch(key);
+    };
+  }
+  // Training somewhere else today: the planned movements that gym can't do
+  // are swapped for the day, as Just today would, and the ones it can come
+  // back. `d.gymSwaps` holds what the gym changed, so going back to the usual
+  // place takes away only that and keeps a swap they made themselves.
+  // Returns { n, cant }: how many are swapped, and how many can't be done.
+  function dayRefit(key, g) {
+    var r = { n: 0, cant: 0 }, d = day(key), gp = store.gymPlan, pl = plannedFor(key);
+    var list = isBeginner() && key >= TODAY && gp && gp.days && pl && pl.c ? gp.days[pl.c.id] : null;
+    if (!list) return r;
+    var ml = store.moves[pl.c.id] || [], by = d.gymSwaps || {}, sw = d.swaps || {}, now = {};
+    list = list.filter(function (x) { return ml.indexOf(x.m) > -1; });
+    list.forEach(function (x) { now[x.m] = sw[x.m] || x.m; });
+    // One with a set logged was done, wherever they go next: it stays as it is.
+    var did = list.filter(function (x) { return (d.lifts || []).some(function (l) { return l.cat === pl.c.id && l.movement === now[x.m] && l.sets.length; }); });
+    var by2 = {};
+    did.forEach(function (x) { if (by[x.m]) by2[x.m] = by[x.m]; });
+    list = list.filter(function (x) { return did.indexOf(x) === -1; });
+    list.forEach(function (x) {
+      var b = by[x.m];
+      if (!b || (sw[x.m] || "") !== b.to) return;
+      if (b.was) sw[x.m] = b.was; else delete sw[x.m];
+    });
+    by = by2;
+    gymNames(list.map(function (x) { return sw[x.m] ? { m: sw[x.m] } : { m: x.m, o: gymHas(g, x.m) ? undefined : x.o }; }), g, !!gp.isNew, did.map(function (x) { return now[x.m]; })).forEach(function (to, i) {
+      var x = list[i], cur = sw[x.m] || x.m;
+      if (!to) { r.cant++; to = cur; }
+      if (to !== cur) {
+        by[x.m] = { was: sw[x.m] || "", to: to === x.m ? "" : to };
+        if (to === x.m) delete sw[x.m]; else sw[x.m] = to;
+        r.n++;
+      }
+      if (to !== now[x.m]) (d.lifts || []).forEach(function (l) {
+        if (l.cat === pl.c.id && l.movement === now[x.m] && !l.sets.length) l.movement = to; });
+    });
+    if (Object.keys(sw).length) d.swaps = sw; else delete d.swaps;
+    if (Object.keys(by).length) d.gymSwaps = by; else delete d.gymSwaps;
+    return r;
+  }
+  // The plan's own name for a movement on a day: one swapped in for the day
+  // stands for the one it replaced, so swapping it again swaps that.
+  function planName(d, cat, name) {
+    var gp = store.gymPlan, all = (gp && gp.days && gp.days[cat]) || [];
+    if (all.some(function (x) { return x.m === name; }) || !d.swaps) return name;
+    return Object.keys(d.swaps).filter(function (k) { return d.swaps[k] === name; })[0] || name;
+  }
+  // "Lower · heavier" is Lower where there's little room.
+  function gpShort(name) { return String(name).split(" · ")[0]; }
+  // A plan's day moved to another gym, for good.
+  function gpMoveDay(cat, gid) {
+    var gp = store.gymPlan, g = gymById(gid), c = cats().filter(function (x) { return x.id === cat; })[0];
+    if (!gp || !g || !c) return;
+    var before = gpSnap(), back = daySnap(TODAY);
+    gp.gyms = gp.gyms || {}; gp.gyms[cat] = gid;
+    var n = gpRefit(cat, g), pl = plannedFor(TODAY), td = store.days[TODAY];
+    // Today marked at the old one, with nothing logged yet, goes along.
+    if (td && td.gym && pl && pl.c && pl.c.id === cat && !todayGoing(cat)) { td.gym = gid; store.gymLast = gid; touch(TODAY); }
+    save(); render();
+    offerUndo(gpShort(c.name) + " at " + g.name + (n ? " · " + n + " swapped to fit" : ""), function () {
+      gpRestore(before); back(); save(); render();
+    });
+  }
+  // A gym taken off the list: its days of the plan go to the others that say
+  // what they have. Returns how many moved; with none to go to they stay as
+  // they are, at no gym in particular.
+  function gpLeaveGym(id) {
+    var gp = store.gymPlan, left = gyms().filter(function (g) { return g.kind; });
+    var cs = gp && gp.days && gp.gyms ? Object.keys(gp.days).filter(function (c) { return gp.gyms[c] === id; }) : [];
+    if (!cs.length || !left.length) return 0;
+    // One day at a time: each goes where it changes least.
+    cs.forEach(function (c) {
+      var day1 = { s: gp.days[c].map(function (x) { return { m: x.o || x.m, sets: x.sets }; }) };
+      var g = left[gpSpotsFor([day1], !!gp.isNew, left)[0]];
+      gp.gyms[c] = g.id;
+      gpRefit(c, g);
+    });
+    return cs.length;
+  }
+  // Where you train, on its own ("where"), and one gym's list ("gear").
+  function pfWhereSave() {
+    var err = pfWhereCheck();
+    if (err) { pfSay(err); return; }
+    var gp = store.gymPlan, gear = pfMode === "gear", n = 0, before = gpSnap(), asked = store.whereAsked, back = daySnap(TODAY);
+    pfPlacesCommit();
+    var used = pfUsed(), beg = isBeginner() && gp && gp.days;
+    if (beg && gear) Object.keys(gp.days).forEach(function (c) { if (gp.gyms && gp.gyms[c] === used[0].id) n += gpRefit(c, gymById(used[0].id)); });
+    if (beg && !gear) {
+      // Their plan as it is, edits and all: only what a gym can't do changes.
+      var cs = Object.keys(gp.days);
+      var at = gpSpotsFor(cs.map(function (c) { return { s: gp.days[c].map(function (x) { return { m: x.o || x.m, sets: x.sets }; }) }; }), !!gp.isNew, used);
+      gp.gyms = {};
+      cs.forEach(function (c, i) { gp.gyms[c] = used[at[i]].id; });
+      cs.forEach(function (c) { n += gpRefit(c, gymById(gp.gyms[c])); });
+    }
+    // Training there today in place of the usual gym: today follows its new list.
+    var td = store.days[TODAY], tdWas = td ? JSON.stringify(td.swaps || {}) : "", tdMoved = false;
+    if (gear && td && td.gym === used[0].id) { dayRefit(TODAY, gymById(td.gym)); tdMoved = JSON.stringify(td.swaps || {}) !== tdWas; }
+    if (!gear) store.whereAsked = true;
+    if (gyms().length && !gymById(store.gymLast)) store.gymLast = planGym(TODAY) || used[0].id;
+    var ok = save(), nm = pfPlaceSay(used[0]);
+    closeProfile(); render();
+    var ch = n + (n === 1 ? " movement" : " movements") + " changed";
+    if (ok) offerUndo(n ? (gear ? "Saved · " : "Plan fitted · ") + ch : tdMoved ? "Saved · today’s movements changed"
+      : gear ? "Saved what’s at " + nm : beg ? "Your plan fits as it is" : "Saved where you train", function () {
+      gpRestore(before); back();
+      if (asked) store.whereAsked = asked; else delete store.whereAsked;
+      save(); render();
+    });
+  }
+  // Logged at a gym that hadn't said it had it: it does, so its list learns
+  // it. Returns what was added, in words, and how to take it back, or null.
+  function gymLearn(gid, name) {
+    var g = gid && gymById(gid);
+    if (!g || !g.kind || gymHas(g, name)) return null;
+    var was = JSON.stringify(g), mi = moveInfo(name), alts = mi && MOVE_GEAR[mi.n], said = "";
+    if (alts) {
+      var lack = alts.map(function (a) { return a.filter(function (k) { return !gearHas(g, k); }); }).sort(function (a, b) { return a.length - b.length; })[0];
+      if (g.kind === "big") { g.no = g.no.filter(function (k) { return lack.indexOf(k) === -1; }); if (!g.no.length) delete g.no; }
+      else g.have = (g.have || []).concat(lack);
+      said = listWords(gearWords(lack)) || GEAR_NAME[lack[0]];
+    } else { g.own = (g.own || []).concat([name]); said = name; }
+    return { label: said + " added at " + g.name, undo: function () {
+      var gg = gymById(gid), o = JSON.parse(was);
+      if (!gg) return;
+      ["kind", "have", "no", "own"].forEach(function (k) { if (o[k] === undefined) delete gg[k]; else gg[k] = o[k]; });
+    } };
+  }
+  // A gym's list in a line, for Edit gyms.
+  function gymHasWords(g) {
+    if (!g.kind) return "";
+    if (g.kind === "big") return (g.no || []).length ? "Everything but " + gearWords(g.no).join(", ") : "Everything a commercial gym has";
+    var w = gearWords(g.have || []).concat(g.own || []);
+    return w.slice(0, 3).join(", ") + (w.length > 3 ? " and " + (w.length - 3) + " more" : "");
   }
 
   // ----- the plan on the Gym tab (b114) -----
@@ -12317,6 +13297,11 @@
         (gp.isNew ? '<p>Your first 2 weeks are learning weeks: 2 sets of each movement, lighter, to learn how each one feels. They start with your first workout. From week 3, the full sets.</p>' : '') +
         '<p>A set counts when it’s hard: stop when you have about 2 good reps left in you. Missed a day? Do the next one when you can.</p>' +
         '<p>Change a day by tapping it on the week above, and any movement the same way as always.</p></div>';
+    // A plan made before gyms could say what they have (b125): asked once.
+    if (!gp.gyms && !store.whereAsked && !gyms().some(function (g) { return g.kind; }))
+      h += '<div class="gym-ask" id="gpWhereAsk"><p><b>Where do you train?</b></p>' +
+        '<p class="sub">Say what your gym has, and the movements it can’t do are swapped for ones it can. More than one gym is fine.</p>' +
+        '<button class="btn" id="gpWhere">Say where I train</button><button class="btn ghost" id="gpWhereNo">Not now</button></div>';
     // The planned workout for the day on screen, with its sets and reps.
     var pl = plannedFor(key), list = pl && pl.c ? gp.days[pl.c.id] : null;
     if (list) {
@@ -12325,7 +13310,8 @@
     }
     if (list && list.length) {
       var dd = store.days[key], goal = (gp.ans && gp.ans.goal) || "build", canSwap = key >= TODAY;
-      h += '<p class="wp-today-k">' + (key === TODAY ? 'Today' : WEEK_DAYS[parseYmd(key).getDay()]) + ' · ' + esc(pl.c.name) + '</p>' +
+      var gAt = gyms().length > 1 ? gymInfo(dayGym(key) || planGym(key)) : null;   // which gym, when there's more than one
+      h += '<p class="wp-today-k">' + (key === TODAY ? 'Today' : WEEK_DAYS[parseYmd(key).getDay()]) + ' · ' + esc(pl.c.name) + (gAt ? '<span class="wp-at">At ' + esc(gAt.name) + '</span>' : '') + '</p>' +
         '<ul class="wp-today">' + list.map(function (x) {
           var sets = learn ? 2 : x.sets;   // learning weeks: 2 of each, as setup says (b122)
           // Swapped for the day (Just today): the new one, its reps, and what it stands in for.
@@ -12354,7 +13340,10 @@
 
   // mode "setup": once, after the age check, About you then Your goals.
   // mode "edit": from Settings, both on one page.
-  function showProfile(mode, then) {
+  // mode "plan": the Gym tab's Build or Change my plan. "where" (b125): the
+  // gyms alone, for a plan made before gyms could say what they have.
+  // "gear": one gym's list, `gid`, from Edit gyms and from Swap.
+  function showProfile(mode, then, gid) {
     var pr = store.profile || {}, g = normGoal(store.goal), cg = cardioGoal(), w = latestBw(), metric = bwUnit() === "kg";
     var cm = pr.cm || "", ft = pr.ft || "", inch = pr.inch == null ? "" : String(pr.inch);
     // a height kept in the other unit, shown in this one
@@ -12388,8 +13377,13 @@
       // The training questions (b114), from the plan in use if there is one
       gDays: gpA.days || "", gTime: gpA.time || "", gGoal: gpA.goal || "", gFocus: gpA.focus || "", gRest: gpA.rest || "",
       gLift: gpA.lifted || "", gLong: !!gpA.long, gI: "", gOpen: -1,
+      // Where you train (b125): the gyms being described, and which day is where
+      places: [], gAt: {}, gAtSig: "", gear: null, sep: mode !== "gear",
       used: false, err: ""
     };
+    var gpG = store.gymPlan && store.gymPlan.gyms;
+    if (mode === "gear") pf.places = pfPlacesFrom([gymById(gid)], null);
+    else if (mode !== "edit") pf.places = pfPlacesFrom(gyms(), gpG ? Object.keys(gpG).map(function (c) { return gpG[c]; }) : null);
     // Setup opens on Pro or Beginner; Settings → You on the page itself; the
     // Gym tab's Build my plan on the training questions (b114).
     if (mode === "plan" && !pf.gDays && Number(store.gymGoal) >= 1) pf.gDays = String(Math.min(6, Math.round(Number(store.gymGoal))));
@@ -12409,7 +13403,12 @@
       if (cp) { pf.cCount = cp.count; pf.cNone = cp.none || ""; }
     }
     pf.begSig = pfBegSig();
-    pfMode = mode; pfStep = mode === "setup" ? 0 : mode === "plan" ? 3 : 1; pfThen = then || null;
+    pfMode = mode; pfStep = mode === "setup" ? 0 : mode === "plan" || mode === "where" || mode === "gear" ? PF_WHERE : 1; pfThen = then || null;
+    // The gyms its days are at now, as long as the week stays this one.
+    if (mode === "plan" && gpG && store.gymPlan.days) {
+      Object.keys(store.gymPlan.days).forEach(function (c, i) { if (gpG[c]) pf.gAt[i] = gpG[c]; });
+      if (pfUsed().length) pfSpots(pfGpAns());
+    }
     drawProfile();
     profGate.hidden = false;
     profGate.scrollTop = 0;
@@ -13000,13 +13999,22 @@
     // The Gym tab's Build my plan opens on those two alone.
     // From b120 a Beginner's setup ends on Your starting point (step 5).
     var cOnly = setup && beg && pf.bGym === "0";   // no gym days: cardio alone is step 4 (b122)
-    var total = beg ? (pf.bGym !== "0" ? 6 : 5) : 3, gp = pfStep === 4 ? gpBuild(pfGpAns()) : null;
-    var shown = pfStep === 5 ? total : pfStep + 1;
-    var title = pfStep === 5 ? "Your starting point" : cOnly && pfStep === 3 ? "Your cardio" : plan || pfStep >= 3 ? (pfStep === 3 ? "Let’s build your plan" : gp ? gp.title : "Your plan")
+    // From b125 Where you train comes before the questions: what is there
+    // decides what the plan can be.
+    var solo = pfMode === "where" || pfMode === "gear", where = pfStep === PF_WHERE;
+    var ord = pfOrder(), total = ord.length, gp = pfStep === 4 ? pfPlan() : null;
+    var shown = ord.indexOf(pfStep) + 1;
+    var title = pf.gear ? (pf.gear.miss ? "What’s missing at " : "What else is at ") + pfPlaceSay(pf.places[pf.gear.i]) + "?"
+      : pfMode === "gear" ? "What’s at " + pfPlaceSay(pf.places[0]) + "?" : where ? "Where you train"
+      : pfStep === 5 ? "Your starting point" : cOnly && pfStep === 3 ? "Your cardio" : plan || pfStep >= 3 ? (pfStep === 3 ? "Let’s build your plan" : gp ? gp.title : "Your plan")
       : !setup ? "You" : pfStep === 0 ? "How do you want to start?" : pfStep === 1 ? "About you" : beg ? "Your numbers" : "Your goals";
-    var h = '<span class="ag-k">' + (plan ? (pfStep === 3 ? "Your training" : "Your plan") : setup ? "Set up · " + shown + " of " + total : "MNTL D&amp;T") + '</span>' +
+    var h = '<span class="ag-k">' + (solo ? "Your gyms" : plan ? (pfStep === 4 ? "Your plan" : "Your training") : setup ? "Set up · " + shown + " of " + total : "MNTL D&amp;T") + '</span>' +
       '<h2 id="profTitle">' + esc(title) + '</h2>' +
-      '<p>' + (pfStep === 5 ? "A photo and your weight today, so in a few weeks you can see how far you’ve come. Only you see it; photos stay on this phone."
+      '<p>' + (pf.gear ? (pf.gear.miss ? "Tap anything it doesn’t have. Your plan works around it." : "Tap what’s there. Your plan and Swap use it.")
+        : pfMode === "gear" ? (isBeginner() ? "What you tick shapes your plan and what Swap offers." : "What you tick decides what Swap offers first.") + " It never stops you logging anything."
+        : pfMode === "where" ? "Say what each gym has, and your plan fits it. Pick every place you go now. You can add more gyms, or change what’s in one, any time on the Gym tab."
+        : where ? "Pick every place you go now. You can add more gyms, or change what’s in one, any time on the Gym tab."
+        : pfStep === 5 ? "A photo and your weight today, so in a few weeks you can see how far you’ve come. Only you see it; photos stay on this phone."
         : cOnly && pfStep === 3 ? "Cardio is the best thing for your heart, and it makes room in what you can eat. Pick what suits you; change it any time."
         : pfStep === 3 ? "A plan built from your answers. You can change any of it after."
         : pfStep === 4 ? "Your week, worked out from your answers. Look it over, then use it."
@@ -13016,13 +14024,19 @@
         : beg ? "A few questions, and the app works out what to eat each day. Every number can be changed later."
         : "The goals the app counts you toward. Change any of them later from Settings.") + '</p>';
     if (setup && pfStep === 0) h += pfStartHtml();
-    if (!setup && !plan) h += pfModeHtml();
-    if ((!setup && !plan) || pfStep === 1) h += (setup ? "" : '<h3>About you</h3>') + pfAboutHtml();
-    if ((!setup && !plan) || pfStep === 2) h += (setup ? "" : '<h3>Your goals</h3>') + (beg ? pfBegHtml() : pfGoalsHtml());
+    if (where) h += pfWhereHtml();
+    var page = !setup && !plan && !solo;   // Settings → You, all on one page
+    if (page) h += pfModeHtml();
+    if (page || pfStep === 1) h += (setup ? "" : '<h3>About you</h3>') + pfAboutHtml();
+    if (page || pfStep === 2) h += (setup ? "" : '<h3>Your goals</h3>') + (beg ? pfBegHtml() : pfGoalsHtml());
     if (pfStep === 3) h += cOnly ? '<div class="pf-grp">' + pfCardioQHtml() + '</div>' : pfGymQHtml();
     if (pfStep === 4) h += pfPlanHtml();
     if (pfStep === 5) h += pfStartPtHtml();
-    var acts = !setup && !plan
+    var acts = pf.gear ? '<button class="btn" id="pfGearDone">Done</button>'
+      : solo ? '<button class="btn" id="pfWhereSave">' + (pfMode === "gear" ? "Save" : "Fit my plan") + '</button><button class="btn ghost" id="pfBack">Cancel</button>'
+      : where ? '<button class="btn" id="pfWhereNext">Next: your training</button><button class="btn ghost" id="pfBack">' + (plan ? "Cancel" : "Back") + '</button>' +
+        (setup ? '<button class="btn ghost" id="pfNoPlan">Skip the plan</button>' : '')
+      : page
       ? '<button class="btn" id="pfSave">Save</button><button class="btn ghost" id="pfCancel">Cancel</button>'
       : pfStep === 0
       ? '<button class="btn ghost" id="pfSkip">Skip for now</button>'
@@ -13033,9 +14047,9 @@
       : cOnly && pfStep === 3
       ? '<button class="btn" id="pfCardioNext">Next: your starting point</button><button class="btn ghost" id="pfBack">Back</button>'
       : pfStep === 2 && beg && pf.bGym !== "0"
-      ? '<button class="btn" id="pfGymNext">Next: your training</button><button class="btn ghost" id="pfBack">Back</button>'
+      ? '<button class="btn" id="pfGymNext">Next: where you train</button><button class="btn ghost" id="pfBack">Back</button>'
       : pfStep === 3
-      ? '<button class="btn" id="pfPlanNext">Next: see your plan</button><button class="btn ghost" id="pfBack">' + (plan ? "Cancel" : "Back") + '</button>' +
+      ? '<button class="btn" id="pfPlanNext">Next: see your plan</button><button class="btn ghost" id="pfBack">Back</button>' +
         (setup ? '<button class="btn ghost" id="pfNoPlan">Skip the plan</button>' : '')
       : pfStep === 4
       ? '<button class="btn" id="pfPlanUse">' + (setup ? "Use this plan · next" : "Use this plan") + '</button><button class="btn ghost" id="pfBack">Back</button>'
@@ -13133,7 +14147,7 @@
     notify("You’re in · fill in your profile any time from Settings");
     if (then) then();
   }
-  var PF_KEYS = ["profile", "goal", "bwUnit", "waterOn", "waterGoalMl", "gymGoal", "cardioGoal", "bwGoal", "bwPlan", "cardioPlan", "cardioTypes"];
+  var PF_KEYS = ["gyms", "gymLast", "muscles", "profile", "goal", "bwUnit", "waterOn", "waterGoalMl", "gymGoal", "cardioGoal", "bwGoal", "bwPlan", "cardioPlan", "cardioTypes"];
   function pfSave() {
     var err = pfCheck("all");
     if (err) { pfSay(err); return; }
@@ -13230,6 +14244,11 @@
     else if (pf.begRe && store.bwPlan && store.bwPlan.by > TODAY) delete store.bwPlan;
     // Beginner's training plan (b114): its splits, its week, its sets.
     var gpBefore = pf.gUse ? gpApply(pfGpAns()) : null;
+    // The plan skipped, the gyms they named are still theirs (b125).
+    if (!gpBefore && pfMode === "setup" && pf.mode === "beginner" && pf.bGym !== "0") {
+      pfPlacesCommit();
+      if (gyms().length && !gymById(store.gymLast)) store.gymLast = gyms()[0].id;
+    }
     // Your starting point (b120): today's check-in, from the photo and the
     // weight, as the Progress tab's own would be. Nothing to keep, no check-in.
     var startPhoto = pf.sTake ? pf.sPhoto || "" : "", started = false, oldStartPhoto = null;
@@ -13280,6 +14299,10 @@
     if (t && (t.id === "pfSCam" || t.id === "pfSLib") && t.files && t.files[0]) pfStartPhoto(t.files[0]);
   });
   function pfTyped(e) {
+    var td = e.target.dataset || {};
+    if (pf && td.pfpname) { pf.places[Number(td.pfpname)].name = e.target.value; return; }
+    if (pf && pf.gear && td.pfgearq) { if (pf.gear.q !== e.target.value) { pf.gear.q = e.target.value; pf.gear.say = ""; pfGearDraw(); } return; }
+    if (pf && pf.gear && td.pfownname) { pf.gear.name = e.target.value; return; }
     var k = e.target.getAttribute && e.target.getAttribute("data-pf");
     if (!k || !pf || pf[k] === e.target.value) return;
     pf[k] = e.target.value;
@@ -13299,6 +14322,7 @@
     var b = e.target.closest && e.target.closest("button");
     if (!b || !pf) return;
     var ds = b.dataset;
+    if (pfWhereClick(b, ds)) return;
     // Pro or Beginner, and Beginner's questions (b112)
     if (b.id === "pfPickPro" || b.id === "pfPickBeg") {
       pf.mode = b.id === "pfPickBeg" ? "beginner" : "pro"; pfStep = 1; pf.err = "";
@@ -13359,7 +14383,7 @@
       if (ge) { pfSay(ge); return; }
       // The two are one answer, so a change on Your numbers comes along too.
       if (Number(pf.bGym) >= 1 && !(pf.gDays === "ns" && pf.bGym === "3")) pf.gDays = String(Math.min(6, Number(pf.bGym)));
-      pfStep = 3; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
+      pfStep = PF_WHERE; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfPlanNext") {
       var pe = pfGymCheck();
@@ -13367,7 +14391,7 @@
       pfStep = 4; pf.err = ""; pf.gOpen = -1; pf.gI = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfGpAgain") { pfStep = 3; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return; }
-    if (b.id === "pfNoPlan") { var ne = pfBegApply(); if (ne) { pfSay(ne); return; } pf.gUse = false; pfStartGo(3); return; }
+    if (b.id === "pfNoPlan") { var ne = pfBegApply(); if (ne) { pfSay(ne); return; } pf.gUse = false; pfStartGo(pfStep); return; }
     if (b.id === "pfPlanUse") {
       if (pfMode === "plan") { pfPlanUse(); return; }
       var ue = pfBegApply();
@@ -13431,8 +14455,9 @@
       drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfBack") {
-      if (pfMode === "plan" && pfStep === 3) { closeProfile(); return; }
-      pfStep = pfStep === 5 ? pf.sFrom : pfStep >= 3 ? pfStep - 1 : 1; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
+      var od = pfOrder(), oi = od.indexOf(pfStep);
+      if (pfMode !== "setup" && oi < 1) { closeProfile(); return; }
+      pfStep = pfStep === 5 ? pf.sFrom : od[oi - 1] || 1; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfSkip") { pfSkip(); return; }
     if (b.id === "pfHsGo") {
@@ -16012,6 +17037,11 @@
           '<button class="cat" data-setplan="" aria-pressed="' + (pnow === "") + '" style="--catcolor:var(--ink-3)">' +
             '<span class="tag">–</span>Open</button>' +
         '</div>' +
+        // Where the plan has that day (b125), when there is a choice.
+        (isBeginner() && ppl && ppl.c && store.gymPlan && store.gymPlan.days && store.gymPlan.days[ppl.c.id] && gyms().length > 1
+          ? '<span class="wb-q" id="wbWhere">' + esc(gpShort(ppl.c.name)) + ' is at</span><div class="cats" role="group" aria-labelledby="wbWhere">' + gyms().map(function (g) {
+              return '<button class="cat" data-plangym="' + ppl.c.id + '|' + g.id + '" aria-pressed="' + ((store.gymPlan.gyms || {})[ppl.c.id] === g.id) + '" style="--catcolor:var(--accent)">' + esc(g.name) + '</button>'; }).join("") + '</div>'
+          : '') +
         // Forgot to log it? The day itself is one tap away, to log it the
         // usual way under Today's split and lock it in.
         (weekPick <= TODAY && weekPick !== key
@@ -16057,6 +17087,7 @@
     // Where today is: the targets below come from the last time at this gym.
     var here = gyms().length ? dayGym(key) : null;
     var hereInfo = here ? gymInfo(here) : null;
+    var gymKnown = !!(here && gymById(here) && gymById(here).kind);   // it says what it has (b125)
     // With the day locked in: the body, coloured by how hard each muscle was
     // worked, and the same in words under it — colour alone says nothing to
     // a colour-blind eye, and the list gives the numbers (b88).
@@ -16186,6 +17217,8 @@
         h += '<div class="bc-howto"><ol>' + steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' +
           '<p><b>Where you should feel it:</b> ' + esc(mi.feel) + '</p>' +
           '<p><b>Watch for:</b> ' + esc(mi.watch) + '</p>' +
+          (/^(Back Squat|Front Squat|Bench Press|Incline Bench Press|Decline Bench Press|Close-Grip Bench|JM Press)$/.test(mi.n)
+            ? '<p class="bc-safe"><b>Alone with the bar?</b> Set the rack’s safety bars just under your lowest point, or ask someone to spot you.</p>' : '') +
           '<p class="bc-small">Not sure how to set it up? Ask the staff. Showing you is part of their job.</p></div>';
       }
       return h;
@@ -16438,7 +17471,8 @@
               ? v.sets + (v.sets === 1 ? ' set · ' : ' sets · ') + v.reps + ' reps · ' + fmt(v.vol) + ' lb volume'
               : (locked ? 'No sets logged' : '✓ logs a set — tap a logged set to change or remove it')) + '</span>' +
             (locked ? '' : '<span class="lf-btns">' +
-              (isBeginner() && !bp && !l.sets.length ? '<button data-swaplift="' + i + '" aria-label="Swap ' + esc(l.movement) + '">Swap</button>' : '') +
+              // Pro gets Swap at a gym that says what it has (b125).
+              ((isBeginner() ? !bp : gymKnown) && !l.sets.length ? '<button data-swaplift="' + i + '" aria-label="Swap ' + esc(l.movement) + '">Swap</button>' : '') +
               '<button data-rmlift="' + i + '">Remove</button></span>') +
           '</div>' +
         '</div>' +
@@ -16530,18 +17564,21 @@
     // they'd have to know. Easiest to learn first.
     function mvFindHtml() {
       var have = (store.moves[activeCat] || []).concat(d.lifts.map(function (l) { return l.movement; }));
-      var lvl = ["", "Easy to learn", "Some practice", "Advanced"];
+      var lvl = ["", "Easy to learn", "Some practice", "Advanced"], fg = gymById(dayGym(key) || planGym(key));
+      if (fg && !fg.kind) fg = null;
+      var own = mvGroup && fg ? (fg.own || []).filter(function (n) { return !moveInfo(n) && mainGroups(n).indexOf(mvGroup) > -1; }) : [];
       var list = mvGroup ? Object.keys(MOVE_INFO).filter(function (n) { return mainGroups(n).indexOf(mvGroup) > -1; })
-        // The ones that work it most, alone, first; then easiest to learn.
-        .sort(function (a, b) { return mainGroups(a).length - mainGroups(b).length || moveInfo(a).lvl - moveInfo(b).lvl || MOVE_ORDER[a] - MOVE_ORDER[b]; }) : [];
+        // What's at this gym first (b125), then the ones that work it most,
+        // alone, then the easiest to learn.
+        .sort(function (a, b) { return (fg ? gymHas(fg, b) - gymHas(fg, a) : 0) || mainGroups(a).length - mainGroups(b).length || moveInfo(a).lvl - moveInfo(b).lvl || MOVE_ORDER[a] - MOVE_ORDER[b]; }) : [];
       return '<div class="mv-find"><p class="mv-q" id="mvQ">Or find one by what it works</p>' +
         '<div class="mv-groups" role="group" aria-labelledby="mvQ">' + GP_GROUPS.map(function (g) {
           return '<button data-mvgroup="' + g[0] + '" aria-pressed="' + (mvGroup === g[0]) + '">' + g[1] + '</button>';
         }).join("") + '</div>' +
-        (list.length ? '<div class="sw-list">' + list.map(function (n) {
-          var mi = moveInfo(n), on = d.lifts.some(function (l) { return l.movement === n; });
+        (list.length ? '<div class="sw-list">' + own.concat(list).map(function (n) {
+          var mi = moveInfo(n) || { lvl: 1, need: "your own machine at " + (fg ? fg.name : "") }, away = fg && !gymHas(fg, n), on = d.lifts.some(function (l) { return l.movement === n; });
           return '<button class="sw-opt" data-mvadd="' + esc(n) + '"><b>' + esc(n) + '</b><span class="need">' + esc(mi.need) + '</span>' +
-            '<span class="fit"><span class="k' + (mi.lvl > 1 ? ' close' : '') + '">' + lvl[mi.lvl] + '</span>' +
+            '<span class="fit"><span class="k' + (mi.lvl > 1 || away ? ' close' : '') + '">' + (away ? 'Not at ' + esc(fg.name) : lvl[mi.lvl]) + '</span>' +
             '<span class="sr">' + (on ? 'In today’s workout' : have.indexOf(n) > -1 ? 'On this split' : '') + '</span></span></button>';
         }).join("") + '</div><p class="est-note">Tap one to add it to today. Not sure how a machine works? Ask the staff: showing you is part of their job.</p>' : '') +
       '</div>';
@@ -16645,29 +17682,33 @@
     // line says what to do about pain.
     function swapSheetHtml() {
       if (!swapFor) return "";
-      var f = swapFor, gp = store.gymPlan, goal = (gp && gp.ans && gp.ans.goal) || "build", isNew = !!(gp && gp.isNew);
-      var pe = gp && gp.days && gp.days[f.cat] ? gp.days[f.cat].filter(function (x) { return x.m === f.name; })[0] : null;
+      var beg0 = isBeginner(), f = swapFor, gp = store.gymPlan, goal = (gp && gp.ans && gp.ans.goal) || "build", isNew = !!(gp && gp.isNew);
+      var pn = planName(d, f.cat, f.name), cur = (d.swaps && d.swaps[pn]) || f.name;
+      var pe = gp && gp.days && gp.days[f.cat] ? gp.days[f.cat].filter(function (x) { return x.m === pn; })[0] : null;
       var sets = pe ? pe.sets : 3;
-      var opts = swapOptions(f.name, (store.moves[f.cat] || []).concat(d.lifts.map(function (l) { return l.movement; })));
+      if (beg0 && isNew && pe && gpWeekNo(key) <= 2) sets = 2;     // a learning week shows 2
+      var sg = gymById(dayGym(key) || planGym(key)), beg = isBeginner();
+      var opts = swapOptions(f.name, (store.moves[f.cat] || []).concat(cur, d.lifts.map(function (l) { return l.movement; })), sg);
       var what = listWords(worksOf(f.name).p.map(muscleName)).toLowerCase();
       var x = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       return '<div class="sheet swap-sheet" id="swapSheet"><div class="sheet-inner">' +
-        '<div class="sh-head"><h2>Swap ' + esc(f.name) + '</h2><button id="swapClose" aria-label="Close">' + x + '</button></div>' +
+        '<div class="sh-head"><h2>Swap ' + esc(cur) + '</h2><button id="swapClose" aria-label="Close">' + x + '</button></div>' +
         (opts.length
-          ? '<p class="sw-lead">Busy, no equipment, or it doesn’t feel right? These work your ' + esc(what) + ' the same way. Closest first.</p>' +
+          ? '<p class="sw-lead">Busy, no equipment, or it doesn’t feel right? These work your ' + esc(what) + ' the same way. ' + (sg && sg.kind ? 'What’s at ' + esc(sg.name) + ' comes first.' : 'Closest first.') + '</p>' +
             '<div class="sw-when" role="group" aria-label="Swap it"><span>Swap it</span>' +
               '<button data-swapwhen="today" aria-pressed="' + (swapWhen === "today") + '">' + (key === TODAY ? 'Just today' : 'Just ' + WEEK_DAYS[parseYmd(key).getDay()]) + '</button>' +
               '<button data-swapwhen="always" aria-pressed="' + (swapWhen === "always") + '">From now on</button></div>' +
             '<div class="sw-list">' + opts.map(function (o) {
               var mi = moveInfo(o.n);
-              return '<button class="sw-opt" data-swapto="' + esc(o.n) + '"><b>' + esc(o.n) + '</b><span class="need">' + esc(mi.need) + '</span>' +
-                '<span class="fit"><span class="k' + (o.same ? '' : ' close') + '">' + (o.same ? 'Same result' : 'Close') + '</span>' +
-                '<span class="sr">' + sets + ' × ' + esc(gpReps(o.n, goal, isNew)) + '</span></span></button>';
+              return '<button class="sw-opt" data-swapto="' + esc(o.n) + '"><b>' + esc(o.n) + '</b><span class="need">' + esc(mi ? mi.need : "your own machine at " + sg.name) + '</span>' +
+                '<span class="fit"><span class="k' + (o.same && !o.away ? '' : ' close') + '">' + (o.away ? 'Not at ' + esc(sg.name) : o.same ? 'Same result' : 'Close') + '</span>' +
+                (beg ? '<span class="sr">' + sets + ' × ' + esc(gpReps(o.n, goal, isNew)) + '</span>' : '') + '</span></button>';
             }).join("") + '</div>' +
-            '<p class="sw-keep">Each keeps your ' + sets + (sets === 1 ? ' set' : ' sets') + '. The lighter ones get more reps instead.</p>'
-          : '<p class="sw-lead">The movement list doesn’t know ' + esc(f.name) + ', so it can’t say what’s like it. You can add any movement under Add movement.</p>') +
-        '<p class="est-note">Sets already logged as ' + esc(f.name) + ' stay as ' + esc(f.name) + '. If a movement hurts, stop it; pain that’s sharp or still there the next day is worth a doctor or physio.</p>' +
-        '<div class="sheet-actions"><button class="btn ghost" id="swapKeep">Keep ' + esc(f.name) + '</button></div>' +
+            (sg && sg.kind ? '<button class="pf-link" id="swapGear" data-gymgear2="' + sg.id + '">Change what’s at ' + esc(sg.name) + '</button>' : '') +
+            (!beg ? '' : '<p class="sw-keep">Each keeps your ' + sets + (sets === 1 ? ' set' : ' sets') + '. The lighter ones get more reps instead.</p>')
+          : '<p class="sw-lead">The movement list doesn’t know ' + esc(cur) + ', so it can’t say what’s like it. You can add any movement under Add movement.</p>') +
+        '<p class="est-note">Sets already logged as ' + esc(cur) + ' stay as ' + esc(cur) + '. If a movement hurts, stop it; pain that’s sharp or still there the next day is worth a doctor or physio.</p>' +
+        '<div class="sheet-actions"><button class="btn ghost" id="swapKeep">Keep ' + esc(cur) + '</button></div>' +
       '</div></div>';
     }
 
@@ -16844,37 +17885,40 @@
     // the old one's place; From now on changes the split's list and the
     // plan's sets and reps. Either way a card for it today with nothing on it
     // yet takes the new name, and sets already logged keep theirs (rule 7).
+    var swGear = document.getElementById("swapGear");
+    if (swGear) swGear.addEventListener("click", function () { swapFor = null; render(); showProfile("gear", null, swGear.dataset.gymgear2); });
     function doSwap(to) {
       var f = swapFor, when = swapWhen, gp = store.gymPlan;
       var goal = (gp && gp.ans && gp.ans.goal) || "build", isNew = !!(gp && gp.isNew);
       var wasMoves = store.moves[f.cat] ? store.moves[f.cat].slice() : null;
       var wasPlan = gp ? JSON.stringify(gp) : null, wasSwaps = d.swaps ? JSON.stringify(d.swaps) : null;
-      var card = null;
+      var card = null, pn = planName(d, f.cat, f.name), cur = (d.swaps && d.swaps[pn]) || f.name;
       d.lifts.forEach(function (l) {
-        if (!card && l.cat === f.cat && moveKey(l.movement) === moveKey(f.name) && !l.sets.length) card = l;
+        if (!card && l.cat === f.cat && moveKey(l.movement) === moveKey(cur) && !l.sets.length) card = l;
       });
       if (card) card.movement = to;
       if (when === "always") {
-        var ml = store.moves[f.cat] || (store.moves[f.cat] = []), at = ml.indexOf(f.name);
+        var ml = store.moves[f.cat] || (store.moves[f.cat] = []), at = ml.indexOf(pn);
         if (ml.indexOf(to) > -1) { if (at > -1) ml.splice(at, 1); }
         else if (at > -1) ml.splice(at, 1, to); else ml.push(to);
         if (gp && gp.days && gp.days[f.cat]) gp.days[f.cat].forEach(function (x) {
-          if (x.m === f.name) { x.m = to; x.reps = gpReps(to, goal, isNew); x.rest = gpRest(to, goal); }
+          // Theirs from here on: a gym no longer puts back what was planned.
+          if (x.m === pn) { x.m = to; delete x.o; x.reps = gpReps(to, goal, isNew); x.rest = gpRest(to, goal); }
         });
-        if (d.swaps) { delete d.swaps[f.name]; if (!Object.keys(d.swaps).length) delete d.swaps; }
+        if (d.swaps) { delete d.swaps[pn]; if (!Object.keys(d.swaps).length) delete d.swaps; }
       } else {
         d.swaps = d.swaps || {};
-        d.swaps[f.name] = to;
+        d.swaps[pn] = to;
       }
       swapFor = null;
       touch(key); save(); render();
       // When first, so the toast says it before it runs out of room.
       offerUndo((when === "always" ? "From now on: " : key === TODAY ? "Today: " : WEEK_DAYS[parseYmd(key).getDay()] + ": ") +
-        to + " for " + f.name, function () {
+        to + " for " + cur, function () {
         if (wasMoves) store.moves[f.cat] = wasMoves; else delete store.moves[f.cat];
         if (wasPlan) store.gymPlan = JSON.parse(wasPlan);
         if (wasSwaps) d.swaps = JSON.parse(wasSwaps); else delete d.swaps;
-        if (card && card.movement === to && !card.sets.length) card.movement = f.name;
+        if (card && card.movement === to && !card.sets.length) card.movement = cur;
         save(); render();
       });
     }
@@ -16948,6 +17992,19 @@
     if (wbDone) wbDone.addEventListener("click", function () { weekPick = null; render(); });
     // Beginner's plan line (b114)
     var gpB = document.getElementById("gpBuild"), gpC = document.getElementById("gpChange"), gpIb = document.getElementById("gpI");
+    var gpW = document.getElementById("gpWhere"), gpWn = document.getElementById("gpWhereNo");
+    if (gpW) gpW.addEventListener("click", function () { showProfile("where"); });
+    if (gpWn) gpWn.addEventListener("click", function () {
+      store.whereAsked = true; save(); render();
+      offerUndo("Any time: Choose gym, then Edit gyms", function () { delete store.whereAsked; save(); render(); });
+    });
+    view.querySelectorAll("[data-plangym]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = b.dataset.plangym.split("|");
+        if (b.getAttribute("aria-pressed") === "true") return;
+        gpMoveDay(p[0], p[1]);
+      });
+    });
     if (gpB) gpB.addEventListener("click", function () { showProfile("plan"); });
     if (gpC) gpC.addEventListener("click", function () { showProfile("plan"); });
     if (gpIb) gpIb.addEventListener("click", function () {
@@ -17460,6 +18517,13 @@
     });
   }
 
+  function coachFitHtml() {
+    var g = coachFit && gymById(coachFit.gid), away = g ? routineAway(coachFit.ids, g) : [];
+    if (!away.length) return "";
+    return '<section class="gym-ask" id="coachFit"><p><b>' + away.length + (away.length === 1 ? ' movement' : ' movements') + ' in it can’t be done at ' + esc(g.name) + '</b></p>' +
+      '<p class="sub">' + esc(away.slice(0, 6).join(", ")) + (away.length > 6 ? ' and ' + (away.length - 6) + ' more' : '') + '. Swap them for ones that work the same muscles there?</p>' +
+      '<button class="btn" id="coachFitGo">Swap them to fit</button><button class="btn ghost" id="coachFitNo">Keep them as they are</button></section>';
+  }
   function renderCoach() {
     var days = cats();
     var open = coachOpen;
@@ -17553,6 +18617,7 @@
         '<button id="resetRoutine">Start over</button>' +
       '</section>' +
 
+      coachFitHtml() +
       (coachShare
         ? '<section class="rt-share">' +
             '<p class="est-note">' +
@@ -17574,6 +18639,9 @@
           '</section>'
         : '');
 
+    var fitGo = document.getElementById("coachFitGo"), fitNo = document.getElementById("coachFitNo");
+    if (fitGo) fitGo.addEventListener("click", routineFit);
+    if (fitNo) fitNo.addEventListener("click", function () { coachFit = null; render(); });
     var nameEl = document.getElementById("rtName");
     if (nameEl) {
       var saveName = function () {
@@ -22015,6 +23083,7 @@
     if (starts) d.workoutStart = now;
     l.sets.push(st);
     stampGym(key, d);
+    var learned = gymLearn(d.gym, l.movement);
     touch(key);
     var ok = save();
     justLogged = { key: key, li: li, si: l.sets.length - 1 };
@@ -22024,7 +23093,8 @@
     if (ok && key === TODAY && restAutoOn()) { restGo(false); restGo(true); }
     // A set that beat last time is the success buzz, the one a won day gets.
     if (ok) buzz(document.querySelector(".lift .trow.is-beat.is-new") ? "up" : "tap");
-    if (starts) notify("Workout started with your first set");
+    if (learned && ok) offerUndo((starts ? "Started · " : "") + learned.label, function () { learned.undo(); save(); render(); });
+    else if (starts) notify("Workout started with your first set");
     return true;
   }
   // The set just logged, for its gold to stamp in once (b108): only the draw
@@ -22590,6 +23660,7 @@
     if (Array.isArray(incoming.week) && incoming.week.length === 7) store.week = incoming.week;
     // Beginner's plan (b114) names the same days, so it comes with them too.
     if (incoming.gymPlan && typeof incoming.gymPlan === "object" && incoming.gymPlan.days) store.gymPlan = incoming.gymPlan;
+    if (incoming.whereAsked) store.whereAsked = true;
     // The pantry's sections come with it, the way the routine does: a restored
     // phone files food the way the old one did.
     if (Array.isArray(incoming.panSecs)) store.panSecs = incoming.panSecs;
@@ -22663,7 +23734,10 @@
       });
     }
     (Array.isArray(incoming.gyms) ? incoming.gyms : []).forEach(function (g) {
-      if (!g || !g.id || gymById(g.id) || (store.gymsRetired && store.gymsRetired[g.id])) return;
+      // One this phone has never said the contents of takes the backup's (b125).
+      var mine = g && g.id && gymById(g.id);
+      if (mine && !mine.kind && g.kind) ["kind", "have", "no", "own"].forEach(function (k) { if (g[k] !== undefined) mine[k] = g[k]; });
+      if (!g || !g.id || mine || (store.gymsRetired && store.gymsRetired[g.id])) return;
       if (!Array.isArray(store.gyms)) store.gyms = [];
       store.gyms.push(g);
     });

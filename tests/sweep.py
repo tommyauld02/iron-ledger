@@ -2803,7 +2803,7 @@ with sync_playwright() as pw:
     rows=q.eval_on_selector_all(".gym-row input, .gym-row button, .gym-new input, .gym-new button",
          "e=>e.filter(x=>x.getClientRects().length).map(x=>[x.tagName,Math.round(x.getBoundingClientRect().height),parseFloat(getComputedStyle(x).fontSize)])")
     check("gyms: every control in the editor clears 44px and no field zooms the page",
-          len(rows)==9 and all(h>=MIN_TAP for _,h,_ in rows) and all(f>=16 for n,_,f in rows if n=="INPUT"), str(rows))
+          len(rows)==11 and all(h>=MIN_TAP for _,h,_ in rows) and all(f>=16 for n,_,f in rows if n=="INPUT"), str(rows))
     q.set_viewport_size({"width":320,"height":700}); q.wait_for_timeout(200)
     check("gyms: the editor fits a 320px phone",
           q.evaluate("()=>document.documentElement.scrollWidth")<=320, str(q.evaluate("()=>document.documentElement.scrollWidth")))
@@ -3829,10 +3829,10 @@ with sync_playwright() as pw:
     opened(dict(LBSTORE, build="2026-10-09.58"))
     titles=q.evaluate(NEWS)
     check("news: after an update it shows what changed since, newest first",
-          q.is_visible("#newsSheet") and len(titles)==4 and titles[0]=="Beginner plans, put right"
-          and titles[1]=="Beginner, smoothed out"
-          and titles[2]=="Easier to read Log"
-          and titles[3]=="Your starting point", str(titles))
+          q.is_visible("#newsSheet") and len(titles)==4 and titles[0]=="Your plan fits your gym"
+          and titles[1]=="Beginner plans, put right"
+          and titles[2]=="Beginner, smoothed out"
+          and titles[3]=="Easier to read Log", str(titles))
     check("news: and not what this phone already had", "Cardio" not in titles, str(titles))
     # b69's walkthrough aged out of the newest four at b73, like every entry
     # before it. Its checks (inline, preload none, Got it pauses it) ran from

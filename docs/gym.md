@@ -462,8 +462,8 @@ for training anyway.
 2026-12-12, who checked the framework against four people of his own and
 said it "matched me completely": a beginner is assumed to know close to
 nothing, so the app builds the week and they change it after. Beginner setup
-goes on from Your numbers to two steps (unless no gym days): the training
-questions, and Your plan. The questions start with **how many days**, which
+goes on from Your numbers to three steps (unless no gym days): *Where you
+train* (b125, below), the training questions, and Your plan. The questions start with **how many days**, which
 decides the shape, and that answer is the same `bGym` as days in the gym on
 Your numbers, so the two never disagree; then how long (30 min to 2 hours, or
 Not sure: 3 days, an hour), what they want most (Build muscle, Keep my
@@ -591,6 +591,78 @@ learning weeks. It now counts from the first day on or after `at` with a set
 logged, worked out from the log each time (so Undo needs nothing), and is week
 1 until then. A row put on with no set is not a workout.
 
+**Where you train (b125).** Asked for by the owner on 2026-12-21, setting
+himself up as the example Beginner: he goes to 24 Hour Fitness and to an
+apartment gym with dumbbells, a barbell and a cable, and a plan of machines
+the second doesn't have *may cause more harm than good, because I'll spend a
+lot of time switching*. So setup has a step before the training questions
+(`PF_WHERE`, `pfWhereHtml()`): lifted before or not (moved here, because it
+decides whether a squat rack is worth asking about), then every place they go.
+A commercial gym is taken to have everything, his call, with *Missing
+something here?* for the one that doesn't. A small one is ticked: dumbbells,
+barbell, pull-up bar, bands, the bench, the cable, five machines, and *+
+Something else*, a page with search, the rest by body part, and a machine of
+their own with what it works. That page exists because of his question *what
+if my apartment has a machine, like a leg extension?* — **a trimmed list always
+keeps a way to add what's missing**. Only things that change a plan are asked;
+a spotter, a straight bar and *some machines* were cut for changing nothing.
+No equipment at all is a later build: for now it says to skip the plan.
+
+A gym in `store.gyms` gains `kind` (`big` or `small`), `have` (a small one's
+ticks), `no` (what a big one lacks) and `own` (names, their muscles in
+`store.muscles`). A gym with no `kind` has never said, and is treated exactly
+as before b125. `GEAR` names the equipment, and `MOVE_GEAR` says what each
+movement needs: a list of alternatives, each a set of keys, so a goblet squat
+is a dumbbell *or* a kettlebell. `gymHas(g, name)` answers for any name; one
+the list doesn't know is taken as possible, unless it is another gym's own
+machine. **A tick never blocks logging anything.** `beginner` and `gyms` fail
+if a new movement is added to `MOVE_INFO` without its gear.
+
+`gymFit()` finds the stand-in: the same pattern first, then a near one
+(`GEAR_NEAR`), weighted before bodyweight, never the hardest level for someone
+new, never one already in the workout. `gpFitDay()` fits a day and keeps what
+the plan meant in `x.o`, so moving the day to a gym that has it brings it back.
+A movement nothing there can stand in for leaves, and its sets go to one that
+trains the same muscle; a workout left with one or two movements is filled
+(`gpFillDay()`). When some muscle can't be worked at all, Your plan says which,
+and what would. Five movements were added for gyms without the machines:
+Dumbbell Floor Press, Bent-Over DB Row, Cable Leg Curl, Dumbbell Leg Curl and
+Hanging Knee Raise.
+
+**A gym for each day (b125).** With two gyms, `gpSpots()` puts each day where it
+changes least, the small one getting a day when fewer than half its movements
+would be swapped, and every gym at least one. `gymPlan.gyms` maps split id to
+gym id; `planGym(key)` reads it, and `dayGym(TODAY)` asks it before
+`store.gymLast`, so today's targets come from the gym the plan has it at. It
+is changed on Your plan and on the week's board (*Lower is at*): `gpMoveDay()`
+refits the day for good.
+
+**Choose gym on a planned day** swaps, for that day only, what the gym can't
+do (`dayRefit()`), through the same `d.swaps` as *Just today*. `d.gymSwaps`
+remembers which ones the gym changed, so going back removes those and keeps a
+swap they made themselves. A movement with a set logged stays as it is, and so
+does a workout under way when the *plan* is changed (`todayGoing()`), both
+rule 7. *From now on* in Swap drops `x.o`: that movement is theirs, and no gym
+puts the old one back.
+
+**What's there** in Edit gyms (`showProfile("gear", null, gid)`) opens one gym's
+list, for Pro too. Saving it refits the plan's days there. Logging a movement
+the gym hadn't said it could do adds the fewest ticks that explain it
+(`gymLearn()`), said, with an Undo that keeps the set. For Pro nothing changes
+until a gym says what it has; then Swap appears on an empty card there.
+`swapOptions()` and *find one by what it works* put what's there first, their
+own machines among it, and mark the rest *Not at Apartment* rather than hide
+them. A plan from before b125 is asked once, on its card (`#gpWhereAsk`);
+*Not now* sets `store.whereAsked`. Saying where then fits the plan as it is,
+edits and all, and never rebuilds it.
+
+Removing a gym the plan uses moves its days to one that's left and refits them
+(`gpLeaveGym()`), in the same Undo.
+
+Barbell squats and bench presses say in their how-to to set the safety bars or
+ask for a spot. The training questions end with a line to check with a doctor
+when pregnant, with a heart condition, or after an injury or surgery.
+
 **One gym day, and seven (b124).** *Your numbers* offers None to 7 days and the
 training questions offered 2 to 6, so 1 or 7 arrived with nothing picked. One
 day is now a plan (`GP_T[focus][1]`, the whole body in one workout, saying a
@@ -693,7 +765,8 @@ nothing where it was not: *To beat* with nothing left to do about it is a nag.
 **The target is from the same gym.** The owner trains in two places, and the
 same movement on different machines is a different number: the fly goes 150
 for reps at the apartment gym and 110 at 24 Hour Fitness, so one target was
-wrong at both. `store.gyms` holds `{id, name, tag}`, chosen under the clock
+wrong at both. `store.gyms` holds `{id, name, tag}` (and from b125 what is
+there, *Where you train*), chosen under the clock
 (*Training at*), and a day carries `d.gym`. `lastTime(movement, before, gym)`
 then counts only days trained there. Today with nothing chosen is wherever he
 trained last (`store.gymLast`, via `dayGym()`), and `stampGym()` writes it onto

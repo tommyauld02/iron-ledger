@@ -31,7 +31,7 @@ without a migration and Tommy's say-so.
 
 ## The rules, in order of how much damage breaking them does
 
-**1. Nothing ships without `./verify.sh` passing.** 39 suites, ~2,750 checks, 32
+**1. Nothing ships without `./verify.sh` passing.** 40 suites, ~2,890 checks, 33
 of which can fail the build (see Testing — the rest are diagnostics). Run
 it after every change, including cosmetic ones — a colour token change once
 broke WCAG contrast on every muted label in the app, in both themes.
@@ -93,7 +93,7 @@ tools/make-screenshots.py   the App Store screenshots, from the app itself on a
 tools/make-icons.py renders the icons from the app's own colour tokens
 build.sh            generates dist/ for publishing (never hand-edit dist/)
 verify.sh           runs every suite
-tests/              37 Playwright suites, and relay.py, which runs the relay in Node
+tests/              39 Playwright suites, and relay.py, which runs the relay in Node
 .github/workflows/  verifies, then deploys to GitHub Pages on push to main
 ```
 
@@ -149,6 +149,10 @@ Everything else:
   how-tos), Swap and finding a movement by what it works (b115) →
   `docs/gym.md` (*The movement list*, *Swap*); the card with its plan line,
   how-to and time to go up (b116) → `docs/gym.md` (*A Beginner's card*)
+- **Where you train, and a gym for each day** (b125) — what each gym has, the
+  plan fitted to it, Choose gym and Swap following it, a gym learning from what
+  is logged → `docs/gym.md` (*Where you train*, *A gym for each day*); tested by
+  `gyms`
 - **What's new and `NEWS`** — an entry with every build a person would notice
   → `docs/architecture.md`
 - **Rendering** — the full redraw into `#view`, delegated handlers →
@@ -288,7 +292,8 @@ is fixed, and it is worth keeping straight:
   `days`, `week`, `coach`, `meals`, `estmeal`, `touch`, `mobile`, `darkcheck`, `pwa`,
   `handoff`, `finder`, `relay`, `label`, `hittest`, `share`, `native`, `live`,
   `agecheck`, `profile`, `legal`, `keys`, `muscles`, `progress`, `weekwrap`,
-  `burn`, `calc`, `history`, `remind`, `serving`, `goalplan`, `beginner`.
+  `burn`, `calc`, `history`, `remind`, `serving`, `goalplan`, `beginner`,
+  `gyms`.
 - **Diagnostics** (print only, always exit 0): `probe`, `commit`, `noclaude`,
   `yourwords`, `firstrun`, `photo2`, `taborder`. These are read by a human.
   Converting them needs judgement about what counts as a failure — `probe`'s
