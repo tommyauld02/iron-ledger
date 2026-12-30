@@ -32,6 +32,11 @@ two people who both still have `back`, `push` and `legs` cannot collide,
 because nothing of theirs is ever adopted. Days are **added**, never swapped
 in, and the whole import is one `offerUndo()`.
 
+From b125, when the gym they are at says what it has (`docs/gym.md`, *Where you
+train*) and the routine has movements it can't do, the Coach tab offers
+stand-ins (`coachFit`, `routineFit()`). It is offered, never done on the way in:
+the routine is somebody's, as they wrote it. It has its own Undo.
+
 It carries the routine and nothing else: no food, no lifts, no pantry, no goal,
 no dates. `tests/share.py` asserts that by looking for those keys in the
 decoded payload.

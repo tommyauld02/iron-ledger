@@ -109,6 +109,16 @@ has a daily line of its own, so the suite looks for the burn line by what it
 says rather than for any line. `darkcheck` measures the profile and each of
 body fat's ways in both themes and every accent.
 
+**`gyms` covers where you train (b125).** It runs the app's own plan builder,
+cut out of the source, over 1,872 plans at 13 kinds of gym, and fails on a
+movement the gym can't do, one twice in a workout, the hardest level for
+someone new, or a thin workout. Then setup with two gyms, and one saved log
+used for everything after it, with today's split put on whatever day the suite
+runs. Every change is followed by its Undo and compared with the log before it,
+whole, because a refit touches the split's list, the plan, today's cards and
+the gym at once. `beginner`'s setup walks go through the step at a commercial
+gym, which changes nothing, so its plan checks still mean what they did.
+
 **`beginner` covers Pro or Beginner (b112).** Setup opens on the two cards
 (1 of 3) and Skip still gets in with no mode, which is Pro; a phone from before
 b112 is Pro and is not asked again. Beginner's About you has no *How active*;
@@ -240,7 +250,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119), Progress (b120), the Log (b121) and the walk-through's fixes (b122) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119), Progress (b120), the Log (b121) and the walk-through's fixes (b122) · `gyms` where you train and a gym for each day (b125) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine
