@@ -265,7 +265,7 @@ with sync_playwright() as pw:
     check("back on the page: both are there, and the plan keeps the leg extension", "Leg extension" in card and "Belt squat thing" in card and "Leg Extension stays in" in text(p, "[data-fit]"), text(p, "[data-fit]"))
     check("nothing is saved yet", not saved(p).get("gyms"))
     p.click("#pfWhereNext"); p.wait_for_timeout(200)
-    for sel in ['[data-pfgtime="60"]', '[data-pfggoal="build"]', '[data-pfgfocus="all"]', '[data-pfccount="none"]', '[data-pfcnone="less"]', "#pfPlanNext"]: p.click(sel)
+    for sel in ['[data-pfgtime="60"]', '[data-pfggoal="build"]', '[data-pfgfocus="all"]', "#pfPlanNext", '[data-pfccount="none"]', '[data-pfcnone="less"]', "#pfCardioNext"]: p.click(sel)
     p.wait_for_timeout(250)
     p.click('[data-gpday="0"]'); p.wait_for_timeout(100)
     where_now = p.evaluate("() => [...document.querySelectorAll('.wp-gym')].map(e => e.innerText)")

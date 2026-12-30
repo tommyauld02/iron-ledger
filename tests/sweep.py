@@ -3829,10 +3829,10 @@ with sync_playwright() as pw:
     opened(dict(LBSTORE, build="2026-10-09.58"))
     titles=q.evaluate(NEWS)
     check("news: after an update it shows what changed since, newest first",
-          q.is_visible("#newsSheet") and len(titles)==4 and titles[0]=="Your plan fits your gym"
-          and titles[1]=="Beginner plans, put right"
-          and titles[2]=="Beginner, smoothed out"
-          and titles[3]=="Easier to read Log", str(titles))
+          q.is_visible("#newsSheet") and len(titles)==4 and titles[0]=="Your days, your way"
+          and titles[1]=="Your plan fits your gym"
+          and titles[2]=="Beginner plans, put right"
+          and titles[3]=="Beginner, smoothed out", str(titles))
     check("news: and not what this phone already had", "Cardio" not in titles, str(titles))
     # b69's walkthrough aged out of the newest four at b73, like every entry
     # before it. Its checks (inline, preload none, Got it pauses it) ran from
