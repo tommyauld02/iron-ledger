@@ -119,6 +119,15 @@ whole, because a refit touches the split's list, the plan, today's cards and
 the gym at once. `beginner`'s setup walks go through the step at a commercial
 gym, which changes nothing, so its plan checks still mean what they did.
 
+**`routine` covers the plan questions and cardio (b126).** It builds 2,016
+plans with extra sets and fails on one over its time, a movement twice, or a
+part that was promised about 10 sets and didn't get them. That last check was
+added after the suite passed with the extra sets switched off: being trimmed
+last had already given the part a set or two, enough for *more than before*.
+Every phone in it is set to a date (`now=`), so a missed Monday is always a
+Monday; the week wrap-up opens on some of them and is closed first. When a
+rule here changes, break it on purpose once and see that the suite notices.
+
 **`beginner` covers Pro or Beginner (b112).** Setup opens on the two cards
 (1 of 3) and Skip still gets in with no mode, which is Pro; a phone from before
 b112 is Pro and is not asked again. Beginner's About you has no *How active*;
@@ -250,7 +259,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119), Progress (b120), the Log (b121) and the walk-through's fixes (b122) · `gyms` where you train and a gym for each day (b125) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119), Progress (b120), the Log (b121) and the walk-through's fixes (b122) · `gyms` where you train and a gym for each day (b125) · `routine` which days, missed workouts, extra sets and cardio's own step (b126) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine

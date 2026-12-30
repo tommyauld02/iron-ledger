@@ -663,6 +663,61 @@ Barbell squats and bench presses say in their how-to to set the safety bars or
 ask for a spot. The training questions end with a line to check with a doctor
 when pregnant, with a heart condition, or after an injury or surgery.
 
+**Which days (b126).** The plan questions were gone over with the owner on
+2026-12-21 for *different possibilities*: a nurse on shifts, someone with a
+routine already, one part wanted most. How many days comes from *Your
+numbers* and is said, not asked again (`#pfGSays`, *Change* opens 1 to 6);
+under it are the seven days with the usual ones picked. Tapping one changes
+the count too (`pfDayTap()`), one at least and six at most, and says why at
+either end. Two workouts for a lot of the same muscles on days in a row
+(`gpTight()`, `gpShare()`) are said, never blocked, with *Space them out*. Six
+upper-body days are alike in a row whichever six they are, so nothing is said
+when the usual week has the same trouble. The answers are `ans.when` and
+`ans.on`, and `gpInOrder()` puts the workouts on the days in their order.
+
+**Whenever I can (b126).** No days at all: `gymPlan.flex`, an all-null
+`store.week`, and `plannedFor()` answers for today alone with the split
+trained longest ago (`gpNext()`), so one done out of turn doesn't lose the one
+that was owed. The board says *In order, whenever you train*; a tap on today
+picks another as next (`[data-setnext]`, kept in `gymPlan.on` for that date).
+Nothing is ever missed, cardio goes *After each workout*, and the week's count
+is still theirs. The day after a workout it says resting first is fine.
+
+**A missed workout (b126).** `gpMissed()` looks back three days (`GP_BACK`)
+for a planned day with nothing logged, oldest first, and *Your plan* asks
+once: **Do it today** or **Skip it**, both with Undo. Do it today
+(`gpCarry()`) puts it on today, moves what today had to tomorrow and so on
+until a rest day takes the last of them; two alike keep a day between when
+there is room. It is written as dates in `gymPlan.on`, never into
+`store.week`, so the next week starts as planned, and the board says why a
+date differs (`#wbMoved`). Not asked: once today has begun, when it was
+trained since or something else was logged that day, before the plan began, a
+day whose split was changed by hand (`setPlan()` puts recent ones in
+`gymPlan.skip`), or a second one the same day. Pro is never asked. Both lists
+drop dates older than four weeks.
+
+**Something specific (b126).** *What do you want to work on most?* has
+*Something specific*: one or two of six parts (`GP_EXTRA`: chest, back, shoulders, arms, glutes, abs), kept in
+`ans.extra` with a whole-body plan. `gpAddExtra()` aims each at half as many
+sets again and at least 10 a week, 20 at most, turn about between the two,
+adding no more than a quarter of a workout and giving them no more than half
+of one; the trims for time then take from the rest first. The words
+(`pfExtraSay()`) read the real before and after off the built plan, so when a
+short workout can't hold two parts it says which one gets less. The first
+version gave biceps nearly every added set and halved other muscles at 30
+minutes; `routine` builds 2,016 of these plans. Abs say they show more as body
+fat comes down, because no number of sets does that.
+
+**I already have a routine (b126).** Folded under the plan questions: no plan
+is built, cardio is still asked, and the Gym tab's tour says how to add their
+own days or load a routine code.
+
+**Goals and time, trimmed (b126).** *Lose fat* and *Keep my muscle* made the
+same workouts as others, so the goals are Build muscle, Get stronger and Stay
+fit and healthy (`keep`); 90 minutes and 2 hours became *1 hour or more*. A
+plan saved with an old answer still reads, and `pfTimeFix()` maps it when the
+questions open again.
+
 **One gym day, and seven (b124).** *Your numbers* offers None to 7 days and the
 training questions offered 2 to 6, so 1 or 7 arrived with nothing picked. One
 day is now a plan (`GP_T[focus][1]`, the whole body in one workout, saying a
