@@ -119,6 +119,13 @@ whole, because a refit touches the split's list, the plan, today's cards and
 the gym at once. `beginner`'s setup walks go through the step at a commercial
 gym, which changes nothing, so its plan checks still mean what they did.
 
+**`units` covers pounds and kilograms (b127).** A set typed in kilograms is
+saved in pounds with the kilograms beside it, and reads right in the card, *To
+beat*, history, compare, totals and the plates; the switch is kept per movement
+and gym; switching the preference there and back leaves every logged number as
+it was; lifts from before are asked about once; and an old backup comes in the
+way that was answered. Each was checked against the app with the fault put in.
+
 **`routine` covers the plan questions and cardio (b126).** It builds 2,016
 plans with extra sets and fails on one over its time, a movement twice, or a
 part that was promised about 10 sets and didn't get them. That last check was
@@ -343,6 +350,16 @@ best list use it for what a status code cannot show: that a silent model
 gives the next a head start instead of using the whole wait, that it is told
 to stop once there is an answer, and that the lookups after it do not ask it
 again. They measure time, so their waits are a few seconds of real clock.
+
+**A suite that looks back a few days can cross a year.** `days` walks forward
+from three days ago and reads the Log's year, which on 1 January 2027 held none
+of them: two calendar checks failed with nothing wrong, and every deploy would
+have been blocked until the 4th. In the first three days of January it now runs
+as if it were the week before (`SHIFT`). `coach`, `progress` and `probe` did
+the same with the Log's calendar and Progress's list, for up to a month:
+`tests/sameyear.py` gives a suite a clock on 28 December whenever the days it
+logs would otherwise fall in two years. `days` still tests the year turning
+over on purpose.
 
 **A suite that moves its clock can cross a week (found on PR #72).** `days`
 opens three days back and walks to today. From b104 that failed on any

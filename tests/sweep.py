@@ -968,8 +968,9 @@ with sync_playwright() as pw:
     # The week wrap-up pops up unless told not to (b104), under Your week. The
     # rest timer starts when pressed, as it always did (b108); Reminders are
     # the iPhone app's alone, so the web has none.
-    check("settings: it starts on the phone's own look and teal, with carbs, water and Coach hidden and the daily line shown",
-          p.eval_on_selector_all("#setSheet [aria-pressed=true]",PRESSED)==["Pops up","Match phone","Teal","In place","Hidden","Shown","When I press it","Hidden","Hidden","On"],
+    # Weights start in pounds (b127).
+    check("settings: it starts in pounds, on the phone's own look and teal, with carbs, water and Coach hidden and the daily line shown",
+          p.eval_on_selector_all("#setSheet [aria-pressed=true]",PRESSED)==["Pounds · lb","Pops up","Match phone","Teal","In place","Hidden","Shown","When I press it","Hidden","Hidden","On"],
           str(p.eval_on_selector_all("#setSheet [aria-pressed=true]",PRESSED)))
     small=[x for x in p.eval_on_selector_all("#setSheet button",
            "e=>e.filter(b=>b.getClientRects().length).map(b=>[b.textContent.trim()||b.getAttribute('aria-label'),Math.round(b.getBoundingClientRect().height)])")
@@ -2395,6 +2396,8 @@ with sync_playwright() as pw:
           q.eval_on_selector(".cmp-sub","e=>e.textContent"))
     q.click("#cmpDone"); q.wait_for_timeout(200)
     q.click('.tabs button[data-tab="log"]'); q.wait_for_timeout(400)
+    # In the first days of January that day is on last year's calendar.
+    if not q.locator('.cal-cell[title*="Hotel gym"]').count(): q.click("#prevYear"); q.wait_for_timeout(400)
     check("notes: and so does the calendar",
           q.evaluate("()=>[...document.querySelectorAll('.cal-cell')].some(x=>(x.title||'').includes('\u201cHotel gym, dumbbells only\u201d'))"))
     q.reload(); q.wait_for_timeout(900)
@@ -3829,10 +3832,10 @@ with sync_playwright() as pw:
     opened(dict(LBSTORE, build="2026-10-09.58"))
     titles=q.evaluate(NEWS)
     check("news: after an update it shows what changed since, newest first",
-          q.is_visible("#newsSheet") and len(titles)==4 and titles[0]=="Your days, your way"
-          and titles[1]=="Your plan fits your gym"
-          and titles[2]=="Beginner plans, put right"
-          and titles[3]=="Beginner, smoothed out", str(titles))
+          q.is_visible("#newsSheet") and len(titles)==4 and titles[0]=="Pounds or kilograms"
+          and titles[1]=="Your days, your way"
+          and titles[2]=="Your plan fits your gym"
+          and titles[3]=="Beginner plans, put right", str(titles))
     check("news: and not what this phone already had", "Cardio" not in titles, str(titles))
     # b69's walkthrough aged out of the newest four at b73, like every entry
     # before it. Its checks (inline, preload none, Got it pauses it) ran from

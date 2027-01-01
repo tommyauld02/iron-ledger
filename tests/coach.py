@@ -1,8 +1,9 @@
 import answered   # every page has said 18 or older: tests/answered.py
+import sameyear   # in January, a clock in December: tests/sameyear.py
 from playwright.sync_api import sync_playwright
 import os, datetime
 d=os.getcwd().replace("\\","/"); d="/"+d if d[1:2]==":" else d
-T=datetime.date.today(); Ts=T.isoformat()
+T=sameyear.today(2); Ts=T.isoformat()
 Y=(T-datetime.timedelta(days=2)).isoformat()
 G={"cal":{"dir":"-","v":2000},"pro":{"dir":"+","v":150}}
 store={"days":{

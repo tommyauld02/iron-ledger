@@ -246,8 +246,8 @@ goes in as the next one done, and pairs as any other would.
 
 On a barbell lift the set sheet's *On the bar* picture (`barHtml()`) sits under
 the rows for the next row's weight, and follows what is typed into it. The
-sheet still shows it for a set being changed. Every row is one line on every
-phone: below 360px wide the columns narrow so the weight and reps boxes keep
+sheet still shows it for a set being changed. Every row to do is one line on every
+phone (a logged one grows when what was typed and how it was done don't fit beside it, b127): below 360px wide the columns narrow so the weight and reps boxes keep
 room for a three-digit number (`mobile` checks both). The sheet's *Edit* still
 changes the movement for a set being changed. The card's own ▾ does it for
 everything else, and both go through `changeMovement()`. The suites log a set
@@ -791,6 +791,49 @@ The first version was stricter: more weight for at least the same reps, or
 more reps for at least the same weight, and anything else was a trade it
 would not call either way. He answered that with the exchange rate, which is
 the better rule because it decides every case.
+
+**Pounds or kilograms (b127).** Asked for by the owner on 2027-01-01: a
+preference in Settings, and a weight typed in the other one turning into it on
+the way in. (He also asked for a converter; it waits for later, his call the
+same day.) Settings → *Weights* is `store.bwUnit`, the switch the Log's weight
+card and the profile already had, so there is one preference and not three;
+`setUnit()` is behind Settings and the Log's.
+
+A set's `w` is **always pounds**, like `d.bw`. One typed in kilograms also keeps
+the number typed, as `s.kg`, so 82.5 kg is never 82.4 after a trip through
+pounds. Everything that shows, adds up or compares a set's weight goes through
+`setW()`, its weight in the preference; nothing reads `s.w` directly but the
+code beside it. Comparing the number *shown* is on purpose: 63.5 kg is
+139.99 lb, and a card that reads 140 against 140 has to say *Matched*. In
+kilograms `perRep()` is 2.5 kg, the same step of plates as five pounds.
+
+**What a card is typed in** is its own switch, *lb / kg* beside *Today*:
+`typeUnit(movement, gym)`, because a stack marked in kilograms stays marked in
+kilograms whatever anyone prefers. `store.typeIn` holds only the ones that
+differ from the preference, by gym and movement, so a card nobody touched
+follows the setting. Typing in the other unit puts *65 kg = 143.3 lb* under the
+row (`.teq`) as it is typed. Tapping the switch keeps a number already typed and
+reads it the new way: it came off the machine, and only its unit was wrong. The
+profile's switch converts instead, because there the weight is the person's own.
+The set sheet has the same switch, for a set logged in the wrong one. *On the
+bar* follows what the card is typed in (a 20 kg bar and `KG_PLATES`), and so
+does a Beginner's *go up*: 2.5 or 5 kg, and a weight typed in the other unit
+lands on the nearest real step rather than on 148.3.
+
+Every box for a weight reads a comma as a decimal point (`numW()`): a phone set
+to one types 82,5, and `parseFloat` alone makes that 82.
+
+**Lifts from before had no unit.** The box said lb, and someone who thinks in
+kilograms may have typed kilograms into it. So the first time the app is in
+kilograms with such a lift in the log, a sheet shows a few of them and asks
+which they were (`maybeLiftAsk()`): once, with Undo, and only an answer closes
+it. *Kilograms* keeps every number as typed and gives it its unit
+(`setsToKg()`'s rule); *Pounds* changes nothing. `store.liftsIn` is the answer,
+and from then on a set with no `kg` is pounds. Nobody in pounds is ever asked.
+`mergeInto()` reads a backup with no `liftsIn` the way this phone answered, or
+an old backup would bring kilograms back in as pounds. A phone in kilograms with
+no lifts of its own settles the question by itself, so a backup like that
+brought onto one is asked about then. `units` covers all of it.
 
 **Every way past it counts — but it is no longer spelled out.** One number was
 not enough: a light, high-rep day at home made the gym's target 25×20, and

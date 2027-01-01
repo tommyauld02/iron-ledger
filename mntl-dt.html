@@ -2407,6 +2407,16 @@
      is what logs it. The next one to do has the filled check. */
   .today { margin-top: 12px; }
   .td-head { margin: 0 0 2px; font-family: var(--font-num); font-size: 11.5px; color: var(--ink-3); }
+  /* lb or kg, beside Today (b127): what this card's weights are typed in. */
+  .td-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .td-top .td-head { margin: 0; }
+  .tunit { display: flex; flex: none; border: 1px solid var(--rule); border-radius: 12px; }
+  .tunit button { min-width: 46px; height: 44px; padding: 0; background: none; border: 1px solid transparent; border-radius: 11px;
+    font-family: var(--font-num); font-size: 14px; color: var(--accent); }
+  .tunit button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+  .teq { margin: 4px 0 2px 22px; font-size: 14px; color: var(--ink-2); }
+  .teq b { font-weight: 600; color: var(--ink); }
+  #setEditSheet .teq { margin-left: 2px; }
   .td-head b { font-family: var(--font-ui); font-size: 13px; font-weight: 700; color: var(--ink-2); }
   .trow {
     display: grid;
@@ -2463,8 +2473,11 @@
     white-space: nowrap;
     overflow: hidden;
   }
+  /* What was typed (b127) and how it was done go under the set when they
+     don't fit beside it, and the row grows. */
+  .tset { flex-wrap: wrap; align-content: center; gap: 0 6px; height: auto; min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
   .tset .x { color: var(--ink-3); margin: 0 1px; }
-  .tset .tq { margin-left: 6px; font-size: 12px; color: var(--ink-3); }
+  .tset .tq { font-size: 12px; color: var(--ink-3); }
   .trow .tmark { text-align: right; }
   .tcount { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
   .tc-say { min-width: 0; font-family: var(--font-num); font-size: 11.5px; color: var(--ink-3); }
@@ -2487,6 +2500,7 @@
   @media (max-width: 359px) {
     .trow { grid-template-columns: 12px minmax(0, 1fr) 8px minmax(0, 1fr) 60px 46px; gap: 4px; }
     .trow input { padding: 0 6px; }
+    .teq { margin-left: 16px; }
     .trow.is-logged { grid-template-columns: 12px minmax(0, 1fr) 96px; }
   }
   .lift .ls-mark {
@@ -4190,6 +4204,14 @@
   .sb-sleeve { position: absolute; left: 0; right: -6px; top: 17.5px; height: 3px; border-radius: 2px; background: var(--bar); }
   .sb-pic .mp { position: relative; display: block; flex: none; border-radius: 1.5px; background: var(--plate); }
   .mp35 { width: 4px; height: 30px; }
+  /* kilogram plates (b127) */
+  .mpk25 { width: 5px; height: 34px; }
+  .mpk20 { width: 5px; height: 31px; }
+  .mpk15 { width: 4px; height: 27px; }
+  .mpk10 { width: 4px; height: 23px; }
+  .mpk5 { width: 3px; height: 17px; }
+  .mpk2_5 { width: 3px; height: 13px; }
+  .mpk1_25 { width: 2px; height: 10px; }
   .sb-text { font-size: 14px; font-weight: 600; color: var(--ink); min-width: 0; }
 
   /* ---------- Log: your year, this month first ---------- */
@@ -5059,6 +5081,13 @@
       <p class="set-hint" id="setWhoGoals"></p>
       <button class="btn ghost" id="setProfile">Edit profile &amp; goals</button>
     </div>
+    <!-- Weights (b127): pounds or kilograms, for every weight in the app. The
+         Log's weight card and the profile switch the same one. -->
+    <div class="set-group">
+      <span class="eyebrow">Weights</span>
+      <div class="seg two" id="setUnits" role="group" aria-label="Weights"></div>
+      <p class="set-hint" id="setUnitsHint"></p>
+    </div>
     <!-- Your week (b104): the day weeks start on, which every week in the app
          follows, and whether the week wrap-up pops up or waits on the Log. -->
     <div class="set-group">
@@ -5165,6 +5194,22 @@
   </div>
 </div>
 
+<!-- Asked once (b127), the first time the app is in kilograms with lifts in
+     the log from before a lift had a unit. Only an answer closes it: the
+     numbers behind it cannot be read until it is given. -->
+<div class="sheet" id="liftAskSheet" role="dialog" aria-modal="true" aria-labelledby="laTitle" hidden>
+  <div class="sheet-inner">
+    <h2 id="laTitle">Your lifts so far</h2>
+    <p>The app never asked what your lifts were weighed in. Which did you type these in?</p>
+    <div class="hist-rows" id="laEgs"></div>
+    <div class="sheet-actions">
+      <button class="btn" id="laLb">Pounds</button>
+      <button class="btn" id="laKg">Kilograms</button>
+    </div>
+    <p class="set-hint">Pounds will show as kilograms from now on. Kilograms stay as you typed them. Asked once, and you can undo it.</p>
+  </div>
+</div>
+
 <!-- Asked the first time Ask an agent would send a question, and from
      Settings. Nothing goes to the relay until this has been answered yes. -->
 <div class="sheet" id="aiSheet" role="dialog" aria-modal="true" aria-labelledby="aiTitle" hidden>
@@ -5209,9 +5254,15 @@
       <span class="eyebrow">Targets from</span>
       <div class="seg two" id="seGymSeg" role="group" aria-label="Targets from"></div>
     </div>
+    <!-- Typed in the wrong one (b127): the number stays, read the new way. -->
+    <div class="se-gym">
+      <span class="eyebrow">Weight is in</span>
+      <div class="seg two" id="seUnit" role="group" aria-label="Weight is in"></div>
+    </div>
     <div class="pair se-pair">
-      <div class="field"><label for="seW">Weight · lb</label>
-        <input id="seW" inputmode="decimal"></div>
+      <div class="field"><label for="seW" id="seWLab">Weight · lb</label>
+        <input id="seW" inputmode="decimal">
+        <p id="seEq" class="teq" hidden></p></div>
       <div class="field"><label for="seR">Reps</label>
         <input id="seR" inputmode="numeric"></div>
     </div>
@@ -5283,7 +5334,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-29.126";
+  var BUILD = "2027-01-01.127";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -7093,6 +7144,10 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2027-01-01.127", t: "Pounds or kilograms", items: [
+      "Settings has Weights: pounds or kilograms, for your lifts, the plates on the bar, your totals and your body weight.",
+      "A machine marked in the other one? Tap lb or kg beside Today on its card and type what it says. It saves in yours, and the card remembers for that gym.",
+      "In kilograms, the bar is 20 kg with kg plates, and 2.5 kg is worth one rep." ] },
     { b: "2026-12-29.126", t: "Your days, your way", items: [
       "Beginner picks which days you train, or Whenever I can, and your workouts wait their turn.",
       "Missed a workout? The Gym tab asks once: do it today and your week moves along, or skip it.",
@@ -7478,7 +7533,7 @@
     return hit ? hit.short : String(id);
   }
   function setText(st) {
-    return st.w + "×" + st.r + (st.tech ? " " + techShort(st.tech) : "");
+    return setW(st) + "×" + st.r + (st.tech ? " " + techShort(st.tech) : "");
   }
 
   // ---------- each movement's time ----------
@@ -9341,7 +9396,7 @@
 
   function volume(l) {
     var v = 0, reps = 0;
-    l.sets.forEach(function (s) { v += s.w * s.r; reps += s.r; });
+    l.sets.forEach(function (s) { v += setW(s) * s.r; reps += s.r; });
     return { vol: v, reps: reps, sets: l.sets.length };
   }
 
@@ -9420,8 +9475,133 @@
   // time's best set. Best by the owner's own exchange rate: five pounds is
   // worth one rep, so 150×7 and 145×8 are the same set, and 145×10 beats
   // 150×7. A set weighs its reps plus one for every LB_PER_REP pounds.
-  var LB_PER_REP = 5;
-  function setWorth(s) { return (Number(s.w) || 0) / LB_PER_REP + (Number(s.r) || 0); }
+  // In kilograms it is 2.5 kg, the same step of plates (b127).
+  var LB_PER_REP = 5, KG_PER_REP = 2.5;
+  function perRep() { return bwUnit() === "kg" ? KG_PER_REP : LB_PER_REP; }
+  function setWorth(s) { return setW(s) / perRep() + (Number(s.r) || 0); }
+
+  // ---------- pounds and kilograms (b127) ----------
+  // One preference, store.bwUnit, for every weight in the app. A set's w is
+  // always pounds, as body weight's d.bw is. One typed in kilograms also keeps
+  // the number typed, as s.kg, so 82.5 kg is 82.5 every time it is read in
+  // kilograms, and never 82.4 after a trip through pounds.
+  //
+  // setW() is a set's weight in the preference, and everything that shows,
+  // adds up or compares weights goes through it. Comparing the number shown,
+  // rather than the pounds behind it, is on purpose: 63.5 kg is 139.99 lb, and
+  // a card that reads 140 against 140 must say Matched, not Short.
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function wIn(s, u) {
+    var w = Number(s.w) || 0, k = Number(s.kg) || 0;
+    return u === "kg" ? k || round1(w * LB_KG) : k ? round1(w) : w;
+  }
+  function setW(s) { return wIn(s, bwUnit()); }
+  // A number typed in u, as a set keeps it.
+  function typedW(v, u) { return u === "kg" && v > 0 ? { w: Math.round(v / LB_KG * 100) / 100, kg: v } : { w: v }; }
+  function putW(st, v, u) {
+    var t = typedW(v, u);
+    st.w = t.w;
+    if (t.kg) st.kg = t.kg; else delete st.kg;
+  }
+  // What was typed, when it was not in the preference: "65 kg" beside 143.3.
+  function typedSay(s) {
+    var u = Number(s.kg) ? "kg" : "lb";
+    return u === bwUnit() || !(Number(s.w) > 0) ? "" : wIn(s, u) + " " + u;
+  }
+  // "65 kg = 143.3 lb", worked out the way the set itself will be.
+  function eqHtml(v, u) {
+    return v > 0 && u !== bwUnit() ? v + " " + u + " = <b>" + setW(typedW(v, u)) + " " + bwUnit() + "</b>" : "";
+  }
+  // A phone set to a comma for decimals types 82,5, and parseFloat reads 82.
+  function numW(v) { return num(String(v == null ? "" : v).replace(",", ".")); }
+  function fmtW(n) { return round1(n).toLocaleString("en-US"); }
+
+  // What a movement's weights are typed in, at one gym: the stack says 65 kg
+  // there whatever anyone prefers. Only where it is not the preference is
+  // kept (store.typeIn: gym's id, or "" with no gyms -> movement -> unit), so
+  // a card nobody has touched follows the setting.
+  function typeUnit(movement, gid) {
+    var at = store.typeIn && store.typeIn[gid || ""], u = at && at[movement];
+    return u === "kg" || u === "lb" ? u : bwUnit();
+  }
+  function setTypeUnit(movement, gid, u) {
+    var all = store.typeIn || (store.typeIn = {}), at = all[gid || ""] || (all[gid || ""] = {});
+    if (u === bwUnit()) delete at[movement]; else at[movement] = u;
+    if (!Object.keys(at).length) delete all[gid || ""];
+    save();
+  }
+
+  // Until b127 a lift had no unit: the box said lb, whatever was typed in it.
+  // Someone who thinks in kilograms may well have typed kilograms, so the
+  // first time the app is in kilograms with lifts already in the log it asks,
+  // once, and never guesses (rule 7). store.liftsIn holds the answer, and says
+  // that from there on a set with no kg of its own is pounds.
+  function unsaidSets(days, fn) {
+    var n = 0;
+    Object.keys(days || {}).forEach(function (k) {
+      (days[k].lifts || []).forEach(function (l) {
+        (l.sets || []).forEach(function (s) {
+          if (Number(s.w) > 0 && !Number(s.kg)) { n++; if (fn) fn(s); }
+        });
+      });
+    });
+    return n;
+  }
+  function liftsPending() {
+    if (bwUnit() !== "kg" || store.liftsIn) return false;
+    if (unsaidSets(store.days)) return true;
+    store.liftsIn = "lb";          // nothing to ask about, so nothing ever will be
+    return false;
+  }
+  function setsToKg(days) {
+    return unsaidSets(days, function (s) { putW(s, Number(s.w), "kg"); });
+  }
+  function openLiftAsk() {
+    var eg = [], seen = {};
+    Object.keys(store.days).sort().reverse().forEach(function (k) {
+      (store.days[k].lifts || []).forEach(function (l) {
+        if (eg.length >= 3 || seen[l.movement]) return;
+        var st = (l.sets || []).filter(function (s) { return Number(s.w) > 0 && !Number(s.kg); })[0];
+        if (st) { seen[l.movement] = true; eg.push([l.movement, st.w + "×" + st.r, shortDate(k)]); }
+      });
+    });
+    document.getElementById("laEgs").innerHTML = eg.map(function (x) {
+      return '<div class="hist-row"><span class="hr-when">' + esc(x[0]) + ' · ' + x[2] + '</span><span class="hr-what"><b>' + x[1] + '</b></span></div>';
+    }).join("");
+    document.getElementById("liftAskSheet").hidden = false;
+  }
+  // Held back while anything else is on screen, as the week wrap-up is.
+  function maybeLiftAsk() {
+    if (!appOpen || !liftsPending()) return;
+    if (document.querySelector(".sheet:not([hidden]), .agegate:not([hidden])")) return;
+    openLiftAsk();
+  }
+  function answerLifts(u) {
+    document.getElementById("liftAskSheet").hidden = true;
+    if (!liftsPending()) return;
+    var was = [], now = Date.now();
+    if (u === "kg") {
+      Object.keys(store.days).forEach(function (k) {
+        var n = unsaidSets({ d: store.days[k] }, function (s) { was.push([s, s.w]); putW(s, Number(s.w), "kg"); });
+        if (n) store.days[k].updated = now;
+      });
+    }
+    store.liftsIn = u;
+    save(); render();
+    offerUndo("Your lifts so far are in " + (u === "kg" ? "kilograms" : "pounds"), function () {
+      was.forEach(function (x) { x[0].w = x[1]; delete x[0].kg; });
+      delete store.liftsIn;
+      save(); render();
+    });
+  }
+  // The one switch, wherever it is pressed: Settings or the Log's weight card.
+  function setUnit(u) {
+    if (u === bwUnit()) return;
+    store.bwUnit = u;
+    save(); render();
+    notify("Weights now show in " + (u === "kg" ? "kilograms" : "pounds") + ": lifts, plates and body weight");
+    if (liftsPending()) openLiftAsk();
+  }
 
   // ---------- last time, set by set ----------
   // Beside the one set to beat, last time's sets in the order they were done,
@@ -9511,7 +9691,7 @@
       if (s.tech === "warmup" || !(Number(s.r) > 0)) return;
       if (!best) { best = s; return; }
       var gap = setWorth(s) - setWorth(best);
-      if (gap > 1e-9 || (Math.abs(gap) <= 1e-9 && (Number(s.w) || 0) > (Number(best.w) || 0))) best = s;
+      if (gap > 1e-9 || (Math.abs(gap) <= 1e-9 && setW(s) > setW(best))) best = s;
     });
     return best;
   }
@@ -9541,7 +9721,7 @@
     var passed = topSet(l.sets.filter(function (s) { return beats(s, goal); }));
     var goalSets = setsAtLeast(prev.lift.sets, goal);
     return { goal: goal, passed: passed, extra: !passed && setsAtLeast(l.sets, goal) > goalSets,
-             goalSets: goalSets, gw: Number(goal.w) || 0, gr: Number(goal.r) || 0 };
+             goalSets: goalSets, gw: setW(goal), gr: Number(goal.r) || 0 };
   }
 
   function shortDate(key) {
@@ -9869,8 +10049,8 @@
           if (v > 0) { var w = weekStart(k); byWeek[w] = (byWeek[w] || 0) + v; }
         });
         Object.keys(byWeek).forEach(function (w) { weeksBefore++; if (byWeek[w] > best) best = byWeek[w]; });
-        if (weeksBefore >= 3 && lbNow > best) win("best:" + wk, "You moved " + fmt(Math.round(lbNow)) + " lb last week, your most in a week yet.");
-        else if (lbWas > 0 && lbNow > lbWas) win("up:" + wk, "You moved " + fmt(Math.round(lbNow)) + " lb last week, up " + fmt(Math.round(lbNow - lbWas)) + " lb on the week before.");
+        if (weeksBefore >= 3 && lbNow > best) win("best:" + wk, "You moved " + fmt(Math.round(lbNow)) + " " + bwUnit() + " last week, your most in a week yet.");
+        else if (lbWas > 0 && lbNow > lbWas) win("up:" + wk, "You moved " + fmt(Math.round(lbNow)) + " " + bwUnit() + " last week, up " + fmt(Math.round(lbNow - lbWas)) + " " + bwUnit() + " on the week before.");
       }
     }
 
@@ -10254,7 +10434,7 @@
     if (f.gym) {
       var gy = f.gym;
       h += sec("gym", "Gym", tiles([[gy.days, gy.days === 1 ? "Training day" : "Training days"], [fmt(gy.sets), gy.sets === 1 ? "Set" : "Sets"],
-          [gy.lb ? fmt(gy.lb) : "—", "lb moved"], [gy.ms ? fmtDurShort(gy.ms) : "—", "In the gym"]]) +
+          [gy.lb ? fmt(gy.lb) : "—", bwUnit() + " moved"], [gy.ms ? fmtDurShort(gy.ms) : "—", "In the gym"]]) +
         (gy.target ? line(gy.planned ? gy.days + " of " + gy.target + " planned gym days."
             : gy.days + " of your " + gy.target + (gy.target === 1 ? " workout" : " workouts") + " a week.", gy.days >= gy.target) : ""));
     }
@@ -10597,6 +10777,7 @@
           '</section>';
       }
     }
+    maybeLiftAsk();   // once, in kilograms, about lifts from before they had a unit (b127)
   }
 
   // Hoisted so the weight editor can relabel a row after it stops being an
@@ -11653,7 +11834,7 @@
     save1.addEventListener("click", go);
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
     view.querySelectorAll("[data-bwunit]").forEach(function (b) {
-      b.addEventListener("click", function () { store.bwUnit = b.getAttribute("data-bwunit"); save(); render(); });
+      b.addEventListener("click", function () { setUnit(b.getAttribute("data-bwunit")); });
     });
   }
 
@@ -12923,7 +13104,7 @@
     if (pfMode !== "gear" && pfUsed().some(function (p) { return p.kind; })) h += '<button class="pf-dash" id="pfPlaceMore">+ Another gym</button>';
     if (pfMode !== "gear" || gyms().length > 1) {
       h += '<div class="beg-head"><span class="sec-k" id="pfSepK">Why each gym is separate</span>' + gpWhyBtn("pfSepI", pf.sep, "Why each gym is separate") + '</div>';
-      if (pf.sep) h += '<div class="beg-why" id="pfSep"><p>The same number isn’t the same effort on every machine. Pulleys, levers and weight stacks differ, so 100 lb at one gym can feel like much more or less at another.</p>' +
+      if (pf.sep) h += '<div class="beg-why" id="pfSep"><p>The same number isn’t the same effort on every machine. Pulleys, levers and weight stacks differ, so ' + (pf.unit === "kg" ? '45 kg' : '100 lb') + ' at one gym can feel like much more or less at another.</p>' +
         '<p>So each gym keeps its own numbers: what you did last time there, and when to go up there.</p></div>';
     }
     return h + '</div>';
@@ -15103,6 +15284,7 @@
   // Plain functions with no drawing in them, so the suites can call them.
   var MACRO_PLATES = [45, 25, 10, 5, 2.5];
   var GYM_PLATES = [45, 35, 25, 10, 5, 2.5];
+  var KG_PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
   function plateLoad(perSide, plates) {
     var r = Math.max(0, Number(perSide) || 0), out = [];
     (plates || MACRO_PLATES).forEach(function (w) { while (r >= w - 1e-6) { out.push(w); r -= w; } });
@@ -17791,16 +17973,20 @@
       var rest = pe && pe.m === l.movement ? pe.rest : gpRest(l.movement, goal);
       var top = Number((String(reps).match(/(\d+)\D*$/) || [])[1]) || 0;
       if (/sec/.test(reps)) top = 0;
-      var bp = { mi: mi, sets: sets, reps: reps, rest: rest, top: top, learn: learn, upTo: 0, upFrom: 0, upN: 0 };
+      var bp = { mi: mi, sets: sets, reps: reps, rest: rest, top: top, learn: learn, upTo: 0, upFrom: 0, upN: 0, u: typeUnit(l.movement, here) };
       // Time to go up: every working set last time at one weight, each at
       // the top of the range. Barbell lifts for the legs and hips go up 10 lb,
       // everything else 5, the smallest steps most gyms have.
       if (prev && top && !l.sets.length) {
         var ws = prev.lift.sets.filter(function (x) { return x.tech !== "warmup"; });
-        var w0 = ws.length ? Number(ws[0].w) : 0;
-        if (w0 > 0 && ws.length >= Math.min(sets, 2) && ws.every(function (x) { return Number(x.w) === w0 && Number(x.r) >= top; })) {
-          var big = mi.eq === "b" && "squat hinge bridge lunge".indexOf(mi.pat) > -1;
-          bp.upFrom = w0; bp.upN = ws.length; bp.upTo = w0 + (big ? 10 : 5);
+        // In kilograms 5 and 2.5, and in whichever the card is typed in (b127):
+        // a stack marked in kilograms has no 148.3 lb to go up to. A weight
+        // that was typed in the other one lands on the nearest real step.
+        var u = bp.u, w0 = ws.length ? wIn(ws[0], u) : 0;
+        if (w0 > 0 && ws.length >= Math.min(sets, 2) && ws.every(function (x) { return wIn(x, u) === w0 && Number(x.r) >= top; })) {
+          var big = mi.eq === "b" && "squat hinge bridge lunge".indexOf(mi.pat) > -1, step = u === "kg" ? 2.5 : 5;
+          var upTo = w0 + (big ? 2 * step : step), same = (u === "kg") === !!Number(ws[0].kg);
+          bp.upFrom = w0; bp.upN = ws.length; bp.upTo = same ? upTo : Math.round(upTo / step) * step;
         }
       }
       return bp;
@@ -17830,8 +18016,8 @@
         '</div>';
       }
       if (bp.upTo) {
-        h += '<div class="bc-up"><p><b>Last time all ' + bp.upN + ' sets reached ' + bp.top + ' at ' + bp.upFrom + ' lb.</b> ' +
-          'Today, go up to <b>' + bp.upTo + ' lb</b>. You’ll likely get a few fewer; stay at ' + bp.upTo + ' until all ' + bp.upN +
+        h += '<div class="bc-up"><p><b>Last time all ' + bp.upN + ' sets reached ' + bp.top + ' at ' + bp.upFrom + ' ' + bp.u + '.</b> ' +
+          'Today, go up to <b>' + bp.upTo + ' ' + bp.u + '</b>. You’ll likely get a few fewer; stay at ' + bp.upTo + ' until all ' + bp.upN +
           ' reach ' + bp.top + ' again. That’s how you get stronger.</p></div>';
       } else if (!prev && !l.sets.length) {
         h += '<p class="bc-first"><b>First time?</b> ' + (hold
@@ -17867,26 +18053,31 @@
       var drafts = rowDraft[id] || {};
       var name = esc(l.movement);
       var upW = "", upR = "", nextW = null, planned = 0;
+      // What this card's weights are typed in (b127), and whether each needs
+      // saying in the preference as well.
+      var u = typeUnit(l.movement, here), other = u !== bwUnit();
       var rows = tr.rows.map(function (row, n) {
         var no = n + 1;
         if (row.logged) {
           var s = row.set;
-          upW = String(s.w); upR = String(s.r);
-          var inner = s.w + '<span class="x">×</span>' + s.r +
+          upW = String(wIn(s, u)); upR = String(s.r);
+          var typed = typedSay(s);
+          var inner = '<span>' + setW(s) + '<span class="x">×</span>' + s.r + '</span>' +
+            (typed ? ' <span class="tq">' + typed + '</span>' : '') +
             (s.tech ? ' <span class="tq">' + esc(techShort(s.tech)) + '</span>' : '');
           var beat = row.status === "beat" ? ' is-beat' + (freshBeat(key, i, row.si) ? ' is-new' : '') : '';
           return '<div class="trow is-logged' + beat + '"><span class="tn">' + no + '</span>' +
             (locked
               ? '<span class="tset">' + inner + '</span>'
               : '<button class="tset" data-lift="' + i + '" data-set="' + row.si + '" aria-label="Set ' + no + ' of ' +
-                  name + ', ' + esc(setText(s)) + '. Tap to change or remove it">' + inner + '</button>') +
+                  name + ', ' + esc(setText(s)) + (typed ? ', typed as ' + typed : '') + '. Tap to change or remove it">' + inner + '</button>') +
             '<span class="tmark">' + planMark(row) + '</span></div>';
         }
         // Last time's numbers when the row is one of last time's sets; past
         // them, the row above's, because sets so often repeat. How a set is
         // done comes from last time's matching set only, never the set
         // before, so a drop tag does not ride along onto every set after it.
-        var phW = bp && bp.upTo && !row.extra ? String(bp.upTo) : row.from ? String(row.from.w) : upW;
+        var phW = bp && bp.upTo && !row.extra ? String(bp.upTo) : row.from ? String(wIn(row.from, u)) : upW;
         var phR = row.from ? String(row.from.r) : upR;
         var dr = drafts[row.key] || {};
         var t = dr.t !== undefined ? dr.t : (row.from && row.from.tech) || "";
@@ -17900,11 +18091,12 @@
         var first = planned === 0;
         if (first) nextW = upW;
         planned++;
+        var eq = other && (first || dr.w) ? eqHtml(numW(upW), u) : "";
         return '<div class="trow is-plan' + (first ? ' is-next' : '') + '" data-li="' + i + '" data-row="' + row.key + '"' +
-            (row.extra ? ' data-extra="1"' : '') + '>' +
+            (row.extra ? ' data-extra="1"' : '') + ' data-u="' + u + '">' +
           '<span class="tn">' + no + '</span>' +
-          '<input class="tw" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="' + esc(phW || 'lb') +
-            '" data-ph="' + esc(phW) + '" value="' + esc(dr.w || '') + '" aria-label="Weight for set ' + no + ' of ' + name + '">' +
+          '<input class="tw" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="' + esc(phW || u) +
+            '" data-ph="' + esc(phW) + '" value="' + esc(dr.w || '') + '" aria-label="Weight for set ' + no + ' of ' + name + (u === "kg" ? ', in kilograms' : other ? ', in pounds' : '') + '">' +
           '<span class="tx" aria-hidden="true">×</span>' +
           '<input class="tr" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="' + esc(phR || (bp && /sec/.test(bp.reps) ? 'sec' : 'reps')) +
             '" data-ph="' + esc(phR) + '" value="' + esc(dr.r || '') + '" aria-label="Reps for set ' + no + ' of ' + name + '">' +
@@ -17912,15 +18104,21 @@
             '<select class="tt" aria-label="How set ' + no + ' of ' + name + ' is done">' + opts + '</select></span>' +
           '<button class="tlog" data-logrow="' + row.key + '" aria-label="Log set ' + no + ' of ' + name + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
-        '</div>';
+        '</div>' + (other ? '<p class="teq"' + (eq ? '' : ' hidden') + '>' + eq + '</p>' : '');
       }).join("");
       var total = tr.rows.length;
       var say = total + (total === 1 ? ' set' : ' sets') +
         (plan ? (total === plan.rows.length ? ', as last time' : ' · ' + plan.rows.length + ' last time') : '');
-      var bt = !locked && nextW !== null && isBarbellLift(l.movement) ? barText(num(nextW)) : null;
+      var bt = !locked && nextW !== null && isBarbellLift(l.movement) ? barText(numW(nextW), u) : null;
+      var head = '<p class="td-head"><b>Today</b>' +
+          (other ? ' · typing in ' + u + ', saved in ' + bwUnit()
+            : plan && planned && !l.sets.length ? ' · last time’s numbers until you type yours' : '') + '</p>';
       return '<div class="today" data-today="' + i + '">' +
-        '<p class="td-head"><b>Today</b>' +
-          (plan && planned && !l.sets.length ? ' · last time’s numbers until you type yours' : '') + '</p>' +
+        (locked ? head : '<div class="td-top">' + head +
+          '<div class="tunit" role="group" aria-label="' + name + ' is typed in">' +
+            ["lb", "kg"].map(function (x) {
+              return '<button data-typeunit="' + x + '" data-ui="' + i + '" aria-pressed="' + (x === u) + '">' + x + '</button>';
+            }).join("") + '</div></div>') +
         rows +
         (locked ? '' :
           '<div class="tcount"><span class="tc-say">' + say + '</span><span class="tc-step">' +
@@ -18008,7 +18206,7 @@
               (prevDay && prevDay.workoutMs ? ' · ' + fmtDurShort(prevDay.workoutMs) + ' session' : '') +
               (prevDay && prevDay.gymNote ? ' (' + esc(clip(prevDay.gymNote, 32)) + ')' : '') + '</p>' +
             prev.lift.sets.map(function (s, si) {
-              return '<p class="lb-set">Set ' + (si + 1) + ' · ' + s.w + '×' + s.r +
+              return '<p class="lb-set">Set ' + (si + 1) + ' · ' + setW(s) + '×' + s.r +
                 (s.tech ? ' <span class="lb-t">' + esc(techShort(s.tech)) + '</span>' : '') + '</p>';
             }).join('') +
             (prev.lift.note ? '<p class="lb-note">“' + esc(clip(prev.lift.note, 140)) + '”</p>' : '') +
@@ -18042,7 +18240,7 @@
             beatLine +
             '<div class="lift-foot">' +
               '<span>' + (v.sets
-                ? v.sets + (v.sets === 1 ? ' set · ' : ' sets · ') + v.reps + ' reps · ' + fmt(v.vol) + ' lb volume'
+                ? v.sets + (v.sets === 1 ? ' set · ' : ' sets · ') + v.reps + ' reps · ' + fmt(v.vol) + ' ' + bwUnit() + ' volume'
                 : 'No sets logged') + '</span>' +
               (locked || inGroup ? '' : '<button data-reopen="' + i + '" aria-label="Reopen ' +
                 esc(l.movement) + '">Reopen</button>') +
@@ -18098,7 +18296,7 @@
               esc(l.movement) + '">Done</button>') +
           '<div class="lift-foot">' +
             '<span>' + (v.sets
-              ? v.sets + (v.sets === 1 ? ' set · ' : ' sets · ') + v.reps + ' reps · ' + fmt(v.vol) + ' lb volume'
+              ? v.sets + (v.sets === 1 ? ' set · ' : ' sets · ') + v.reps + ' reps · ' + fmt(v.vol) + ' ' + bwUnit() + ' volume'
               : (locked ? 'No sets logged' : '✓ logs a set — tap a logged set to change or remove it')) + '</span>' +
             (locked ? '' : '<span class="lf-btns">' +
               // Pro gets Swap at a gym that says what it has (b125).
@@ -18216,7 +18414,7 @@
 
     var moved = d.lifts.length
       ? '<p class="sess-stats">' + d.lifts.length + (d.lifts.length === 1 ? ' movement' : ' movements') + ' \u00b7 ' +
-          totals.sets + (totals.sets === 1 ? ' set' : ' sets') + ' \u00b7 ' + fmt(totals.vol) + ' lb moved</p>'
+          totals.sets + (totals.sets === 1 ? ' set' : ' sets') + ' \u00b7 ' + fmt(totals.vol) + ' ' + bwUnit() + ' moved</p>'
       : '';
     view.innerHTML =
       '<section class="gym-top">' +
@@ -18259,7 +18457,7 @@
               '<div><b>' + totals.sets + '</b><span>' +
                 (totals.sets === 1 ? 'set' : 'sets') + '</span></div>' +
               '<div><b>' + totals.reps + '</b><span>reps</span></div>' +
-              '<div><b>' + fmt(totals.vol) + '</b><span>lb volume</span></div>' +
+              '<div><b>' + fmt(totals.vol) + '</b><span>' + bwUnit() + ' volume</span></div>' +
             '</div>' +
             (d.workoutMs
               ? '<div class="dd-time" id="ddTime">Took ' + fmtDur(d.workoutMs) +
@@ -18945,11 +19143,19 @@
           setTimeout(function () { if (el.value === was) selectAll(el); }, 0);
         });
       });
+      // Typed in the other unit, what it comes to in yours, as it is typed.
+      var eqEl = row.nextElementSibling;
+      if (eqEl && eqEl.classList.contains("teq")) w.addEventListener("input", function () {
+        var say = w.value.trim() !== "" || row.classList.contains("is-next")
+          ? eqHtml(numW(w.value.trim() !== "" ? w.value : w.dataset.ph), row.dataset.u) : "";
+        eqEl.hidden = !say;
+        eqEl.innerHTML = say;
+      });
       // The next set's weight is what the bar picture is for.
       w.addEventListener("input", function () {
         var bar = row.parentNode.querySelector(".tbar");
         if (!bar || !row.classList.contains("is-next")) return;
-        var bt = barText(num(w.value.trim() !== "" ? w.value : w.dataset.ph));
+        var bt = barText(numW(w.value.trim() !== "" ? w.value : w.dataset.ph), row.dataset.u);
         bar.hidden = !bt;
         bar.innerHTML = bt ? barHtml(bt) : "";
       });
@@ -18975,7 +19181,7 @@
       var li = Number(row.dataset.li), lf = d.lifts[li];
       if (!lf) return;
       var w = row.querySelector(".tw"), r = row.querySelector(".tr"), t = row.querySelector(".tt");
-      var wv = num(w.value.trim() !== "" ? w.value : w.dataset.ph);
+      var wv = typedW(numW(w.value.trim() !== "" ? w.value : w.dataset.ph), row.dataset.u);
       var rv = num(r.value.trim() !== "" ? r.value : r.dataset.ph);
       // Weight may be nothing (bodyweight); reps may not, and it says so.
       if (!rv) {
@@ -18989,6 +19195,19 @@
       if (row.dataset.extra && (rowAdj[id] || 0) > 0) rowAdj[id]--;
       logSet(key, li, wv, rv, t.value);
     }
+    // lb or kg, beside Today (b127): what the numbers typed on this card are
+    // in. A number already typed stays as it is and is read the new way, since
+    // what it says came off the machine; the line under it says what that is.
+    view.querySelectorAll("[data-typeunit]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var lf = d.lifts[Number(b.dataset.ui)], u = b.dataset.typeunit;
+        if (!lf || typeUnit(lf.movement, here) === u) return;
+        setTypeUnit(lf.movement, here, u);
+        render();
+        var at = here && gymInfo(here);
+        notify(lf.movement + " is typed in " + (u === "kg" ? "kilograms" : "pounds") + (at ? " at " + at.name : "") + " from now on");
+      });
+    });
     // − Set takes the last row still to do off; + Set adds one after it. A
     // logged set is never taken off this way: that is its own Remove, with
     // undo, in the sheet a tap on it opens.
@@ -20637,7 +20856,7 @@
             ? '<div><b>' + suppDone.length + '</b><span>Checklist days</span></div>' +
               '<div><b>' + suppStreak(suppDone) + '</b><span>Best run</span></div>'
             : '') +
-          '<div><b>' + (lbMoved ? bigNum(lbMoved) : '—') + '</b><span>lb moved</span></div>' +
+          '<div><b>' + (lbMoved ? bigNum(lbMoved) : '—') + '</b><span>' + bwUnit() + ' moved</span></div>' +
           '<div><b>' + (thisYear ? streak : '—') + '</b><span>On-target streak</span></div>' +
         '</div>') +
       '</section>';
@@ -21161,9 +21380,9 @@
       if (sess.length < 2) return null;
       var m = histMeasure(sess);
       if (m.byReps) return null;
-      return { mv: mv, n: sess.length, d: Math.round(m.v(sess[sess.length - 1].best) - m.v(sess[0].best)) };
+      return { mv: mv, n: sess.length, d: (bwUnit() === "kg" ? round1 : Math.round)(m.v(sess[sess.length - 1].best) - m.v(sess[0].best)) };
     }).filter(Boolean).sort(function (a, b) { return b.n - a.n || b.d - a.d || a.mv.localeCompare(b.mv); }).slice(0, 2).forEach(function (x) {
-      out.push({ v: (x.d > 0 ? "+" : x.d < 0 ? "−" : "") + Math.abs(x.d), k: "lb · " + x.mv, d: x.d, lift: true });
+      out.push({ v: (x.d > 0 ? "+" : x.d < 0 ? "−" : "") + Math.abs(x.d), k: bwUnit() + " · " + x.mv, d: x.d, lift: true });
     });
     var ws = Object.keys(store.days).filter(function (k) { return typeof store.days[k].waist === "number"; }).sort();
     if (ws.length >= 2) {
@@ -23168,6 +23387,14 @@
       waterOn() ? waterShow(waterGoalMl()) + " " + waterUnit() + " water" : "",
       Number(store.bwGoal) > 0 ? "goal weight " + bwShow(store.bwGoal) + " " + bwUnit() : ""
     ].filter(Boolean).join(" · ");
+    // Weights (b127)
+    var uk = bwUnit() === "kg";
+    document.getElementById("setUnits").innerHTML = [["lb", "Pounds · lb"], ["kg", "Kilograms · kg"]].map(function (o) {
+      return '<button data-pick-unit="' + o[0] + '" aria-pressed="' + (o[0] === bwUnit()) + '">' + o[1] + '</button>';
+    }).join("");
+    document.getElementById("setUnitsHint").textContent = "Your lifts, the plates on the bar and your body weight show in " +
+      (uk ? "kilograms, and your height in centimeters" : "pounds, and your height in feet") + ". A machine marked in " + (uk ? "pounds" : "kilograms") +
+      "? Tap " + (uk ? "lb" : "kg") + " on its card in Gym and type what it says: it saves in " + (uk ? "kilograms" : "pounds") + " for you.";
     // Your week (b104)
     document.getElementById("setWeekStart").innerHTML = WEEK_DAYS.map(function (n, i) {
       return '<option value="' + i + '"' + (i === weekStartsOn() ? ' selected' : '') + '>' + n + '</option>';
@@ -23278,6 +23505,9 @@
     notify("Weeks now run " + weekSpan());
   });
 
+  document.getElementById("laLb").addEventListener("click", function () { answerLifts("lb"); });
+  document.getElementById("laKg").addEventListener("click", function () { answerLifts("kg"); });
+
   document.getElementById("setBtn").addEventListener("click", function () {
     drawSettings();
     setSheet.hidden = false;
@@ -23325,6 +23555,8 @@
       else if (!want && aiOn()) { withdrawAi(); drawSettings(); }
       return;
     }
+    var ub = e.target.closest("[data-pick-unit]");
+    if (ub) { setUnit(ub.dataset.pickUnit); drawSettings(); return; }
     var wrb = e.target.closest("[data-pick-wrap]");
     if (wrb) {
       // Kept as false only, like the daily line, so a log from before b104
@@ -23403,7 +23635,7 @@
 
   function liftStats(l) {
     var top = 0, reps = 0, vol = 0;
-    l.sets.forEach(function (st) { if (st.w > top) top = st.w; reps += st.r; vol += st.w * st.r; });
+    l.sets.forEach(function (st) { var w = setW(st); if (w > top) top = w; reps += st.r; vol += w * st.r; });
     return { top: top, sets: l.sets.length, reps: reps, vol: vol, time: l.lapMs != null ? l.lapMs : null };
   }
 
@@ -23460,7 +23692,7 @@
           cmpRow("Movements", was.moves, now.moves, num) +
           cmpRow("Sets", was.sets, now.sets, num) +
           cmpRow("Reps", was.reps, now.reps, num) +
-          cmpRow("Volume · lb", was.vol, now.vol, num) +
+          cmpRow("Volume · " + bwUnit(), was.vol, now.vol, num) +
           cmpRow("Time", pd.workoutMs || null, d.workoutMs || null, fmtDur) +
         '</div>';
     } else if (!cats.length) {
@@ -23480,10 +23712,10 @@
       }
       var a = liftStats(prev.lift), b = liftStats(l);
       html += '<p class="cmp-when">against ' + shortDate(prev.key) + '</p>' +
-        cmpRow("Top weight · lb", a.top, b.top, num) +
+        cmpRow("Top weight · " + bwUnit(), a.top, b.top, fmtW) +
         cmpRow("Sets", a.sets, b.sets, num) +
         cmpRow("Reps", a.reps, b.reps, num) +
-        cmpRow("Volume · lb", a.vol, b.vol, num) +
+        cmpRow("Volume · " + bwUnit(), a.vol, b.vol, num) +
         cmpRow("Time", a.time, b.time, fmtDur) +
       '</div>';
     });
@@ -23554,14 +23786,14 @@
     var byReps = !sess.some(function (s) { return Number(s.best.w) > 0; });
     var R = Number(bestEver.r) || 0;
     return { bestEver: bestEver, byReps: byReps, reps: R,
-      v: function (st) { return byReps ? Number(st.r) || 0 : (Number(st.w) || 0) + LB_PER_REP * ((Number(st.r) || 0) - R); } };
+      v: function (st) { return byReps ? Number(st.r) || 0 : setW(st) + perRep() * ((Number(st.r) || 0) - R); } };
   }
   function histNum(n) { return String(Math.round(Math.abs(n) * 10) / 10); }
   // From one session to a later one: which way, how much, over how long.
   function histChange(a, b, m) {
     var diff = Math.round((m.v(b.best) - m.v(a.best)) * 10) / 10;
     var days = Math.max(1, Math.round((parseYmd(b.key) - parseYmd(a.key)) / 864e5));
-    var unit = m.byReps ? (Math.abs(diff) === 1 ? " rep" : " reps") : " lb";
+    var unit = m.byReps ? (Math.abs(diff) === 1 ? " rep" : " reps") : " " + bwUnit();
     return { dir: diff > 0 ? "up" : diff < 0 ? "down" : "same", amt: histNum(diff) + unit,
              span: days < 14 ? days + (days === 1 ? " day" : " days") : Math.round(days / 7) + " weeks" };
   }
@@ -23589,11 +23821,11 @@
     var mixed = !m.byReps && win.some(function (s) { return Number(s.best.r) !== m.reps; });
     html += '<p class="hist-sub">Your best set each time' + where + ', warm-ups left out' +
       (sess.length > win.length ? ' · the last ' + win.length + ' of ' + sess.length + ' times' : '') + '.' +
-      (mixed ? ' Counted at ' + m.reps + ' reps: 5 lb is worth one rep.' : '') + '</p>';
+      (mixed ? ' Counted at ' + m.reps + ' reps: ' + perRep() + ' ' + bwUnit() + ' is worth one rep.' : '') + '</p>';
     if (win.length > 1) {
       var vals = win.map(function (s) { return m.v(s.best); });
       var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
-      var steps = m.byReps ? [1, 2, 5, 10, 20, 50] : [2.5, 5, 10, 20, 25, 50, 100, 200, 500];
+      var steps = m.byReps ? [1, 2, 5, 10, 20, 50] : [bwUnit() === "kg" ? 1 : 2.5, 2.5, 5, 10, 20, 25, 50, 100, 200, 500];
       var step = steps.filter(function (s) { return (hi - lo) / s <= 4; })[0] || steps[steps.length - 1];
       var gLo = Math.floor(lo / step) * step, gHi = Math.ceil(hi / step) * step;
       if (gHi - gLo < step) { gLo -= step; gHi += step; }
@@ -23716,7 +23948,8 @@
     // t is what lets finishLift tell a movement worked in sequence from one
     // worked alongside another. Twenty bytes a set.
     var now = Date.now();
-    var st = { w: w, r: r, t: now };
+    var st = { w: w.w, r: r, t: now };    // w from typedW(): pounds, and the kilograms typed
+    if (w.kg) st.kg = w.kg;
     if (tech) st.tech = tech;
     // Start forgotten: the first set of the day starts the clock, at that
     // set, rather than whenever Start is finally remembered. Today only — a
@@ -23796,38 +24029,58 @@
 
   // The title and the target, drawn again whenever the movement changes.
   // On the bar: what to load each side, for a barbell lift. A 45 lb bar and
-  // plates of 45, 35, 25, 10, 5 and 2.5; what no plate can make is said.
+  // plates of 45, 35, 25, 10, 5 and 2.5; what no plate can make is said. A
+  // lift typed in kilograms (b127) is on a 20 kg bar with kilogram plates. The
+  // bar says its unit whenever pounds and kilograms could be mistaken.
   function isBarbellLift(name) {
     name = String(name || "");
     return /barbell|bench press|squat|deadlift|overhead press|military press|power clean|hip thrust/i.test(name) &&
            !/dumbbell|\bdb\b|machine|cable|smith|goblet|hack|leg press|kettlebell/i.test(name);
   }
-  function barText(w) {
-    if (!(w >= 45)) return null;
-    var side = (w - 45) / 2, load = plateLoad(side, GYM_PLATES);
+  function barText(w, u) {
+    var kg = u === "kg", bar = kg ? 20 : 45, named = kg || bwUnit() === "kg";
+    if (!(w >= bar)) return null;
+    var side = (w - bar) / 2, load = plateLoad(side, kg ? KG_PLATES : GYM_PLATES);
     var left = Math.round((side - load.reduce(function (a, x) { return a + x; }, 0)) * 100) / 100;
-    var txt = load.length ? "Bar + " + load.join(" + ") + " a side" : "Just the 45 lb bar";
-    return { load: load, text: txt + (left > 0 ? " (+" + left + " won\u2019t load)" : "") };
+    var txt = load.length ? (named ? bar + " " + u + " bar" : "Bar") + " + " + load.join(" + ") + " a side" : "Just the " + bar + " " + (kg ? "kg" : "lb") + " bar";
+    return { load: load, kg: kg, text: txt + (left > 0 ? " (+" + left + " won\u2019t load)" : "") };
   }
   // What goes on the bar, drawn: the plates on a sleeve, and in words. The
   // set sheet shows it for the set being changed, a card for its next row.
   function barHtml(bt) {
     return '<span class="eyebrow">On the bar</span>' +
       '<span class="sb-pic" aria-hidden="true"><span class="sb-sleeve"></span>' +
-        bt.load.map(function (p) { return '<span class="mp mp' + String(p).replace(".", "_") + '"></span>'; }).join("") +
+        bt.load.map(function (p) { return '<span class="mp mp' + (bt.kg ? 'k' : '') + String(p).replace(".", "_") + '"></span>'; }).join("") +
       '</span><span class="sb-text">' + bt.text + '</span>';
   }
   function drawSeBar() {
     var el = document.getElementById("seBar"), l = setEditing && sheetLift();
-    var bt = l && isBarbellLift(l.movement) ? barText(Number(document.getElementById("seW").value)) : null;
+    var bt = l && isBarbellLift(l.movement) ? barText(numW(document.getElementById("seW").value), setEditing.u) : null;
     el.hidden = !bt;
     el.innerHTML = bt ? barHtml(bt) : "";
   }
+  // What the weight in the sheet is in, and what it comes to in the preference.
+  function drawSeUnit() {
+    if (!setEditing) return;
+    var u = setEditing.u, eq = eqHtml(numW(document.getElementById("seW").value), u), el = document.getElementById("seEq");
+    document.getElementById("seWLab").textContent = "Weight · " + u;
+    document.getElementById("seUnit").innerHTML = ["lb", "kg"].map(function (x) {
+      return '<button data-seunit="' + x + '" aria-pressed="' + (x === u) + '">' + x + '</button>';
+    }).join("");
+    el.hidden = !eq;
+    el.innerHTML = eq;
+  }
+  document.getElementById("seUnit").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-seunit]");
+    if (!b || !setEditing) return;
+    setEditing.u = b.dataset.seunit;
+    drawSeUnit(); drawSeBar();
+  });
 
   function drawSetSheet() {
     var l = sheetLift();
     if (!l) return;
-    drawSeBar();
+    drawSeBar(); drawSeUnit();
     document.getElementById("seTitle").textContent = l.movement + " · set " +
       (setEditing.si + 1) + " of " + l.sets.length;
     // The card is behind the sheet, so the number to beat comes with it —
@@ -23879,7 +24132,9 @@
     var at = editedSet();
     if (!l || !at) { setEditing = null; return; }
     var tech = at.st.tech || "";
-    document.getElementById("seW").value = at.st.w;
+    // As it was typed: a set typed in kilograms opens in kilograms.
+    setEditing.u = Number(at.st.kg) ? "kg" : Number(at.st.w) > 0 ? "lb" : typeUnit(l.movement, gyms().length ? dayGym(key) : "");
+    document.getElementById("seW").value = wIn(at.st, setEditing.u);
     document.getElementById("seR").value = at.st.r;
     var known = false;
     document.getElementById("seT").innerHTML = TECHNIQUES.map(function (t) {
@@ -23930,14 +24185,14 @@
   document.getElementById("seR").addEventListener("keydown", function (e) {
     if (e.key === "Enter") document.getElementById("seSave").click();
   });
-  document.getElementById("seW").addEventListener("input", drawSeBar);
+  document.getElementById("seW").addEventListener("input", function () { drawSeBar(); drawSeUnit(); });
 
   document.getElementById("seCancel").addEventListener("click", closeSetEditor);
   setEditSheet.addEventListener("click", function (e) { if (e.target === setEditSheet) closeSetEditor(); });
 
   document.getElementById("seSave").addEventListener("click", function () {
     if (!setEditing) return;
-    var w = num(document.getElementById("seW").value);
+    var w = numW(document.getElementById("seW").value), wu = setEditing.u;
     var r = num(document.getElementById("seR").value);
     var tech = document.getElementById("seT").value;
     // Weight may be nothing (bodyweight); reps may not, and it says so.
@@ -23950,13 +24205,14 @@
     var at = editedSet();
     if (!at) { closeSetEditor(); return; }
     var key = setEditing.key, st = at.st;
-    var was = { w: st.w, r: st.r, tech: st.tech };
-    st.w = w; st.r = r;
+    var was = { w: st.w, kg: st.kg, r: st.r, tech: st.tech };
+    putW(st, w, wu); st.r = r;
     if (tech) st.tech = tech; else delete st.tech;
     closeSetEditor();
     touch(key); save(); render();
     offerUndo("Changed to " + setText(st), function () {
       st.w = was.w; st.r = was.r;
+      if (was.kg) st.kg = was.kg; else delete st.kg;
       if (was.tech) st.tech = was.tech; else delete st.tech;
       touch(key); save(); render();
     });
@@ -24279,6 +24535,15 @@
   });
 
   function mergeInto(incoming) {
+    // A backup from before its lifts had a unit, on a phone that has said its
+    // own were kilograms: the backup's were too (b127).
+    if (!incoming.liftsIn && store.liftsIn === "kg") setsToKg(incoming.days);
+    // A new phone takes the backup's answer; one with lifts of its own, not
+    // yet asked about, still gets asked.
+    if (incoming.liftsIn && !store.liftsIn && !unsaidSets(store.days)) store.liftsIn = incoming.liftsIn;
+    // A phone with no such lifts of its own was never really asked (liftsPending
+    // settles that by itself), so a backup that doesn't know gets asked about.
+    if (!incoming.liftsIn && store.liftsIn === "lb" && unsaidSets(incoming.days) && !unsaidSets(store.days)) delete store.liftsIn;
     Object.keys(incoming.days || {}).forEach(function (k) {
       var mine = store.days[k];
       var theirs = incoming.days[k];
@@ -24389,6 +24654,15 @@
     if (incoming.gymShared) {
       store.gymShared = store.gymShared || {};
       Object.keys(incoming.gymShared).forEach(function (k) { if (incoming.gymShared[k]) store.gymShared[k] = true; });
+    }
+    // What each machine is marked in (b127), by gym and movement; this phone's
+    // own answer stays.
+    if (incoming.typeIn && typeof incoming.typeIn === "object") {
+      store.typeIn = store.typeIn || {};
+      Object.keys(incoming.typeIn).forEach(function (g) {
+        var mine = store.typeIn[g] || (store.typeIn[g] = {});
+        Object.keys(incoming.typeIn[g] || {}).forEach(function (m) { if (!mine[m]) mine[m] = incoming.typeIn[g][m]; });
+      });
     }
     if (!gymById(store.gymLast) && gymById(incoming.gymLast)) store.gymLast = incoming.gymLast;
     if (incoming.gymAsked) store.gymAsked = true;
@@ -24598,6 +24872,7 @@
     remSync();         // what was booked last time is booked again from today (b108)
     appOpen = true;
     maybeWrap();
+    maybeLiftAsk();
     quickCheck();
     healthSteps.read();
     healthWeight.read();

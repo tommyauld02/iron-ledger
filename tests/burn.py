@@ -110,7 +110,7 @@ with sync_playwright() as pw:
     check("gym: and what it stands on, naming the weight", text("#ddBurn") == "An estimate from your weight, 182.0 lb, and the time on the clock.", text("#ddBurn"))
     check("gym: it changes nothing in the log", "burn" not in json.dumps(saved()["days"][T]).lower())
 
-    open_with(store(today(lifts=lifts, workoutMs=58 * 60000, gymLocked=True, cat="push"), bwUnit="kg"), "gym")
+    open_with(store(today(lifts=lifts, workoutMs=58 * 60000, gymLocked=True, cat="push"), bwUnit="kg", liftsIn="lb"), "gym")
     check("gym: the weight in the unit chosen", "82.6 kg" in text("#ddBurn"), text("#ddBurn"))
 
     nob = today(lifts=lifts, workoutMs=58 * 60000, gymLocked=True, cat="push"); del nob[T]["bw"]
