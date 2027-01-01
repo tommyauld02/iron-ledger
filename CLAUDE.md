@@ -31,7 +31,7 @@ without a migration and Tommy's say-so.
 
 ## The rules, in order of how much damage breaking them does
 
-**1. Nothing ships without `./verify.sh` passing.** 41 suites, ~3,810 checks, 34
+**1. Nothing ships without `./verify.sh` passing.** 42 suites, ~3,890 checks, 35
 of which can fail the build (see Testing — the rest are diagnostics). Run
 it after every change, including cosmetic ones — a colour token change once
 broke WCAG contrast on every muted label in the app, in both themes.
@@ -93,7 +93,7 @@ tools/make-screenshots.py   the App Store screenshots, from the app itself on a
 tools/make-icons.py renders the icons from the app's own colour tokens
 build.sh            generates dist/ for publishing (never hand-edit dist/)
 verify.sh           runs every suite
-tests/              40 Playwright suites, and relay.py, which runs the relay in Node
+tests/              41 Playwright suites, and relay.py, which runs the relay in Node
 .github/workflows/  verifies, then deploys to GitHub Pages on push to main
 ```
 
@@ -218,6 +218,9 @@ Everything else:
   week's plan, what a movement works and the recovery body map, a lift's
   history and Your lifts on the Log (b108) →
   `docs/gym.md`
+- **Pounds or kilograms** (b127) — one preference for every weight, typing in
+  either one on a card, lifts from before asked about once → `docs/gym.md`
+  (*Pounds or kilograms*); nothing reads a set's `w` directly, always `setW()`
 - **Targets** — compare with last time, special day, notes, the set to beat,
   five pounds a rep, gyms, last time set by set → `docs/gym.md`
 - **Cardio tab and cardio goals**, steps typed in or from Apple Health →
@@ -300,7 +303,7 @@ is fixed, and it is worth keeping straight:
   `handoff`, `finder`, `relay`, `label`, `hittest`, `share`, `native`, `live`,
   `agecheck`, `profile`, `legal`, `keys`, `muscles`, `progress`, `weekwrap`,
   `burn`, `calc`, `history`, `remind`, `serving`, `goalplan`, `beginner`,
-  `gyms`, `routine`.
+  `gyms`, `routine`, `units`.
 - **Diagnostics** (print only, always exit 0): `probe`, `commit`, `noclaude`,
   `yourwords`, `firstrun`, `photo2`, `taborder`. These are read by a human.
   Converting them needs judgement about what counts as a failure — `probe`'s
