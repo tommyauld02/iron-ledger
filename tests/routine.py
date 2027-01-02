@@ -177,7 +177,7 @@ def cardio(p, count="min", now="none", likes=("Walking",), when="after"):
     if when: p.click('[data-pfcwhen="%s"]' % when)
     p.wait_for_timeout(80)
 def finish(p):
-    p.click("#pfCardioNext"); p.wait_for_timeout(150); p.click("#pfPlanUse"); p.wait_for_timeout(150); p.click("#pfStartSkip"); p.wait_for_timeout(500)
+    p.click("#pfCardioNext"); p.wait_for_timeout(150); p.click("#pfPlanUse"); p.wait_for_timeout(150); p.click("#pfStartSave"); p.wait_for_timeout(500)
 
 
 with sync_playwright() as pw:
@@ -189,7 +189,7 @@ with sync_playwright() as pw:
     w = SRC.index("  function worksOf(name)"); w = SRC.index("\n  }\n", w) + 4
     c = SRC.index("  // ----- Beginner's gym plan (b114) -----")
     d = SRC.index("  // The training answers on screen", SRC.index("  var GP_TIMES", c))
-    got = p.evaluate("() => { var store = {}; function weekStartsOn() { return 0; } function listWords(a) { return a.join(' and '); } " + SRC[a:w] + SRC[c:d] + """
+    got = p.evaluate("() => { var store = {}, pf = null; function weekStartsOn() { return 0; } function listWords(a) { return a.join(' and '); } " + SRC[a:w] + SRC[c:d] + """
       var keys = GP_EXTRA.map(function (x) { return x[0]; }), sets = keys.map(function (k) { return [k]; }), r = { n: 0, bad: [], less1: [], low: [], up: 0, tight: [], list: [] };
       keys.forEach(function (k, i) { keys.slice(i + 1).forEach(function (j) { sets.push([k, j]); }); });
       Object.keys(GP_MORE).forEach(function (g) { GP_MORE[g].forEach(function (m) { if (!MOVE_INFO[m] || gpCredit(m, g) !== 1) r.list.push(g + " " + m); }); });
@@ -285,7 +285,7 @@ with sync_playwright() as pw:
     check("how long a gym day gets, and later", "Your gym days would take about" in text(p, "#pfCShare") and "At 150 min a week" in text(p, "#pfCShare"), text(p, "#pfCShare"))
     p.click("#pfCardioNext"); p.wait_for_timeout(150)
     week = p.evaluate("() => [...document.querySelectorAll('#profCard .wp-week .wp-row, #profCard .wp-week [data-gpday]')].map(r => r.innerText.split('\\n')[0]).filter((x, i, a) => a.indexOf(x) === i)")
-    p.click("#pfPlanUse"); p.wait_for_timeout(150); p.click("#pfStartSkip"); p.wait_for_timeout(500)
+    p.click("#pfPlanUse"); p.wait_for_timeout(150); p.click("#pfStartSave"); p.wait_for_timeout(500)
     s = saved(p)
     check("saved on the days they picked: Mon Tue Thu Sat", [i for i, x in enumerate(s["week"]) if x != "~rest"] == [1, 2, 4, 6] and s["gymGoal"] == 4, s["week"])
     check("saved: 60 minutes, how much they do now, and how hard their own one is", s["cardioGoal"] == {"kind": "min", "period": "week", "v": 60} and s["cardioPlan"]["now"] == "none"
@@ -304,9 +304,10 @@ with sync_playwright() as pw:
     p.click('[data-pfgextra="arms"]'); p.click('[data-pfgextra="chest"]'); p.wait_for_timeout(80)
     check("a third isn't taken: two at most", "Two at most" in text(p, "#pfGSomeSay") and p.get_attribute('[data-pfgextra="chest"]', "aria-pressed") == "false", text(p, "#pfGSomeSay"))
     p.click('[data-pfgextra="arms"]'); p.click("#pfPlanNext"); p.wait_for_timeout(150); cardio(p); p.click("#pfCardioNext"); p.wait_for_timeout(200)
+    p.click("#pfFoldBars"); p.click("#pfFoldWhy"); p.wait_for_timeout(80)
     core = p.evaluate("() => parseFloat([...document.querySelectorAll('#profCard .wp-bar')].filter(b => b.children[0].innerText === 'Core')[0].querySelector('b').innerText)")
     check("Your plan has the number it said, and says what the extra is", m and int(core + .5) == int(m.group(2)) and "Whole body + abs, 5 days" == text(p, "#profTitle") and "Extra sets for your abs" in text(p, "#profCard"), (core, say, text(p, "#profTitle")))
-    p.click("#pfPlanUse"); p.wait_for_timeout(150); p.click("#pfStartSkip"); p.wait_for_timeout(500)
+    p.click("#pfPlanUse"); p.wait_for_timeout(150); p.click("#pfStartSave"); p.wait_for_timeout(500)
     base = saved(p)
     check("saved: whole body, with the extra kept for next time", base["gymPlan"]["ans"]["focus"] == "all" and base["gymPlan"]["ans"]["extra"] == ["abs"], base["gymPlan"]["ans"])
     ctx.close()
@@ -394,7 +395,7 @@ with sync_playwright() as pw:
     check("Your plan: 1, 2, 3, not weekdays, and no rest rows", "In this order, whenever you train" in text(p, "#pfPFlex") and p.evaluate("() => document.querySelectorAll('#profCard .wp-row.is-rest').length") == 0
           and p.evaluate("() => document.querySelectorAll('#profCard [data-gpday]').length") == 3)
     targets(p, "#profCard button", "Your plan, in order")
-    p.click("#pfPlanUse"); p.wait_for_timeout(150); p.click("#pfStartSkip"); p.wait_for_timeout(500)
+    p.click("#pfPlanUse"); p.wait_for_timeout(150); p.click("#pfStartSave"); p.wait_for_timeout(500)
     fx = saved(p); xi = split_ids(fx); n1, n2, n3 = [d["name"].split(" · ")[0] for d in fx["routine"]["days"]]
     check("saved: no day of the week has one, 3 a week", fx["gymPlan"].get("flex") is True and fx["week"] == [None] * 7 and fx["gymGoal"] == 3, (fx["week"], fx["gymGoal"]))
     go(p, "gym")
@@ -442,9 +443,10 @@ with sync_playwright() as pw:
     check("cardio is still asked", text(p, "#profTitle") == "Your cardio")
     cardio(p, now="some", when="after"); check("cardio with their own routine: no guess at how long their workouts are", "gym days would take" not in text(p, "#pfCShare"), text(p, "#pfCShare"))
     p.click("#pfBack"); p.wait_for_timeout(120); check("Back: to the plan questions", text(p, "#profTitle") == "Let’s build your plan", text(p, "#profTitle"))
-    p.click("#pfOwnGo"); p.wait_for_timeout(120); p.click("#pfCardioNext"); p.wait_for_timeout(150); p.click("#pfStartSkip"); p.wait_for_timeout(500)
+    p.click("#pfOwnGo"); p.wait_for_timeout(120); p.click("#pfCardioNext"); p.wait_for_timeout(150); p.click("#pfStartSave"); p.wait_for_timeout(500)
     s = saved(p)
-    check("no plan, their splits as they were, their cardio kept", "gymPlan" not in s and s["cardioGoal"]["v"] == 90 and "Bring your own" in text(p, "#begTour"), (s.get("cardioGoal"), text(p, "#begTour")[:300]))
+    first = text(p, "#begTour"); p.click("#tourFold"); p.wait_for_timeout(100)
+    check("no plan, their splits as they were, their cardio kept", "gymPlan" not in s and s["cardioGoal"]["v"] == 90 and "Bring your own" in text(p, "#begTour dl") and "Build my plan" in first, (s.get("cardioGoal"), text(p, "#begTour")[:300]))
     ctx.close()
 
     # ---- Change my cardio ----

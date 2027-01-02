@@ -877,10 +877,8 @@
   /* Beginner's gym plan (b114): the week as rows, a day opening on its
      movements, the sets each muscle gets as bars, and the plan's line on
      the Gym tab. */
-  .wp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .wp-chips span { padding: 4px 10px; border: 1px solid var(--rule-hard); border-radius: 999px; font-size: 13px; color: var(--ink); }
   .wp-week { display: flex; flex-direction: column; border: 1px solid var(--rule-hard); border-radius: 16px; overflow: hidden; }
-  .wp-week > * + * { border-top: 1px solid var(--rule); }
+  .wp-week > * + .wp-day, .wp-week > * + .wp-row { border-top: 1px solid var(--rule); }
   .wp-row {
     display: grid; grid-template-columns: 40px 30px 1fr 20px; align-items: center; gap: 8px; width: 100%;
     min-height: 52px; padding: 8px 12px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left;
@@ -897,10 +895,39 @@
   .wp-what span { font-size: 13px; color: var(--ink-2); }
   .wp-chev { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2; transition: transform .15s; }
   .wp-row[aria-expanded="true"] .wp-chev { transform: rotate(180deg); }
-  .wp-moves { list-style: none; margin: 0; padding: 0 12px 10px 90px; display: flex; flex-direction: column; }
-  .wp-moves li, .wp-today li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--ink); }
-  .wp-moves li + li, .wp-today li + li { border-top: 1px solid var(--rule); }
-  .wp-moves b, .wp-today b { font-family: var(--font-num); font-size: 13px; color: var(--ink); white-space: nowrap; }
+  .wp-open { display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 14px; }
+  .wp-open .sec-k { margin-top: 6px; }
+  .wp-open > .pf-link, .wp-panel > .pf-link { align-self: flex-start; padding: 0; text-align: left; }
+  .wp-moves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .wp-moves li { border-top: 1px solid var(--rule); padding: 8px 0; }
+  .wp-mv { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .wp-mv > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  .wp-mv > div > span { font-size: 14px; color: var(--ink-2); }
+  .wp-mv .wp-nm { padding: 0; text-align: left; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  .wp-mv .wp-sw { flex: none; width: auto; min-height: 44px; padding: 0 16px; }
+  .wp-panel { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 4px; padding: 12px; border: 1px solid var(--rule); border-radius: 14px; background: var(--surface-2); }
+  /* Folds on Your plan and the check-in, a name that opens on its text (b128). */
+  .pf-fold { border: 1px solid var(--rule); border-radius: 16px; }
+  .pf-fold > button, .wf-tour > button {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 16px;
+    border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; text-align: left;
+  }
+  .pf-fold > button .wp-chev, .wf-tour > button .wp-chev { flex: none; }
+  .pf-fold > button[aria-expanded="true"] .wp-chev, .wf-tour > button[aria-expanded="true"] .wp-chev { transform: rotate(180deg); }
+  .pf-folded { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 14px; }
+  .pf-folded p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  .sp-wt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font-size: 16px; color: var(--ink); }
+  .sp-wt b { font-size: 19px; }
+  .pg-slot .pf-link { align-self: center; }
+  /* What to do first (b128) */
+  .wf-row { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .wf-row b { font-size: 16px; color: var(--ink); }
+  .welcome .wf-row p { font-size: 14px; }
+  .wf-tour { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--rule); }
+  .wf-tour > button { padding: 0; }
+  .wp-today li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--ink); }
+  .wp-today li + li { border-top: 1px solid var(--rule); }
+  .wp-today b { font-family: var(--font-num); font-size: 13px; color: var(--ink); white-space: nowrap; }
   .wp-bars { display: flex; flex-direction: column; gap: 6px; }
   .wp-bar { display: grid; grid-template-columns: 96px 1fr 34px; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
   .wp-bar b { font-family: var(--font-num); font-size: 13px; text-align: right; color: var(--ink-2); }
@@ -912,8 +939,6 @@
   }
   .wp-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--ink-3); }
   .wp-bar.is-grow .wp-track i { background: var(--accent); }
-  .wp-notes { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 16px; }
-  .wp-notes p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
   .wp-line { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
   .wp-line > p, .wp-line .beg-head p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
   .wp-line > p span, .wp-line .beg-head p span { display: block; font-size: 13px; color: var(--ink-2); }
@@ -1005,9 +1030,7 @@
   }
   .pf-gear { display: flex; flex-direction: column; gap: 10px; }
   .pf-gear .sec-k { margin-top: 6px; }
-  .wp-what .wp-gym { font-weight: 700; color: var(--ink); }
-  .wp-where { display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 10px; }
-  .wp-where .wp-q { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .wp-what .wp-gym { font-weight: 700; color: var(--accent); }
   .wp-line > p .wp-at { margin-top: 2px; font-family: var(--font-ui); font-weight: 600; letter-spacing: 0; text-transform: none; }
   .gym-has {
     grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -5334,7 +5357,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2027-01-01.127";
+  var BUILD = "2027-01-01.128";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -5944,6 +5967,11 @@
   function worksOf(name) {
     var key = moveKey(name), mine = store.muscles && store.muscles[key];
     if (mine) return { p: (mine.p || []).slice(), s: (mine.s || []).slice(), how: "saved" };
+    // One they named in setup just now, before any of it is saved (b128).
+    if (pf && pf.places) for (var pi = 0; pi < pf.places.length; pi++) {
+      var pw = pf.places[pi].works || {}, pn = Object.keys(pw).filter(function (n) { return moveKey(n) === key; })[0];
+      if (pn) return { p: pw[pn].slice(), s: [], how: "saved" };
+    }
     if (MOVE_WORKS_BY_KEY[key] != null) {
       var w = parseWorks(MOVE_WORKS_BY_KEY[key]); w.how = "list"; return w;
     }
@@ -6523,6 +6551,7 @@
   // today has a workout: the next one in order.
   function plannedFor(at) {
     var day1 = typeof at !== "number", gp = store.gymPlan;
+    if (day1 && gpWaits(at)) return null;
     if (day1 && gp && gp.on && gp.on[at]) {
       if (gp.on[at] === PLAN_REST) return { rest: true };
       var mv = cats().filter(function (x) { return x.id === gp.on[at]; })[0];
@@ -6538,6 +6567,55 @@
     if (!v) return null;
     var c = cats().filter(function (x) { return x.id === v; })[0];
     return c ? { c: c } : null;
+  }
+  // A Beginner's plan can start on a later day (b128). Until then nothing is
+  // planned for a date, so nothing reads as missed, behind or on today.
+  function gpWaits(key) {
+    var gp = store.gymPlan;
+    return !!(gp && gp.days && gp.at > TODAY && key < gp.at) && isBeginner();
+  }
+  // The plan's first workout still to come, as { k, c }: its day and which
+  // one. A plan that goes in order has no day for it, only the day it begins.
+  function gpFirst() {
+    var gp = store.gymPlan;
+    if (!gp || !gp.days || !isBeginner()) return null;
+    var from = gp.at > TODAY ? gp.at : TODAY;
+    if (gpFlex()) { var nx = gpNext(); return nx ? { k: from, c: nx } : null; }
+    for (var i = 0; i < 14; i++) {
+      var k = addDays(from, i), pl = plannedFor(k);
+      if (pl && pl.c && gp.days[pl.c.id]) return { k: k, c: pl.c };
+    }
+    return null;
+  }
+  // What to do first (b128), for a Beginner straight out of setup: today's
+  // food, the photo if it was put off, and the first workout on its day. Each
+  // is a day, a thing to do, and one line on how.
+  var tourOpen = false;
+  function firstHtml() {
+    var g = normGoal(store.goal), cp = store.cardioPlan, f = gpFirst(), rows = [], k0 = [];
+    function row(day1, what, how) { return '<div class="wf-row"><span class="sec-k">' + day1 + '</span><b>' + what + '</b><p>' + how + '</p></div>'; }
+    function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+    rows.push(row("Today", "Log what you eat", (g.cal.dir === "+" ? "At least " : "Up to ") + fmt(g.cal.v) + ' kcal and ' + (g.pro.dir === "+" ? "at least " : "up to ") + fmt(g.pro.v) +
+      ' g of protein. Tap Log food, then Ask an agent, and just type it: “chicken and rice” works.'));
+    if (f) {
+      var gn = gyms().length > 1 && planGymOf(f.c.id);
+      k0.push(row(cap(dayWords(f.k)), 'Your first workout: ' + esc(gpShort(f.c.name)), (gn ? 'At ' + esc(gn) + '. ' : '') +
+        (gpFlex() ? 'Or whenever you train next. ' : '') + 'Tap Start workout on Gym and it walks you through.'));
+    } else if (!store.gymPlan && Number(store.gymGoal) > 0) {
+      k0.push(row("This week", "Your first workout", 'Add your days and movements under Today’s split on Gym. Or tap Build my plan there, and a few questions build your week.'));
+    } else if (cp && (cp.count === "min" || cp.count === "cal") && cp.likes && cp.likes.length) {
+      var cg = cardioGoal();
+      k0.push(row("This week", "Your first cardio", bcAmt(cg, cg.v) + ' is your goal. Tap Start beside ' + esc(listWords(cp.likes.slice(0, 2)).replace(" and ", " or ").toLowerCase()) + ' on Cardio and it keeps time.'));
+    }
+    var later = photoWaits() ? row("Later", "Take your starting photo", "Best in the morning, before you eat. It’s waiting on Progress.") : "";
+    // A workout today comes before the photo; one on another day, after it.
+    return rows.join("") + (f && f.k === TODAY ? k0.join("") + later : later + k0.join(""));
+  }
+  function planGymOf(id) { var gp = store.gymPlan, g = gp && gp.gyms && gymById(gp.gyms[id]); return g ? g.name : ""; }
+  // "today", "tomorrow", or "Monday, Jan 4".
+  function dayWords(k) {
+    return k === TODAY ? "today" : k === addDays(TODAY, 1) ? "tomorrow"
+      : parseYmd(k).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   }
   // A Beginner's plan that goes in order, whenever they train (b126).
   function gpFlex() { var gp = store.gymPlan; return !!(gp && gp.flex && gp.days && isBeginner()); }
@@ -7144,6 +7222,12 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2027-01-01.128", t: "Your plan, your way", items: [
+      "Beginner’s plan says what each day works, where, and how long it takes with cardio. Tap a day to change it: how long, swap, add or take off a movement, or move it to another day.",
+      "Start today, on Monday, or on a day you pick. Nothing counts against you before then.",
+      "Your starting photo can wait. It stays on Progress until you’re ready.",
+      "New on Beginner’s check-ins: your waist, for when the scale stands still.",
+      "After setup, a short list says what to do first." ] },
     { b: "2027-01-01.127", t: "Pounds or kilograms", items: [
       "Settings has Weights: pounds or kilograms, for your lifts, the plates on the bar, your totals and your body weight.",
       "A machine marked in the other one? Tap lb or kg beside Today on its card and type what it says. It saves in yours, and the card remembers for that gym.",
@@ -10015,6 +10099,10 @@
       // The planned week is the schedule; with none, the workouts-a-week goal
       // from Settings is. Never both: that would be one week said twice.
       var target = planned || (Number(store.gymGoal) > 0 ? Number(store.gymGoal) : 0);
+      // A Beginner's plan begun in that week asks only for the days it had
+      // left, as the Gym tab and the wrap-up say, and one still to start asks
+      // for nothing (b128).
+      if (target) target = gymWeekTarget(last[0], target);
       var what = planned ? "planned gym days" : (target === 1 ? "workout" : "workouts");
       var done = count(last, gymDay);
       // Someone who set a plan this week and has never trained with the app
@@ -10032,7 +10120,7 @@
       }
       // A week or more away from the gym, for someone with no plan or goal
       // to miss: with either, the week's own line already covers it.
-      if (!target && trained && !gymDay(today)) {
+      if (!target && trained && !gymDay(today) && !gpWaits(today) && !gymWeekIdle(last[0])) {
         var lastGym = Object.keys(store.days).filter(function (k) { return k < today && gymDay(k); }).sort().pop();
         var idle = Math.round((parseYmd(today) - parseYmd(lastGym)) / 864e5);
         if (idle >= 7) miss("idle:" + wk, "It has been " + idle + " days since your last workout.", "Make time for the gym this week.");
@@ -10078,7 +10166,7 @@
       } else if (cg.period === "week") {
         var haveW = weekOf(last);
         if (usedBy(last[6])) {
-          if (haveW < cg.v) miss("week:" + wk, "Last week: " + of(haveW) + ".", getIn + "this week.");
+          if (haveW < cg.v) { if (!gymWeekIdle(last[0])) miss("week:" + wk, "Last week: " + of(haveW) + ".", getIn + "this week."); }
           else {
             win("week:" + wk, name + " goal hit last week: " + of(haveW) + ".");
             var cw = 1;
@@ -12153,6 +12241,39 @@
   function mainGroups(m) {
     return GP_GROUPS.filter(function (g) { return gpCredit(m, g[0]) === 1; }).map(function (g) { return g[0]; });
   }
+  // What a workout works, in plain words (b128): "Chest, back, shoulders,
+  // arms". Read from its movements, so a swap changes it too. Rear shoulder
+  // movements go with the back, where every plan has them, and a muscle with
+  // only a set to its name in a full workout isn't what the day is for.
+  function gpWorksWords(list) {
+    var t = {}, all = 0;
+    list.forEach(function (x) {
+      var mi = moveInfo(x.m), rear = mi && mi.pat === "reardelt";
+      all += x.sets;
+      GP_GROUPS.forEach(function (g) {
+        if (gpCredit(x.m, g[0]) === 1 && !(rear && g[0] === "shoulders")) t[g[0]] = (t[g[0]] || 0) + x.sets;
+      });
+    });
+    function on(g) { return (t[g] || 0) >= (all > 10 ? 2 : 1); }
+    var legs = on("quads") || on("hams"), out = [];
+    if (on("chest") && on("back") && legs) return "Your whole body";
+    if (on("chest")) out.push("chest");
+    if (on("back")) out.push("back");
+    if (on("shoulders")) out.push("shoulders");
+    if (legs) out.push("legs"); else if (on("calves")) out.push("calves");
+    if (on("glutes")) out.push("glutes");
+    if (t.biceps && t.triceps) out.push("arms"); else if (on("biceps")) out.push("biceps"); else if (on("triceps")) out.push("triceps");
+    if (on("abs")) out.push("abs");
+    var w = out.join(", ");
+    return w ? w.charAt(0).toUpperCase() + w.slice(1) : "";
+  }
+  // The same for a plan's day, with what it leans to when the words alone
+  // don't say: "Your whole body, upper first".
+  function gpDayWords(d, changed) {
+    var w = gpWorksWords(d.s), sub = changed ? "" : d.sub || "";
+    if (w === "Your whole body") return / first$/.test(sub) ? w + ", " + sub : w;
+    return /^Legs/.test(w) && /quads|glutes|hamstrings/.test(sub) ? w + ", mostly " + sub.replace(/ first$/, "") : w;
+  }
   // ----- what a gym has (b125) -----
   // A gym can say what is in it: kind "big" (a commercial gym: everything,
   // less what is in `no`) or "small" (an apartment, hotel or home gym: only
@@ -12367,8 +12488,8 @@
         ["Upper B", "", [["Machine Chest Press", 3], ["Chest-Supported Row", 3], ["DB Shoulder Press", 3], ["Lat Pulldown", 3], ["Rear Delt Fly", 2], ["Hammer Curl", 2], ["Overhead Triceps Ext", 2]]],
         ["Lower B", "", [["Leg Press", 3], ["Hip Thrust", 3], ["Bulgarian Split Squat", 3], ["Lying Leg Curl", 3], ["Seated Calf Raise", 3], ["Hanging Leg Raise", 2]]]] },
       5: { title: "Whole body, 5 days", at: [1, 2, 4, 5, 6], d: [
-        ["Upper", "heavier", [["Bench Press", 4], ["Barbell Row", 4], ["Overhead Press", 3], ["Lat Pulldown", 3], ["Lateral Raise", 2], ["Cable Curl", 2], ["Triceps Pushdown", 2]]],
-        ["Lower", "heavier", [["Back Squat", 4], ["Romanian Deadlift", 3], ["Leg Press", 3], ["Seated Leg Curl", 3], ["Standing Calf Raise", 3], ["Cable Crunch", 3]]],
+        ["Upper", "", [["Bench Press", 4], ["Barbell Row", 4], ["Overhead Press", 3], ["Lat Pulldown", 3], ["Lateral Raise", 2], ["Cable Curl", 2], ["Triceps Pushdown", 2]]],
+        ["Lower", "", [["Back Squat", 4], ["Romanian Deadlift", 3], ["Leg Press", 3], ["Seated Leg Curl", 3], ["Standing Calf Raise", 3], ["Cable Crunch", 3]]],
         ["Push", "", [["Incline DB Press", 4], ["Dip", 3], ["Cable Fly", 3], ["Lateral Raise", 4], ["Overhead Triceps Ext", 3]]],
         ["Pull", "", [["Pull-Up", 4], ["Seated Cable Row", 3], ["Chest-Supported Row", 3], ["Rear Delt Fly", 3], ["EZ-Bar Curl", 3], ["Hammer Curl", 2]]],
         ["Legs", "", [["Hack Squat", 4], ["Bulgarian Split Squat", 3], ["Leg Extension", 3], ["Lying Leg Curl", 3], ["Seated Calf Raise", 3], ["Hanging Leg Raise", 2]]]] },
@@ -12675,8 +12796,10 @@
   }
   // a: { days, time, goal, focus, rest, lifted }. spots, when given, is the
   // gym each day is trained at. Returns the plan, or null while an answer is
-  // missing.
-  function gpBuild(a, spots) {
+  // missing. times: a day's own length, by its index, when it isn't the
+  // plan's (b128).
+  function gpBudget(time, isNew) { return Math.min(Math.floor(((time === "ns" ? 60 : Number(time)) - 5) / 3), isNew ? 18 : 20); }
+  function gpBuild(a, spots, times) {
     var base = gpBase(a);
     if (!base) return null;
     var n = base.n, focus = base.focus, isNew = base.isNew, t = base.t, days = base.days, lost = [];
@@ -12687,7 +12810,7 @@
     });
     if (spots) days.forEach(function (d) { gpFillDay(d, d.g, isNew, days); });
     var mins = a.time === "ns" ? 60 : Number(a.time);
-    var budget = Math.min(Math.floor((mins - 5) / 3), isNew ? 18 : 20);
+    var budget = gpBudget(a.time, isNew);
     var extra = gpExtraGroups(a), grow = focus === "upper" ? GP_UPPER : focus === "lower" ? GP_LOWER : extra;
     if (extra.length) gpAddExtra(days, extra, isNew, budget);
     function isFocus(x) { return grow.some(function (g) { return gpCredit(x.m, g) === 1; }); }
@@ -12722,10 +12845,11 @@
     }
     // 2. Time. About 3 minutes a set; past about 20 hard sets a workout more
     // add little, and someone new lifts about an hour (the owner, 2026-12-06).
-    days.forEach(function (d) {
+    days.forEach(function (d, di) {
+      var most = times && times[di] ? gpBudget(times[di], isNew) : budget;
       for (var g2 = 0; g2 < 200; g2++) {
         var sets = d.s.reduce(function (s, x) { return s + x.sets; }, 0);
-        if (sets <= budget) break;
+        if (sets <= most) break;
         var pick = null;
         d.s.forEach(function (x, xi) {
           var floor = isFocus(x) ? 2 : 1;
@@ -12745,15 +12869,21 @@
     });
     days.forEach(function (d) {
       d.s.forEach(function (x) { x.reps = gpReps(x.m, a.goal, isNew); x.rest = gpRest(x.m, a.goal); });
-      d.sets = d.s.reduce(function (s, x) { return s + x.sets; }, 0);
-      d.min = gpMinutes(d.sets);
+      gpDaySum(d);
     });
-    var wk2 = gpWeekly(days);
-    var bars = GP_GROUPS.map(function (g) { return { id: g[0], name: g[1], v: Math.round(wk2[g[0]] * 2) / 2, grow: grow.indexOf(g[0]) > -1 }; });
+    var bars = gpBars(days, grow);
     var title = a.goal === "keep" ? "Fit and healthy, " + n + (n === 1 ? " day" : " days")
       : extra.length ? t.title.replace(/, (\d)/, " + " + gpExtraName(a.extra).replace(" and ", " & ") + ", $1") : t.title;
     return { title: title, n: n, focus: focus, days: days, bars: bars, budget: budget, mins: mins, isNew: isNew, lost: lost,
       capped: Math.floor((mins - 5) / 3) > budget };
+  }
+  function gpDaySum(d) {
+    d.sets = d.s.reduce(function (s, x) { return s + x.sets; }, 0);
+    d.min = gpMinutes(d.sets);
+  }
+  function gpBars(days, grow) {
+    var wk = gpWeekly(days);
+    return GP_GROUPS.map(function (g) { return { id: g[0], name: g[1], v: Math.round(wk[g[0]] * 2) / 2, grow: grow.indexOf(g[0]) > -1 }; });
   }
   // The training answers on screen, as gpBuild() wants them.
   function pfGpAns() {
@@ -13224,7 +13354,92 @@
       return used.filter(function (p) { return p.k === pf.gAt[di]; })[0] || used[pi];
     });
   }
-  function pfPlan() { var a = pfGpAns(); return gpBuild(a, pfSpots(a)); }
+  // What they changed on Your plan itself (b128): a day's length, movements
+  // swapped, added and taken off, in the order they did it, and a day moved.
+  // It belongs to the answers it was made on. Other answers make another
+  // plan, so it starts clean, as the gyms picked for each day do.
+  function pfEdSig(a) { return JSON.stringify([a.days, a.time, a.goal, a.focus, a.extra, a.rest, a.lifted, a.when, a.on]); }
+  function pfEd(a) {
+    var sig = pfEdSig(a || pfGpAns());
+    if (!pf.ed || pf.ed.sig !== sig) pf.ed = { sig: sig, dow: null, day: {} };
+    return pf.ed;
+  }
+  function pfEdDay(i) { var ed = pfEd(); return ed.day[i] || (ed.day[i] = { t: "", ops: [] }); }
+  function pfPlan() {
+    var a = pfGpAns(), ed = pfEd(a), times = {};
+    Object.keys(ed.day).forEach(function (i) { if (ed.day[i].t) times[i] = ed.day[i].t; });
+    var p = gpBuild(a, pfSpots(a), times);
+    if (!p) return null;
+    p.days.forEach(function (d, i) {
+      if (ed.dow) d.dow = ed.dow[i];
+      if (ed.day[i]) pfDayEdit(d, ed.day[i].ops, a.goal, p.isNew);
+    });
+    p.bars = gpBars(p.days, p.bars.filter(function (b) { return b.grow; }).map(function (b) { return b.id; }));
+    return p;
+  }
+  // Each change is made again on the workout as it is now. One that no longer
+  // fits is passed over: a swap for something already in it, or something the
+  // day's new gym can't do. Something they added gets a stand-in there.
+  function pfDayEdit(d, ops, goal, isNew) {
+    function named(n) { return d.s.filter(function (x) { return x.m === n; })[0]; }
+    function put(x, m) { x.m = m; x.reps = gpReps(m, goal, isNew); x.rest = gpRest(m, goal); return x; }
+    ops.forEach(function (o) {
+      var x = named(o.m);
+      if (o.k === "off") { if (x && d.s.length > 1) d.s.splice(d.s.indexOf(x), 1); return; }
+      if (o.k === "swap") { if (x && !named(o.to) && gymHas(d.g, o.to)) { delete x.o; put(x, o.to); } return; }
+      if (x) return;
+      var m = gymHas(d.g, o.m) ? o.m : (gymFit(d.g, o.m, d.s.map(function (y) { return y.m; }), isNew) || {}).m;
+      if (m && !named(m)) d.s.push(put({ m: m, sets: 3 }, m));
+    });
+    if (ops.length) gpDaySum(d);
+  }
+  // A day moved to another: one already there takes its place, so nothing is
+  // lost and there are still as many workouts.
+  function pfDayMove(i, dow) {
+    var p = pfPlan(), dows = p.days.map(function (d) { return d.dow; }), j = dows.indexOf(dow), ed = pfEd(), was = dows[i];
+    if (j > -1) dows[j] = was;
+    dows[i] = dow;
+    ed.dow = dows; pf.gOn = dows.slice().sort();
+    ed.sig = pfEdSig(pfGpAns());      // the days are an answer too: this is still the same plan
+    pf.gDid = gpShort(p.days[i].n) + " is on " + WEEK_DAYS[dow] + " now" + (j > -1 ? ", and " + gpShort(p.days[j].n) + " is on " + WEEK_DAYS[was] : "") + ".";
+  }
+  // ----- when the plan starts (b128) -----
+  // Asked for a plan that isn't under way: one being changed carries on today.
+  function pfAsksStart() { return pfMode === "setup" || !store.gymPlan || !store.gymPlan.days || gpWaits(TODAY); }
+  function nextMonday() { var k = addDays(TODAY, 1); while (parseYmd(k).getDay() !== 1) k = addDays(k, 1); return k; }
+  var START_MOST = 60;
+  function pfStartDay() {
+    if (!pfAsksStart() || pf.gStart === "today") return TODAY;
+    if (pf.gStart === "mon") return nextMonday();
+    var k = String(pf.gStartOn || "");
+    return /^\d{4}-\d\d-\d\d$/.test(k) && k >= TODAY && k <= addDays(TODAY, START_MOST) ? k : "";
+  }
+  function pfStartCheck() { return pfStartDay() ? "" : "Pick a day to start in the next " + START_MOST + " days, or tap Today."; }
+  // The first workout from that day on, as { k, d }.
+  function pfFirstOn(p, from) {
+    if (pf.gWhen === "flex") return { k: from, d: p.days[0] };
+    for (var i = 0; i < 7; i++) {
+      var k = addDays(from, i), dw = parseYmd(k).getDay(), d = p.days.filter(function (x) { return x.dow === dw; })[0];
+      if (d) return { k: k, d: d };
+    }
+    return null;
+  }
+  function pfStartSay(p) {
+    var from = pfStartDay();
+    if (!from) return pfStartCheck();
+    var f = pfFirstOn(p, from);
+    if (!f) return "";
+    return pf.gWhen === "flex" ? '<b>Your first workout is ' + esc(f.d.n) + ',</b> whenever you train' + (from === TODAY ? '' : ' from ' + dayWords(from)) + '.'
+      : '<b>Your first workout is ' + esc(f.d.n) + ', ' + dayWords(f.k) + '.</b>';
+  }
+  function pfStartHtml2(p) {
+    var h = '<div class="pf-grp" id="pfGStart"><span class="sec-k" id="pfGStartK">When do you want to start?</span>' +
+      pfSeg("pfgstart", [["today", "Today"], ["mon", parseYmd(TODAY).getDay() === 1 ? "Next Monday" : "Monday"], ["pick", "Pick a day"]], pf.gStart, "pfGStartK");
+    if (pf.gStart === "pick") h += '<div class="field"><label for="pfGStartOn">Start on</label><input id="pfGStartOn" data-pf="gStartOn" type="date" min="' + TODAY +
+      '" max="' + addDays(TODAY, START_MOST) + '" value="' + esc(pf.gStartOn || "") + '"></div>';
+    return h + '<p class="set-hint" id="pfGStartSay" aria-live="polite">' + pfStartSay(p) + '</p>' +
+      (p.isNew ? '<p class="set-hint"><b>Your first 2 weeks are learning weeks:</b> 2 sets of each movement, lighter. They begin with your first workout, whenever that is.</p>' : '') + '</div>';
+  }
   // The clicks on Where you train and its Something else page. True when the
   // press was one of them.
   function pfWhereClick(b, ds) {
@@ -13303,7 +13518,7 @@
     if (b.id === "pfOwnAdd") { pfOwnAdd(); return true; }
     if (b.id === "pfSepI") { pf.sep = !pf.sep; return draw("#pfSepI"); }
     if (ds.pfgat) {
-      p2 = ds.pfgat.split("|"); pf.gAt[p2[0]] = p2[1]; return draw('[data-pfgat="' + ds.pfgat + '"]');
+      p2 = ds.pfgat.split("|"); pf.gAt[p2[0]] = p2[1]; pfDayShut(); return draw('[data-pfgat="' + ds.pfgat + '"]');
     }
     if (b.id === "pfWhereNext") {
       var we = pfWhereCheck();
@@ -13485,7 +13700,9 @@
       if (cardioTypes().indexOf(t) === -1) cardioTypes().push(t);
       if (EFFORTS.some(function (e) { return e[0] === pf.cOwn[t]; })) { store.cardioEffort = store.cardioEffort || {}; store.cardioEffort[t] = pf.cOwn[t]; }
     });
-    var cp = { count: pf.cCount, likes: likes, when: pf.cWhen || "", at: TODAY };
+    var cp = { count: pf.cCount, likes: likes, when: pf.cWhen || "",
+      // With a plan that starts later, its weeks are counted from that day (b128).
+      at: pfMode === "setup" && pf.gUse && pfStartDay() ? pfStartDay() : gpWaits(TODAY) ? store.gymPlan.at : TODAY };
     if (pf.cNow && pf.cCount !== "steps") cp.now = pf.cNow;
     if (pf.cCount === "none") cp.none = pf.cNone || "";
     return cp;
@@ -13530,16 +13747,19 @@
     if (!a.lifted) return "Say whether you’ve lifted before.";
     return "";
   }
+  // What no gym here can train (b125). Only what the plan would have had:
+  // one that leaves a muscle out on its own (one day a week, a focus) says
+  // nothing about the gym.
+  function gpBare(p, a) {
+    var full0 = p.days.some(function (d) { return d.g; }) ? gpBuild(a) : null;
+    return p.bars.filter(function (b) { return !b.v && full0 && full0.bars.some(function (x) { return x.id === b.id && x.v > 0; }); });
+  }
   // What the plan is for, in a sentence or two each.
   function gpNotes(p, a) {
     var out = [], kept = a.rest === "keep";
-    // What no gym here can train (b125), said before anything about balance.
-    // Only what the plan would have had: one that leaves a muscle out on its
-    // own (one day a week, a focus) says nothing about the gym.
-    var at = p.days.map(function (d) { return d.g; }).filter(Boolean), full0 = at.length ? gpBuild(a) : null;
-    var bare = p.bars.filter(function (b) { return !b.v && full0 && full0.bars.some(function (x) { return x.id === b.id && x.v > 0; }); });
-    if (at.length && bare.length) {
-      out.push('<b>Nothing in this plan works your ' + esc(listWords(bare.map(function (b) { return b.name.toLowerCase(); }))) + ':</b> what you ticked can’t. A band or a pair of dumbbells would, and you can add one any time on the Gym tab.');
+    var at = p.days.map(function (d) { return d.g; }).filter(Boolean);
+    if (gpBare(p, a).length) {
+      // said on the page itself, not in here (b128)
     } else if (p.n === 1) {
       out.push('<b>One workout, your whole body.</b> It’s a real start. Published guidelines suggest 2 days a week or more, so a second day is the first thing to add when you can.');
     } else if (a.goal === "keep") {
@@ -13551,14 +13771,15 @@
       var gl = p.days.filter(function (d) { return d.s.length && gpCredit(d.s[0].m, "glutes") > 0; }).length;
       out.push('<b>Glutes come first on ' + gl + ' of your ' + p.n + ' days</b>, worked from different angles: hip thrusts, squats and lunges, and kickbacks or abduction. Your upper body gets enough to ' + (kept ? 'keep it.' : 'grow slowly.'));
     } else {
-      out.push('<b>Every muscle is worked about twice a week</b>, with a day or more to recover in between. The big movements come first in each workout, while you’re fresh.');
+      out.push('<b>Every muscle is worked about twice a week</b>' + (a.when !== "flex" && gpTight(p.days) ? '' : ', with a day or more to recover in between') + '. The big movements come first in each workout, while you’re fresh.');
     }
     var sw = p.days.reduce(function (n, d) { return n + d.s.filter(function (x) { return x.o; }).length; }, 0);
     if (sw) out.push('<b>Built around what your ' + (at.some(function (g) { return g !== at[0]; }) ? 'gyms have' : 'gym has') + ':</b> ' + sw + (sw === 1 ? ' movement is' : ' movements are') + ' swapped for something you can do there.');
     if (a.goal === "strong") out.push('<b>For strength,</b> the big movements use heavier weights for fewer reps, with longer rests between sets.');
     if (a.extra.length) out.push('<b>Extra sets for your ' + gpExtraName(a.extra) + '</b> go on the days that work ' + (a.extra.length > 1 || /s$/.test(a.extra[0]) ? 'them' : 'it') + ' least, so there’s time to recover between.');
     if (pfWtSay()) out.push('<b>Your weight comes from what you eat,</b> and your muscle from lifting, so the workouts stay full either way.');
-    if (p.isNew) out.push('<b>Your first 2 weeks are learning weeks:</b> 2 sets of each movement, lighter, to learn how each one feels. They start with your first workout. From week 3, the sets shown here.');
+    if (p.isNew) out.push(pfAsksStart() ? '<b>From week 3,</b> once the 2 learning weeks are done, you do the sets shown here.'
+      : '<b>Your first 2 weeks are learning weeks:</b> 2 sets of each movement, lighter, to learn how each one feels. They start with your first workout. From week 3, the sets shown here.');
     {
       // Time left over: either the workout hit the sets a workout can use,
       // or every muscle already has the sets it can grow from.
@@ -13571,66 +13792,224 @@
     return out;
   }
   function pfPlaceShow(g) { return String(g.name || "").trim() || pfPlaceDef(g); }
-  // The Your plan page: the week, the sets each muscle gets, and why.
+  // The cardio each day of the week has, in minutes, for the plan being made:
+  // { on: [days], min }, or null with none, or steps. Calories show as the
+  // minutes of the gentlest kind they like, the longest it can take.
+  function pfPlanCardio(p) {
+    var set = pfMode === "setup", cp = store.cardioPlan;
+    if (set ? !pf.cCount || !pf.cWhen : !cp) return null;
+    var g = set ? pfCardioGoal() : cardioGoal(), when = set ? pf.cWhen : cp.when, likes = (set ? pf.cLikes : cp.likes) || [], kg = set ? pfKg() : burnKg(TODAY);
+    if (!g || g.period !== "week" || (g.kind !== "min" && g.kind !== "cal") || (set ? pf.cCount : cp.count) === "none") return null;
+    var flex = pf.gWhen === "flex", gym = [0, 1, 2, 3, 4, 5, 6].map(function (d) { return p.days.some(function (x) { return x.dow === d; }); });
+    var on = bcDays(when, flex ? bcSpread(p.n) : gym, g, kg, likes), per = bcSession({}, g, on.length || 1);
+    if (g.kind === "cal") { var tot = bcMins(g, kg, likes); if (!tot) return null; per = Math.max(5, Math.ceil(tot / on.length)); }
+    return { on: on, min: per, each: flex && when !== "rest" };
+  }
+  // One fold on the page: a name that opens on what is under it.
+  function pfFold(id, name, body) {
+    var open = !!pf.fold[id];
+    return '<div class="pf-fold"><button id="' + id + '" data-pffold="' + id + '" aria-expanded="' + open + '"><span>' + name + '</span>' + CHEV_SVG + '</button>' +
+      (open ? '<div class="pf-folded">' + body + '</div>' : '') + '</div>';
+  }
+  var CHEV_SVG = '<svg class="wp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  // How to do a movement: the steps, where it's felt and what to watch for.
+  // The same words on the Gym tab's card and on Your plan.
+  function howToHtml(mi) {
+    var steps = mi.steps.split(/\.\s+(?=[A-Z])/).map(function (x, k, all) { return k < all.length - 1 ? x + '.' : x; });
+    return '<div class="bc-howto"><ol>' + steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' +
+      '<p><b>Where you should feel it:</b> ' + esc(mi.feel) + '</p>' +
+      '<p><b>Watch for:</b> ' + esc(mi.watch) + '</p>' +
+      (/^(Back Squat|Front Squat|Bench Press|Incline Bench Press|Decline Bench Press|Close-Grip Bench|JM Press)$/.test(mi.n)
+        ? '<p class="bc-safe"><b>Alone with the bar?</b> Set the rack’s safety bars just under your lowest point, or ask someone to spot you.</p>' : '') +
+      '<p class="bc-small">Not sure how to set it up? Ask the staff. Showing you is part of their job.</p></div>';
+  }
+  // One day of Your plan, opened (b128): where, how long, and each movement
+  // with how to do it and Swap. Everything in it can be changed from here.
+  function pfDayHtml(p, i, a, used) {
+    var d = p.days[i], e = pfEd().day[i] || { t: "", ops: [] }, h = '<div class="wp-open">';
+    if (used.length > 1) {
+      var n = d.s.filter(function (x) { return x.o; }).length;
+      h += '<span class="sec-k" id="wpAt' + i + '">Where</span><div class="seg two" role="group" aria-labelledby="wpAt' + i + '">' + used.map(function (g) {
+          return '<button data-pfgat="' + i + '|' + g.k + '" aria-pressed="' + (d.g === g) + '">' + esc(pfPlaceShow(g)) + '</button>'; }).join("") + '</div>' +
+        (d.g ? '<p class="set-hint wp-fit">' + (n ? 'Fitted to ' + esc(pfPlaceShow(d.g)) + ': ' + n + (n === 1 ? ' movement' : ' movements') + ' changed.' : esc(pfPlaceShow(d.g)) + ' has everything this day needs.') + '</p>' : '');
+    }
+    var tl = { "60": "1 hour", "90": "1½ hours" }, times = pfTimes().map(function (t) { return [t[0], tl[t[0]] || t[1]]; });
+    h += '<span class="sec-k" id="wpLong">How long</span>' + pfSeg("pfdayt", times, e.t || a.time, "wpLong", times.length > 3 ? "two" : "") +
+      '<span class="sec-k">What you’ll do · tap a name to see how</span><ul class="wp-moves">' + d.s.map(function (x) {
+        var mi = moveInfo(x.m), how = pf.gHow === x.m, sw = pf.gSwap === x.m;
+        return '<li data-pfmv="' + esc(x.m) + '"><div class="wp-mv"><div>' +
+            (mi ? '<button class="pf-link wp-nm" data-pfhow="' + esc(x.m) + '" aria-expanded="' + how + '">' + esc(x.m) + '</button>' : '<b class="wp-nm">' + esc(x.m) + '</b>') +
+            '<span>' + x.sets + ' × ' + esc(x.reps) + '</span></div>' +
+          '<button class="btn ghost wp-sw" data-pfswap="' + esc(x.m) + '" aria-expanded="' + sw + '" aria-label="Swap ' + esc(x.m) + '">Swap</button></div>' +
+          (how && mi ? howToHtml(mi) : '') + (sw ? pfSwapHtml(d, x, a, p.isNew) : '') + '</li>';
+      }).join("") + '</ul>';
+    if (pf.gDid) h += '<p class="set-hint" id="pfGDid" role="status"><b>' + esc(pf.gDid) + '</b></p>';
+    if (e.ops.length) h += '<button class="pf-link" id="pfDayReset">Put back the movements it came with</button>';
+    h += '<div class="pair"><button class="pf-dash" id="pfAddGo" aria-expanded="' + !!pf.gAdd + '">+ Add a movement</button>' +
+      (pf.gWhen === "flex" ? '' : '<button class="pf-dash" id="pfMoveGo" aria-expanded="' + !!pf.gMove + '">Move to another day</button>') + '</div>';
+    if (pf.gAdd) h += pfAddHtml(d, a, p.isNew);
+    if (pf.gMove && pf.gWhen !== "flex") h += pfMoveHtml(p, i);
+    return h + '</div>';
+  }
+  function pfSwapHtml(d, x, a, isNew) {
+    var opts = swapOptions(x.m, d.s.map(function (y) { return y.m; }), d.g).filter(function (o) { return !o.away && !(isNew && o.lvl === 3); });
+    var what = listWords(worksOf(x.m).p.map(muscleName)).toLowerCase(), place = d.g && d.g.kind ? pfPlaceShow(d.g) : "";
+    return '<div class="wp-panel" id="pfSwapList">' + (opts.length
+      ? '<p class="set-hint">These work your ' + esc(what) + ' the same way' + (place ? ', with what’s at ' + esc(place) : '') + '. Closest first.</p>' +
+        '<div class="sw-list">' + opts.map(function (o) {
+          var mi = moveInfo(o.n);
+          return '<button class="sw-opt" data-pfswapto="' + esc(o.n) + '"><b>' + esc(o.n) + '</b><span class="need">' + esc(mi ? mi.need : "your own machine at " + place) + '</span>' +
+            '<span class="fit"><span class="k' + (o.same ? '' : ' close') + '">' + (o.same ? 'Same result' : 'Close') + '</span><span class="sr">' + x.sets + ' × ' + esc(gpReps(o.n, a.goal, isNew)) + '</span></span></button>';
+        }).join("") + '</div>'
+      : '<p class="set-hint">' + (place ? 'Nothing else at ' + esc(place) + ' works the same muscles.' : 'The movement list has nothing like it.') + ' Add any movement you like below.</p>') +
+      '<div class="pair">' + (d.s.length > 1 ? '<button class="btn ghost" id="pfSwapOff">Take it off</button>' : '') + '<button class="btn ghost" id="pfSwapKeep">Keep it</button></div></div>';
+  }
+  // A movement found by what it works, easiest to learn first, or by name.
+  function pfAddHtml(d, a, isNew) {
+    var g = pf.gAdd, have = d.s.map(function (x) { return x.m; }), lvl = ["", "Easy to learn", "Some practice", "Advanced"];
+    var h = '<div class="wp-panel" id="pfAddBox"><p class="set-hint" id="pfAddK">What should it work?</p><div class="mv-groups" role="group" aria-labelledby="pfAddK">' + GP_GROUPS.map(function (x) {
+      return '<button data-pfaddg="' + x[0] + '" aria-pressed="' + (g.g === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
+    if (g.g) {
+      var own = ((d.g && d.g.own) || []).filter(function (n) { return !moveInfo(n) && have.indexOf(n) === -1 && mainGroups(n).indexOf(g.g) > -1; });
+      var list = own.concat(Object.keys(MOVE_INFO).filter(function (n) { return have.indexOf(n) === -1 && mainGroups(n).indexOf(g.g) > -1 && gymHas(d.g, n); })
+        .sort(function (x, y) { return mainGroups(x).length - mainGroups(y).length || moveInfo(x).lvl - moveInfo(y).lvl || MOVE_ORDER[x] - MOVE_ORDER[y]; }));
+      var some = g.all || list.length <= 7 ? list : list.slice(0, 6);
+      h += some.length ? '<div class="sw-list">' + some.map(function (n) {
+          var mi = moveInfo(n) || { lvl: 1, need: "your own machine at " + pfPlaceShow(d.g) };
+          return '<button class="sw-opt" data-pfaddm="' + esc(n) + '"><b>' + esc(n) + '</b><span class="need">' + esc(mi.need) + '</span>' +
+            '<span class="fit"><span class="k' + (mi.lvl > 1 ? ' close' : '') + '">' + lvl[mi.lvl] + '</span><span class="sr">3 × ' + esc(gpReps(n, a.goal, isNew)) + '</span></span></button>';
+        }).join("") + '</div>' + (some.length < list.length ? '<button class="pf-link" id="pfAddAll">Show all ' + list.length + '</button>' : '')
+        : '<p class="set-hint">Nothing ' + (d.g && d.g.kind ? 'at ' + esc(pfPlaceShow(d.g)) : 'on the list') + ' for that isn’t in it already.</p>';
+    }
+    return h + '<div class="field"><label for="pfAddN">Not listed? Type its name</label><input class="text" id="pfAddN" data-pfaddn="1" maxlength="40" value="' + esc(g.name) + '"></div>' +
+      (g.say ? '<p class="ag-err" id="pfAddSay" role="alert">' + esc(g.say) + '</p>' : '') +
+      '<div class="pair"><button class="btn ghost" id="pfAddOwn">Add that</button><button class="btn ghost" id="pfAddNo">Close</button></div></div>';
+  }
+  function pfMoveHtml(p, i) {
+    var from = weekStartsOn(), opts = [];
+    for (var j = 0; j < 7; j++) {
+      var dw = (from + j) % 7, there = p.days.filter(function (d) { return d.dow === dw; })[0];
+      if (dw === p.days[i].dow) continue;
+      opts.push([String(dw), WEEK_DAYS[dw] + '<span class="seg-sub">' + (there ? 'trades with ' + esc(there.n) : 'a rest day now') + '</span>']);
+    }
+    return '<div class="wp-panel" id="pfMoveBox"><p class="set-hint" id="pfMoveK">Move ' + esc(p.days[i].n) + ' to:</p>' + pfSeg("pfmoveto", opts, "", "pfMoveK", "two") + '</div>';
+  }
+  // Shuts whatever is open inside the day.
+  function pfDayShut() { pf.gHow = pf.gSwap = ""; pf.gAdd = null; pf.gMove = false; pf.gDid = ""; }
+  function pfAddMove(n) {
+    var d = pfPlan().days[pf.gOpen], mi = moveInfo(n), nm = mi ? mi.n : n;
+    if (d.s.some(function (x) { return moveKey(x.m) === moveKey(nm); })) { pf.gAdd.say = nm + " is in this workout already."; return ""; }
+    pfEdDay(pf.gOpen).ops.push({ k: "add", m: nm });
+    pfDayShut();
+    var now = pfPlan().days[pf.gOpen].s;
+    if (!now.some(function (x) { return x.m === nm; })) {
+      // Typed by name, and this gym can't do it: what stands in for it, or nothing.
+      var ins = now.filter(function (x) { return !d.s.some(function (y) { return y.m === x.m; }); })[0];
+      pf.gDid = pfPlaceShow(d.g) + " doesn’t have what " + nm + " needs" + (ins ? ", so " + ins.m + " is in" : "") + ". If it does, go Back to Where you train and tick it.";
+      if (!ins) pfEdDay(pf.gOpen).ops.pop();
+      return ins ? ins.m : "";
+    }
+    pf.gDid = "Added " + nm + ", 3 sets." + (mi || worksOf(nm).p.length ? "" : " The Gym tab will ask what it works, so it counts.");
+    return nm;
+  }
+  // The presses inside a day. True when it was one of them.
+  function pfDayClick(b, ds) {
+    function q(attr, v) { return '[data-' + attr + '="' + String(v).replace(/"/g, '\\"') + '"]'; }
+    function keep() { var h = pf.gHow, s = pf.gSwap, a = pf.gAdd, m = pf.gMove; pfDayShut(); return { h: h, s: s, a: a, m: m }; }
+    var was, n;
+    if (ds.pffold) { pf.fold[ds.pffold] = !pf.fold[ds.pffold]; pfRedraw("#" + ds.pffold); return true; }
+    if (ds.pfgstart) { pf.gStart = ds.pfgstart; pfRedraw(q("pfgstart", ds.pfgstart)); return true; }
+    if (ds.pfdayt) {
+      pfDayShut();
+      pfEdDay(pf.gOpen).t = ds.pfdayt === pfGpAns().time ? "" : ds.pfdayt;
+      pfRedraw(q("pfdayt", ds.pfdayt)); return true;
+    }
+    if (ds.pfhow) { was = keep(); pf.gHow = was.h === ds.pfhow ? "" : ds.pfhow; pfRedraw(q("pfhow", ds.pfhow)); return true; }
+    if (ds.pfswap) { was = keep(); pf.gSwap = was.s === ds.pfswap ? "" : ds.pfswap; pfRedraw(q("pfswap", ds.pfswap)); return true; }
+    if (ds.pfswapto) {
+      n = pf.gSwap;
+      pfEdDay(pf.gOpen).ops.push({ k: "swap", m: n, to: ds.pfswapto });
+      pfDayShut(); pf.gDid = ds.pfswapto + " is in for " + n + ".";
+      pfRedraw(q("pfswap", ds.pfswapto)); return true;
+    }
+    if (b.id === "pfSwapKeep") { n = pf.gSwap; pf.gSwap = ""; pfRedraw(q("pfswap", n)); return true; }
+    if (b.id === "pfSwapOff") {
+      n = pf.gSwap;
+      pfEdDay(pf.gOpen).ops.push({ k: "off", m: n });
+      pfDayShut(); pf.gDid = "Took off " + n + ".";
+      pfRedraw("#pfDayReset"); return true;
+    }
+    if (b.id === "pfDayReset") { pfEdDay(pf.gOpen).ops = []; pfDayShut(); pf.gDid = "Its movements are back as they were."; pfRedraw("#pfAddGo"); return true; }
+    if (b.id === "pfAddGo") { was = keep(); pf.gAdd = was.a ? null : { g: "", all: false, name: "", say: "" }; pfRedraw("#pfAddGo"); return true; }
+    if (b.id === "pfAddNo") { pf.gAdd = null; pfRedraw("#pfAddGo"); return true; }
+    if (ds.pfaddg) { pf.gAdd.g = pf.gAdd.g === ds.pfaddg ? "" : ds.pfaddg; pf.gAdd.all = false; pf.gAdd.say = ""; pfRedraw(q("pfaddg", ds.pfaddg)); return true; }
+    if (b.id === "pfAddAll") { pf.gAdd.all = true; pfRedraw("[data-pfaddm]"); return true; }
+    if (ds.pfaddm || b.id === "pfAddOwn") {
+      n = ds.pfaddm || pf.gAdd.name.trim().replace(/\s+/g, " ");
+      if (!n) { pf.gAdd.say = "Type its name first."; pfRedraw("#pfAddN"); return true; }
+      n = pfAddMove(n);
+      pfRedraw(n ? q("pfswap", n) : pf.gAdd ? "#pfAddN" : "#pfAddGo"); return true;
+    }
+    if (b.id === "pfMoveGo") { was = keep(); pf.gMove = !was.m; pfRedraw("#pfMoveGo"); return true; }
+    if (ds.pfmoveto) {
+      n = Number(ds.pfmoveto); pfDayShut(); pfDayMove(pf.gOpen, n);
+      pfRedraw(q("gpday", pf.gOpen));
+      var row = document.querySelector(q("gpday", pf.gOpen)); if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
+      return true;
+    }
+    return false;
+  }
+  // The Your plan page (b114, gone over b128): the week with what each day
+  // works, where and how long, when to start, and the sets and the reasons
+  // folded under it. A day opens on everything that can be changed in it.
   function pfPlanHtml() {
     var a = pfGpAns(), p = pfPlan(), used = pfUsed();
     if (!p) return '<p class="set-hint">Answer the questions on the last step to see your plan.</p>';
-    var chips = [p.n + (p.n === 1 ? " day" : " days"), gpTimeName(a.time)];
-    GP_GOALS.forEach(function (g) { if (g[0] === a.goal) chips.push(g[1]); });
-    if (a.goal !== "keep") GP_FOCI.forEach(function (f) { if (f[0] === a.focus) chips.push(f[1] + (f[0] === "all" ? "" : " first")); });
-    if (a.extra.length) chips.push("extra " + gpExtraName(a.extra));
-    if (a.when === "flex") chips.push("Whenever I can");
-    if (a.goal !== "keep" && a.focus !== "all") chips.push("the rest: " + (a.rest === "keep" ? "kept" : "grows a little"));
-    chips.push(a.lifted === "new" ? "New to it" : "Lifted before");
-    var by = {};
+    var by = {}, cd = pfPlanCardio(p);
     p.days.forEach(function (d, i) { by[d.dow] = i; });
-    var start = weekStartsOn(), rows = "";
-    var flex = a.when === "flex";
+    var start = weekStartsOn(), rows = "", flex = a.when === "flex";
     if (flex) rows = '<p class="set-hint" id="pfPFlex">In this order, whenever you train. The next one waits for you.</p>';
     for (var j = 0; j < (flex ? p.n : 7); j++) {
-      var dow = (start + j) % 7, dn = flex ? String(j + 1) : WEEK_DAYS[dow].slice(0, 3).toUpperCase();
+      var dow = (start + j) % 7, dn = flex ? String(j + 1) : WEEK_DAYS[dow].slice(0, 3).toUpperCase(), cdOn = cd && (flex ? cd.each : cd.on.indexOf(dow) > -1);
       if (!flex && by[dow] == null) {
-        rows += '<div class="wp-row is-rest"><span class="wp-dow">' + dn + '</span><span class="wp-tag">R</span><span class="wp-what">Rest</span></div>';
+        rows += '<div class="wp-row is-rest"><span class="wp-dow">' + dn + '</span><span class="wp-tag">R</span><span class="wp-what">Rest' + (cdOn ? '<span>' + cd.min + ' min cardio</span>' : '') + '</span></div>';
         continue;
       }
       var i = flex ? j : by[dow], d = p.days[i], open = pf.gOpen === i;
       rows += '<div class="wp-day"><button class="wp-row" data-gpday="' + i + '" aria-expanded="' + open + '">' +
         '<span class="wp-dow">' + dn + '</span><span class="wp-tag" style="--catcolor:' + DAY_COLORS[i % DAY_COLORS.length] + '">' + String.fromCharCode(65 + i) + '</span>' +
-        '<span class="wp-what"><b>' + esc(d.n + (d.sub ? " · " + d.sub : "")) + '</b>' + (used.length > 1 && d.g ? '<span class="wp-gym">' + esc(pfPlaceShow(d.g)) + '</span>' : '') + '<span>' + d.s.length + ' movements · ' + d.sets + ' sets · about ' + d.min + ' min</span></span>' +
-        '<svg class="wp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
-        (open ? '<ul class="wp-moves">' + d.s.map(function (x) {
-          return '<li><span>' + esc(x.m) + '</span><b>' + x.sets + ' × ' + esc(x.reps) + '</b></li>'; }).join("") + '</ul>' +
-          (used.length > 1 ? '<div class="wp-where"><span class="wp-q" id="wpAt' + i + '">Where you do it</span><div class="mv-groups" role="group" aria-labelledby="wpAt' + i + '">' + used.map(function (g) {
-            return '<button data-pfgat="' + i + '|' + g.k + '" aria-pressed="' + (d.g === g) + '">' + esc(pfPlaceShow(g)) + '</button>'; }).join("") + '</div>' +
-            '<span class="set-hint">The movements change to what’s there.</span></div>' : '') : '') +
-      '</div>';
+        '<span class="wp-what"><b>' + esc(d.n) + '</b><span class="wp-works">' + esc(gpDayWords(d, !!(pfEd().day[i] && pfEd().day[i].ops.length))) + '</span>' +
+          (used.length > 1 && d.g ? '<span class="wp-gym">' + esc(pfPlaceShow(d.g)) + '</span>' : '') +
+          '<span>about ' + d.min + ' min' + (cdOn ? ' + ' + cd.min + ' cardio' : '') + '</span></span>' + CHEV_SVG + '</button>' +
+        (open ? pfDayHtml(p, i, a, used) : '') + '</div>';
     }
+    // Moved next to one that trains the same things: said, never stopped.
+    var t = !flex && pfEd().dow ? gpTight(p.days) : null, bare = gpBare(p, a);
+    // What's there now goes; what's logged keeps its name (rule 7).
+    var mine = (store.routine.days || []).filter(function (dy) { return (store.moves[dy.id] || []).length; });
+    var h = '<button class="pf-link" id="pfGpAgain">Change answers</button>' +
+      '<div class="pf-grp"><div class="beg-head"><span class="eyebrow">Your week</span><span class="set-hint">Tap a day to open it</span></div>' +
+        '<div class="wp-week">' + rows + '</div>' +
+        (t ? '<p class="set-hint" id="pfGTight"><b>' + WEEK_DAYS[t[0].dow] + ' and ' + WEEK_DAYS[t[1].dow] + ' are back to back,</b> and those two workouts train a lot of the same muscles, which grow on the days between. If that’s when you can go, it still works.</p>' : '') +
+        (bare.length ? '<p class="set-hint" id="pfGBare"><b>Nothing in this plan works your ' + esc(listWords(bare.map(function (b) { return b.name.toLowerCase(); }))) + ':</b> what you ticked can’t. A band or a pair of dumbbells would, and you can add one any time on the Gym tab.</p>' : '') +
+      '</div>' + (pfAsksStart() ? pfStartHtml2(p) : '');
     var bars = p.bars.filter(function (b) { return b.v > 0 || b.grow; }).map(function (b) {
       return '<div class="wp-bar' + (b.grow ? ' is-grow' : '') + '"><span>' + b.name + '</span>' +
         '<span class="wp-track" aria-hidden="true"><i style="width:' + Math.min(100, b.v / 24 * 100) + '%"></i></span><b>' + b.v + '</b></div>';
     }).join("");
-    // What's there now goes; what's logged keeps its name (rule 7).
-    var mine = (store.routine.days || []).filter(function (dy) { return (store.moves[dy.id] || []).length; });
-    var h = '<div class="wp-chips">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join("") + '</div>' +
-      '<button class="pf-link" id="pfGpAgain">Change answers</button>' +
-      '<div class="pf-grp"><div class="beg-head"><span class="eyebrow">Your week</span><span class="set-hint">Tap a day to see it</span></div>' +
-        '<div class="wp-week">' + rows + '</div></div>' +
-      '<div class="pf-grp"><div class="beg-head"><span class="eyebrow">Sets each week</span>' + gpWhyBtn("pfGBarsI", pf.gI === "bars", "How the sets are counted") + '</div>';
-    if (pf.gI === "bars")
-      h += '<div class="beg-why"><p>Each bar is a week of hard sets for that muscle. A movement’s main muscle counts a whole set, and a muscle that helps counts half: a row is a back movement, and it gives your biceps half a set.</p>' +
-        '<p>From published research on training volume: about 10–20 hard sets a week is the usual range for growing a muscle, past about 20 more sets add little, and about a third of that keeps a muscle.</p></div>';
-    h += '<div class="wp-bars">' + bars + '</div>' +
-        '<p class="set-hint">' + (p.focus === "all" || a.goal === "keep" ? 'The marks are at 10 and 20 sets, the usual range for growing.'
-          : 'Teal is what you want to grow most. The marks are at 10 and 20 sets, the usual range for growing.') + '</p></div>' +
-      '<div class="wp-notes">' + gpNotes(p, a).map(function (n) { return '<p>' + n + '</p>'; }).join("") + '</div>' +
+    return h + pfFold("pfFoldBars", "Sets each week for each muscle", '<div class="wp-bars">' + bars + '</div>' +
+        '<p>' + (p.focus === "all" || a.goal === "keep" ? 'The marks are at 10 and 20 sets, the usual range for growing.'
+          : 'Teal is what you want to grow most. The marks are at 10 and 20 sets, the usual range for growing.') + '</p>' +
+        '<p>A movement’s main muscle counts a whole set, and a muscle that helps counts half: a row is a back movement, and it gives your biceps half a set.</p>' +
+        '<p>From published research on training volume: about 10–20 hard sets a week is the usual range for growing a muscle, past about 20 more sets add little, and about a third of that keeps a muscle.</p>') +
+      pfFold("pfFoldWhy", "Why your plan looks like this", gpNotes(p, a).map(function (n) { return '<p>' + n + '</p>'; }).join("")) +
       (mine.length ? '<p class="set-hint">These replace your splits now (' + esc(mine.map(function (dy) { return dy.name; }).join(", ")) + '). Workouts you’ve logged keep their names.</p>' : '') +
-      '<p class="est-note">Built from your answers, from published training guidelines. General information, not medical advice. Nothing here is fixed: on the Gym tab you can move a day, change any movement, add one, or take sets away.</p>';
-    return h;
+      '<p class="est-note">From published training guidelines. General information, not medical advice. You can change any of it later on the Gym tab.</p>';
   }
   // Use this plan: its workouts become the splits, its days the week's plan,
   // and the sets and reps are kept for the Gym tab. Returns what to put back
   // for Undo; the caller saves.
-  var GP_KEYS = ["routine", "moves", "week", "gymPlan", "retired", "gymGoal", "gyms", "gymLast", "muscles"];
+  var GP_KEYS = ["routine", "moves", "week", "gymPlan", "retired", "gymGoal", "gyms", "gymLast", "muscles", "cardioPlan"];
   function gpSnap() {
     var before = {};
     GP_KEYS.forEach(function (k) { before[k] = store[k] === undefined ? undefined : JSON.parse(JSON.stringify(store[k])); });
@@ -13644,7 +14023,8 @@
     // The splits it replaces keep their names for what was logged under
     // them, exactly as deleting one does.
     store.routine.days.forEach(function (dy) { if (!store.retired[dy.id]) store.retired[dy.id] = dy.name; });
-    var plan = { at: TODAY, ans: a, title: p.title, isNew: p.isNew, days: {}, gyms: {} }, flex = a.when === "flex", week = [PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST];
+    var from = pfStartDay() || TODAY;
+    var plan = { at: from, ans: a, title: p.title, isNew: p.isNew, days: {}, gyms: {} }, flex = a.when === "flex", week = [PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST, PLAN_REST];
     store.routine.days = p.days.map(function (d) {
       var id = "d" + uid(), name = d.n + (d.sub ? " · " + d.sub : "");
       store.moves[id] = d.s.map(function (x) { return x.m; });
@@ -13665,11 +14045,19 @@
     if (!Object.keys(plan.gyms).length) delete plan.gyms;
     // Whenever I can: no day of the week has a workout, or a rest, of its own.
     if (flex) { plan.flex = true; week = [null, null, null, null, null, null, null]; }
+    // Made today for a later day: the weeks between aren't judged by it.
+    if (from > TODAY) plan.set = TODAY;
+    // Cardio waiting for the old first day waits for the new one.
+    if (store.cardioPlan && store.cardioPlan.at > TODAY) store.cardioPlan.at = from;
+    // What they changed inside a day, so Change my plan opens on it again.
+    var ed = pfEd(a).day, kept = {};
+    Object.keys(ed).forEach(function (i) { if (ed[i].t || ed[i].ops.length) kept[i] = { t: ed[i].t, ops: ed[i].ops.slice() }; });
+    if (Object.keys(kept).length) plan.ed = kept;
     store.week = week;
     store.gymPlan = plan;
     store.gymGoal = p.n;
-    var today = plannedFor(TODAY);
-    activeCat = today && today.c ? today.c.id : store.routine.days[0].id;
+    var today = plannedFor(TODAY), f1 = gpFirst();
+    activeCat = today && today.c ? today.c.id : f1 ? f1.c.id : store.routine.days[0].id;
     if (gyms().length && !gymById(store.gymLast)) store.gymLast = planGym(TODAY) || (pfUsed()[0] || {}).id || null;
     planPickedFor = null;
     return before;
@@ -13681,12 +14069,14 @@
   }
   // From the Gym tab: the training questions alone, and Use this plan.
   function pfPlanUse() {
+    var se = pfStartCheck();
+    if (se) { pfSay(se); return; }
     var before = gpApply(pfGpAns());
     if (!before) return;
     var ok = save(), title = store.gymPlan.title;
     closeProfile();
     setTab("gym");
-    if (ok) offerUndo("Your plan is in · " + title, function () { gpRestore(before); save(); render(); });
+    if (ok) offerUndo("Your plan is in · " + (gpWaits(TODAY) ? "it starts " + dayWords(store.gymPlan.at) : title), function () { gpRestore(before); save(); render(); });
   }
 
   // ----- fitting a plan that is already in use to a gym (b125) -----
@@ -14007,6 +14397,31 @@
     if (!from) return 1;
     return Math.max(1, Math.floor(Math.round((parseYmd(key) - parseYmd(from)) / 864e5) / 7) + 1);
   }
+  // Start today instead (b128). Today gets its own workout, or the first one
+  // when today would be a rest day; if that one was due in the next two days,
+  // that day rests instead, so it isn't done twice in a row.
+  function gpStartNow() {
+    var gp = store.gymPlan, cp = store.cardioPlan, back = planDates(), at = gp.at, cAt = cp && cp.at;
+    if (!gpWaits(TODAY)) return;
+    gp.at = TODAY;
+    if (cp && cp.at > TODAY) cp.at = TODAY;
+    var pl = plannedFor(TODAY);
+    if (!gpFlex() && !(pl && pl.c)) {
+      var f = gpFirst();
+      if (f) {
+        gp.on = gp.on || {};
+        gp.on[TODAY] = f.c.id;
+        if (f.k <= addDays(TODAY, 2)) gp.on[f.k] = PLAN_REST;
+      }
+    }
+    var now = plannedFor(TODAY);
+    planPickedFor = null;
+    save(); render();
+    offerUndo("Your plan starts today" + (now && now.c ? " · " + gpShort(now.c.name) : ""), function () {
+      back(); gp.at = at; if (cp && cAt) cp.at = cAt;
+      planPickedFor = null; save(); render();
+    });
+  }
   function gpLineHtml(key) {
     if (!isBeginner()) return "";
     var gp = store.gymPlan;
@@ -14014,7 +14429,7 @@
       '<button class="btn ghost" id="gpBuild">Build my plan</button></div>';
     var wk = gpWeekNo(key), learn = gp.isNew && wk <= 2;
     var h = '<div class="wp-line" id="gpLine"><div class="beg-head"><p><b>Your plan · ' + esc(gp.title) + '</b>' +
-      '<span>' + (learn ? 'Week ' + wk + ' of 2 learning weeks' : 'Week ' + wk) + ' · about ' + esc(gpTimeName(gp.ans && gp.ans.time)) + ' a workout</span></p>' +
+      '<span>' + (gpWaits(TODAY) ? 'Starts ' + dayWords(gp.at) : learn ? 'Week ' + wk + ' of 2 learning weeks' : 'Week ' + wk) + ' · about ' + esc(gpTimeName(gp.ans && gp.ans.time)) + ' a workout</span></p>' +
       gpWhyBtn("gpI", gpWhy, "How your plan works") + '</div>';
     if (gpWhy)
       h += '<div class="beg-why"><p>Built from your answers in setup, from published training guidelines: ' + (Object.keys(gp.days).length === 1 ? 'your whole body in one workout' : 'each muscle about twice a week') + ', with the most sets going where you want to grow.</p>' +
@@ -14027,6 +14442,13 @@
       h += '<div class="gym-ask" id="gpWhereAsk"><p><b>Where do you train?</b></p>' +
         '<p class="sub">Say what your gym has, and the movements it can’t do are swapped for ones it can. More than one gym is fine.</p>' +
         '<button class="btn" id="gpWhere">Say where I train</button><button class="btn ghost" id="gpWhereNo">Not now</button></div>';
+    var f1 = key === TODAY && gpWaits(TODAY) ? gpFirst() : null;
+    if (f1) {
+      h += '<div class="gym-ask" id="gpWait"><p><b>' + (gpFlex() ? 'Your first workout is ' + esc(gpShort(f1.c.name)) + ', any day from ' + dayWords(gp.at)
+          : 'Your first workout is ' + esc(gpShort(f1.c.name)) + ', ' + dayWords(f1.k)) + '.</b></p>' +
+        '<p class="sub">Ready sooner? Start now, and the rest of your week follows.</p>' +
+        '<button class="btn ghost" id="gpStartNow">Start today instead</button></div>';
+    }
     if (key === TODAY) h += gpMissHtml();
     // The planned workout for the day on screen, with its sets and reps.
     var pl = plannedFor(key), list = pl && pl.c ? gp.days[pl.c.id] : null;
@@ -14100,6 +14522,7 @@
       // Beginner setup's last step, Your starting point (b120): the photo
       // while it's being picked, where they came from, the reminder.
       sBlob: null, sShown: null, sBusy: "", sErr: "", sPhoto: "", sTake: false, sFrom: 2, remProg: "off",
+      sWtOpen: false, sWaist: "", sLater: false,      // b128
       cal: String(g.cal.v), calDir: g.cal.dir, pro: String(g.pro.v), proDir: g.pro.dir,
       carb: g.carb ? String(g.carb) : "", fat: g.fat ? String(g.fat) : "",
       waterOn: waterOn(), water: water, water0: water,
@@ -14113,6 +14536,8 @@
       // The training questions (b114), from the plan in use if there is one
       gDays: gpA.days || "", gTime: gpA.time || "", gGoal: gpA.goal || "", gFocus: gpA.focus || "", gRest: gpA.rest || "",
       gLift: gpA.lifted || "", gI: "", gOpen: -1,
+      // Your plan's own changes and what is open in a day, and when it starts (b128)
+      ed: null, fold: {}, gHow: "", gSwap: "", gAdd: null, gMove: false, gDid: "", gStart: "today", gStartOn: "",
       // which days, parts to put extra sets into (b126)
       gWhen: gpA.when === "flex" ? "flex" : "set", gOn: null, gPick: false, gDays0: "", gSay: "", gExtra: (gpA.extra || []).slice(), gTwo: false, gOwn: false,
       // Your cardio (b126): how much now, one of their own, and starting over
@@ -14127,9 +14552,20 @@
       var gpOn = [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return store.week[d] && store.gymPlan.days[store.week[d]]; });
       if (gpOn.length >= 1 && gpOn.length <= 6) { if (gpOn.length !== pfN()) pf.gDays = String(gpOn.length); pf.gOn = gpOn; }
     }
+    // A plan still waiting for its first day keeps that day when it's changed.
+    if (mode === "plan" && gpWaits(TODAY)) {
+      pf.gStart = store.gymPlan.at === nextMonday() ? "mon" : "pick"; pf.gStartOn = store.gymPlan.at;
+    }
     var gpG = store.gymPlan && store.gymPlan.gyms;
     if (mode === "gear") pf.places = pfPlacesFrom([gymById(gid)], null);
     else if (mode !== "edit") pf.places = pfPlacesFrom(gyms(), gpG ? Object.keys(gpG).map(function (c) { return gpG[c]; }) : null);
+    // The plan as it is now, when the answers stay the same: what they changed
+    // inside a day, and the days as they stand on the board (b128).
+    if (mode === "plan" && store.gymPlan && store.gymPlan.days && store.gymPlan.ans) {
+      var now1 = store.routine.days.filter(function (dy) { return store.gymPlan.days[dy.id]; }).map(function (dy) { return store.week.indexOf(dy.id); });
+      pf.ed = { sig: pfEdSig(pfGpAns()), day: JSON.parse(JSON.stringify(store.gymPlan.ed || {})),
+                dow: pf.gWhen !== "flex" && now1.length === pfN() && now1.indexOf(-1) === -1 ? now1 : null };
+    }
     // Setup opens on Pro or Beginner; Settings → You on the page itself; the
     // Gym tab's Build my plan on the training questions (b114).
     if (mode === "plan" && !pf.gDays && Number(store.gymGoal) >= 1) pf.gDays = String(Math.min(6, Math.round(Number(store.gymGoal))));
@@ -14656,29 +15092,49 @@
     '</div>';
     return h;
   }
-  // Beginner setup's last step (b120): a photo and today's weight, so in a
-  // few weeks there's something to look back on, with tips for photos that
-  // can be compared. Optional, like every check-in; Skip for now skips it.
+  // Beginner setup's last step (b120, gone over b128): where they are today,
+  // so in a few weeks there's something to look back on. The weight is the one
+  // from About you, shown and not asked again; a waist and a photo are theirs
+  // to add, and the photo can wait for the morning it's best taken in.
   var START_TIPS = [
     ["Same spot, same light", "A plain wall and the same lamp or window each time."],
     ["Morning, before you eat", "You look different after a meal or a workout."],
     ["Same pose and clothes", "Stand relaxed, arms down, same distance from the camera."],
     ["Same phone height", "Use a timer or a mirror at chest height."]];
+  function startTipsHtml() {
+    return '<ul class="sp-tips">' + START_TIPS.map(function (t) { return '<li><b>' + t[0] + '</b><span>' + t[1] + '</span></li>'; }).join("") + '</ul>';
+  }
+  var PHOTO_BEST = "Best in the morning, before you eat. Same spot, light and clothes each time, with the phone at chest height.";
+  // A waist as typed, in the unit on screen, as cm: null for none, NaN for
+  // one that can't be right.
+  function waistCm(v, metric) {
+    var n = num1(v);
+    if (n === null) return null;
+    var cm = metric ? n : n * 2.54;
+    return cm >= 40 && cm <= 220 ? Math.round(cm * 10) / 10 : NaN;
+  }
+  function waistShow(cm, metric) { return String(Math.round((metric ? cm : cm / 2.54) * 10) / 10); }
   function pfStartPtHtml() {
-    var h = '<div class="pf-grp"><span class="eyebrow">Tips for photos you can compare</span><ul class="sp-tips">' +
-      START_TIPS.map(function (t) { return '<li><b>' + t[0] + '</b><span>' + t[1] + '</span></li>'; }).join("") + '</ul></div>';
+    var kg = pf.unit === "kg", has = num1(pf.wt) > 0;
+    var h = '<div class="pf-grp">' + (has && !pf.sWtOpen
+        ? '<span class="sec-k">Weight</span><p class="sp-wt"><span><b>' + esc(pf.wt) + ' ' + pf.unit + '</b>, from About you.</span><button class="pf-link" id="pfSWtGo" aria-label="Change your weight">Change</button></p>'
+        : pfField("pfSWt", "wt", "Weight today · " + pf.unit, 'inputmode="decimal"') + '<p class="set-hint">It goes on Body weight as your first weigh-in.</p>') +
+      '<div id="pfSNum" aria-live="polite">' + pfStartNumHtml() + '</div></div>';
+    h += '<div class="pf-grp">' + pfField("pfSWaist", "sWaist", "Waist · " + (kg ? "cm" : "inches"), 'inputmode="decimal" maxlength="5" placeholder="At your belly button, relaxed"') +
+      '<p class="set-hint">The scale can stand still while you lose fat and build muscle. A tape measure shows it.</p></div>';
     var ins = '<input type="file" id="pfSCam" accept="image/*" capture="environment" aria-label="Take a photo">' +
               '<input type="file" id="pfSLib" accept="image/*" aria-label="Choose a photo">', slot;
     if (!photos.ok()) slot = '<div class="pg-slot"><p>' + photoLine() + '</p></div>';
     else if (pf.sBusy) slot = '<div class="pg-slot"><div class="working"><i></i>' + pf.sBusy + '</div></div>';
     else if (pf.sShown) slot = '<div class="pg-slot has-photo"><img class="pg-photo" src="' + esc(pf.sShown) + '" alt="Your starting photo">' +
       '<div class="pg-two"><button class="btn ghost" id="pfSSwap">Change photo</button><button class="btn ghost" id="pfSDrop">Take it off</button></div>' + ins + '</div>';
-    else slot = '<div class="pg-slot">' + CAM_SVG + '<p><b>Your starting photo</b>Optional. Your weight on its own is a start too.</p>' +
-      '<div class="pg-two"><button class="btn" id="pfSShoot">Take photo</button><button class="btn ghost" id="pfSPick">Choose one</button></div>' + ins + '</div>';
-    h += '<div class="pf-grp">' + slot + (pf.sErr ? '<p class="pg-err" role="alert">' + esc(pf.sErr) + '</p>' : '') + '</div>';
-    h += '<div class="pf-grp">' + pfField("pfSWt", "wt", "Weight today · " + pf.unit, 'inputmode="decimal"') +
-      '<p class="set-hint">Filled in from About you. It goes on Body weight as your first weigh-in.</p>' +
-      '<div id="pfSNum" aria-live="polite">' + pfStartNumHtml() + '</div></div>';
+    else slot = '<div class="pg-slot">' + CAM_SVG + '<p><b>Your starting photo</b>' + PHOTO_BEST + '</p>' +
+      (pf.sLater
+        ? '<p id="pfSLaterSay" role="status"><b>✓ Later it is</b>It’ll be waiting on your Progress tab.</p><button class="btn ghost" id="pfSShoot">Take it now</button>'
+        : '<div class="pg-two"><button class="btn" id="pfSLater">Later</button><button class="btn ghost" id="pfSShoot">Take it now</button></div>') +
+      '<button class="pf-link" id="pfSPick">Choose one from your photos</button>' + ins + '</div>';
+    h += '<div class="pf-grp">' + slot + (pf.sErr ? '<p class="pg-err" role="alert">' + esc(pf.sErr) + '</p>' : '') +
+      (photos.ok() ? '<p class="set-hint">Only you see it. Photos stay on this phone and aren’t in your backup, so a new phone won’t have them.</p>' : '') + '</div>';
     if (shellHas("LocalNotifications")) h += '<div class="pf-grp"><span class="eyebrow" id="pfRemK">Remind me to check in</span>' +
       pfSeg("pfrem", [["14", "Every 2 weeks"], ["28", "Every 4 weeks"], ["off", "Off"]], pf.remProg, "pfRemK") +
       '<p class="set-hint">A reminder on this iPhone the morning one is due. Photos show change over weeks, not days, so more often won’t show more. Change it any time in Settings.</p></div>';
@@ -14712,7 +15168,12 @@
     pf.sWt0 = pf.wt;
     return pfBegApply();
   }
-  function pfStartGo(from) { pf.sWt0 = pf.wt; pfStep = 5; pf.sFrom = from; pf.err = ""; drawProfile(); profGate.scrollTop = 0; }
+  function pfStartGo(from) {
+    pf.sWt0 = pf.wt; pf.sWtOpen = false;
+    // Measured with a tape on About you: the same waist, not asked twice.
+    if (pf.tapeCm && !String(pf.sWaist).trim()) pf.sWaist = waistShow(pf.tapeCm, pf.unit === "kg");
+    pfStep = 5; pf.sFrom = from; pf.err = ""; drawProfile(); profGate.scrollTop = 0;
+  }
   function pfStartPhoto(file) {
     if (!pf || !file) return;
     var mine = pf;
@@ -14731,6 +15192,7 @@
   function pfStartSave() {
     if (pf.sBusy) return;
     var err = pfCheck("all") || pfStartNums();
+    if (!err && waistCm(pf.sWaist, pf.unit === "kg") !== waistCm(pf.sWaist, pf.unit === "kg")) err = "That waist doesn’t look right. Check it, or leave it empty.";
     if (err) { pfSay(err); return; }
     if (!pf.sBlob) { pf.sTake = true; pfSave(); return; }
     var mine = pf, id = uid() + uid();
@@ -14768,11 +15230,11 @@
         : pfMode === "gear" ? (isBeginner() ? "What you tick shapes your plan and what Swap offers." : "What you tick decides what Swap offers first.") + " It never stops you logging anything."
         : pfMode === "where" ? "Say what each gym has, and your plan fits it. Pick every place you go now. You can add more gyms, or change what’s in one, any time on the Gym tab."
         : where ? "Pick every place you go now. You can add more gyms, or change what’s in one, any time on the Gym tab."
-        : pfStep === 5 ? "A photo and your weight today, so in a few weeks you can see how far you’ve come. Only you see it; photos stay on this phone."
+        : pfStep === 5 ? "Where you are today, so in a few weeks you can see how far you’ve come. Everything here is optional."
         : cardio ? (pf.cMore ? "Tap any you do. They go on your list for logging too." : cSolo ? "Change any answer, and Save fits it to your week."
           : (cOnly ? "Cardio is the best thing for your heart, and it makes room in what you can eat. " : "") + "Every answer here can change later on the Cardio tab.")
         : pfStep === 3 ? (plan ? "Your plan is built from these answers. Change any of them." : "Every answer here can change later on the Gym tab.")
-        : pfStep === 4 ? "Your week, worked out from your answers. Look it over, then use it."
+        : pfStep === 4 ? "Worked out from your answers. Tap a day to change anything in it."
         : !setup ? "Who you are and what you’re aiming for. It all stays on this phone, and it sets the goals across the app."
         : pfStep === 0 ? "Pick the one that sounds like you."
         : pfStep === 1 ? "All of it stays on this phone. Skip anything — you can fill it in later from Settings."
@@ -14811,7 +15273,7 @@
       : pfStep === 4
       ? '<button class="btn" id="pfPlanUse">' + (setup ? "Use this plan · next" : "Use this plan") + '</button><button class="btn ghost" id="pfBack">Back</button>'
       : pfStep === 5
-      ? '<button class="btn" id="pfStartSave"' + (pf.sBusy ? ' disabled' : '') + '>Save and start</button><button class="btn ghost" id="pfStartSkip">Skip for now</button><button class="btn ghost" id="pfBack">Back</button>'
+      ? '<button class="btn" id="pfStartSave"' + (pf.sBusy ? ' disabled' : '') + '>Save and start</button><button class="btn ghost" id="pfBack">Back</button>'
       : pfStep === 2 && beg
       ? '<button class="btn" id="pfStartNext">Next: your starting point</button><button class="btn ghost" id="pfBack">Back</button>'
       : '<button class="btn" id="pfSave">Save and start</button><button class="btn ghost" id="pfBack">Back</button>';
@@ -14911,7 +15373,7 @@
     notify("You’re in · fill in your profile any time from Settings");
     if (then) then();
   }
-  var PF_KEYS = ["gyms", "gymLast", "muscles", "profile", "goal", "bwUnit", "waterOn", "waterGoalMl", "gymGoal", "cardioGoal", "bwGoal", "bwPlan", "cardioPlan", "cardioTypes", "cardioEffort"];
+  var PF_KEYS = ["gyms", "gymLast", "muscles", "profile", "goal", "bwUnit", "waterOn", "waterGoalMl", "gymGoal", "cardioGoal", "bwGoal", "bwPlan", "cardioPlan", "cardioTypes", "cardioEffort", "photoLater"];
   function pfSave() {
     var err = pfCheck("all");
     if (err) { pfSay(err); return; }
@@ -15013,6 +15475,12 @@
     // Your starting point (b120): today's check-in, from the photo and the
     // weight, as the Progress tab's own would be. Nothing to keep, no check-in.
     var startPhoto = pf.sTake ? pf.sPhoto || "" : "", started = false, oldStartPhoto = null;
+    if (pfMode === "setup" && pf.sTake) {
+      var wcm = waistCm(pf.sWaist, pf.unit === "kg");
+      if (wcm) { day(TODAY).waist = wcm; touch(TODAY); }
+      // No photo yet: it waits on the Progress tab (b128).
+      if (!startPhoto && photos.ok() && !progPhotoKeys().length) store.photoLater = true; else delete store.photoLater;
+    }
     if (pfMode === "setup" && pf.sTake && (startPhoto || dayBw(TODAY) !== null)) {
       var sd = day(TODAY), sp = sd.prog ? JSON.parse(JSON.stringify(sd.prog)) : { at: Date.now() };
       if (startPhoto) { oldStartPhoto = sp.photo || null; sp.photo = startPhoto; if (oldStartPhoto) binPhoto(oldStartPhoto); }
@@ -15065,12 +15533,14 @@
     if (pf && pf.gear && td.pfgearq) { if (pf.gear.q !== e.target.value) { pf.gear.q = e.target.value; pf.gear.say = ""; pfGearDraw(); } return; }
     if (pf && pf.gear && td.pfownname) { pf.gear.name = e.target.value; return; }
     if (pf && pf.cMore && td.pfcown) { pf.cMore.name = e.target.value; return; }
+    if (pf && pf.gAdd && td.pfaddn) { pf.gAdd.name = e.target.value; return; }
     var k = e.target.getAttribute && e.target.getAttribute("data-pf");
     if (!k || !pf || pf[k] === e.target.value) return;
     pf[k] = e.target.value;
     if (k === "bf") pf.bfBy = "typed";
     if (k === "tapeW" || k === "tapeN" || k === "tapeH") { pfTapeDraw(); return; }
     if (k === "bLose" || k === "bWeeks") { pfBegDraw(); return; }
+    if (k === "gStartOn") { var gs = document.getElementById("pfGStartSay"), gp1 = pfPlan(); if (gs && gp1) gs.innerHTML = pfStartSay(gp1); return; }
     if (k === "wt" && pfStep === 5) { document.getElementById("pfSNum").innerHTML = pfStartNumHtml(); return; }
     // A new "how often" starts from that pair's own number, as on the Cardio tab.
     if (k === "cPeriod") {
@@ -15084,7 +15554,7 @@
     var b = e.target.closest && e.target.closest("button");
     if (!b || !pf) return;
     var ds = b.dataset;
-    if (pfWhereClick(b, ds)) return;
+    if (pfWhereClick(b, ds) || pfDayClick(b, ds)) return;
     // Pro or Beginner, and Beginner's questions (b112)
     if (b.id === "pfPickPro" || b.id === "pfPickBeg") {
       pf.mode = b.id === "pfPickBeg" ? "beginner" : "pro"; pfStep = 1; pf.err = "";
@@ -15138,15 +15608,15 @@
       if (pf.cMore) pf.cMore.say = "";
       pfRedraw('[data-pfclike="' + ds.pfclike + '"]'); return;
     }
-    if (b.id === "pfGFocI" || b.id === "pfGLiftI" || b.id === "pfGBarsI" || b.id === "pfCCountI") {
-      var which = b.id === "pfGFocI" ? "focus" : b.id === "pfGLiftI" ? "lift" : b.id === "pfCCountI" ? "cardio" : "bars";
+    if (b.id === "pfGFocI" || b.id === "pfGLiftI" || b.id === "pfCCountI") {
+      var which = b.id === "pfGFocI" ? "focus" : b.id === "pfGLiftI" ? "lift" : "cardio";
       pf.gI = pf.gI === which ? "" : which; drawProfile();
       var ib2 = document.getElementById(b.id); if (ib2) ib2.focus({ preventScroll: true });
       return;
     }
     if (ds.gpday != null) {
       var gi = Number(ds.gpday);
-      pf.gOpen = pf.gOpen === gi ? -1 : gi; drawProfile();
+      pf.gOpen = pf.gOpen === gi ? -1 : gi; pfDayShut(); drawProfile();
       var rb = document.querySelector('[data-gpday="' + gi + '"]'); if (rb) rb.focus({ preventScroll: true });
       return;
     }
@@ -15165,7 +15635,7 @@
       var pe = pfGymCheck();
       if (pe) { pfSay(pe); return; }
       pf.gUse = undefined;
-      pfStep = pfMode === "setup" ? PF_CARDIO : 4; pf.err = ""; pf.gOpen = -1; pf.gI = ""; drawProfile(); profGate.scrollTop = 0; return;
+      pfStep = pfMode === "setup" ? PF_CARDIO : 4; pf.err = ""; pf.gOpen = -1; pfDayShut(); pf.gI = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfGpAgain") { pfStep = 3; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return; }
     // The plan skipped, or a routine of their own: cardio is still asked.
@@ -15176,7 +15646,7 @@
     }
     if (b.id === "pfPlanUse") {
       if (pfMode === "plan") { pfPlanUse(); return; }
-      var ue = pfBegApply();
+      var ue = pfStartCheck() || pfBegApply();
       if (ue) { pfSay(ue); return; }
       pf.gUse = true; pfStartGo(4); return;
     }
@@ -15184,12 +15654,13 @@
     if (b.id === "pfCardioNext") {
       var cc = pfCardioCheck(); if (cc) { pfSay(cc); return; }
       if (pf.bGym === "0" || pf.gUse === false) { pfStartGo(PF_CARDIO); return; }
-      pfStep = 4; pf.err = ""; pf.gOpen = -1; pf.gI = ""; drawProfile(); profGate.scrollTop = 0; return;
+      pfStep = 4; pf.err = ""; pf.gOpen = -1; pfDayShut(); pf.gI = ""; drawProfile(); profGate.scrollTop = 0; return;
     }
     if (b.id === "pfStartNext") { var se = pfBegApply(); if (se) { pfSay(se); return; } pf.gUse = false; pfStartGo(2); return; }
     if (b.id === "pfStartSave") { pfStartSave(); return; }
     if (b.id === "pfSPace") { pfStep = 2; pf.err = ""; drawProfile(); profGate.scrollTop = 0; return; }
-    if (b.id === "pfStartSkip") { if (pf.sBusy) return; var ke = pfStartNums(); if (ke) { pfSay(ke); return; } pf.sTake = false; pf.remProg = "off"; pfSave(); return; }
+    if (b.id === "pfSWtGo") { pf.sWtOpen = true; pfRedraw("#pfSWt"); return; }
+    if (b.id === "pfSLater") { pf.sLater = true; pfRedraw("#pfSShoot"); return; }
     if (b.id === "pfSShoot" || b.id === "pfSSwap") { document.getElementById("pfSCam").click(); return; }
     if (b.id === "pfSPick") { document.getElementById("pfSLib").click(); return; }
     if (b.id === "pfSDrop") { if (pf.sShown) URL.revokeObjectURL(pf.sShown); pf.sShown = pf.sBlob = null; drawProfile(); return; }
@@ -15834,11 +16305,13 @@
 
     // A Beginner straight out of setup (b122) gets a tour of what setup just
     // made, not the one that tells them to set a target they already have.
+    // From b128 it says what to do first, with the tour folded under it.
     var bgp = store.gymPlan, bcp = store.cardioPlan;
     var welcome = isNew && isBeginner()
       ? '<section class="welcome" id="begTour">' +
-          '<h2>Where everything is</h2>' +
-          '<p>Everything stays on this phone. Nobody else sees what you log.</p>' +
+          '<h2>What to do first</h2>' + firstHtml() +
+          '<div class="wf-tour"><button id="tourFold" aria-expanded="' + tourOpen + '"><span>Where everything is</span>' + CHEV_SVG + '</button>' +
+          (!tourOpen ? '' : '<p>Everything stays on this phone. Nobody else sees what you log.</p>' +
           '<dl>' +
             '<dt>Macros</dt><dd>Your calories and protein for the day, worked out in setup; the i beside them shows how. ' +
               'To log food, tap Ask an agent and name it: “chicken and rice” works, and you can correct it before it goes in. ' +
@@ -15851,7 +16324,7 @@
               : 'Time a session or log one by hand, any time.') + '</dd>' +
             '<dt>Progress</dt><dd>Your check-ins: a photo and your weight, so you can see how far you’ve come.</dd>' +
             '<dt>Log</dt><dd>Your year, day by day. How to read it explains the colours.</dd>' +
-          '</dl>' +
+          '</dl>') + '</div>' +
           '<button class="btn ghost" id="dismissWelcome">Got it</button>' +
         '</section>'
       : isNew
@@ -15988,6 +16461,11 @@
 
     // Deleting is delegated too — see the handler near setTab.
 
+    var tourB = document.getElementById("tourFold");
+    if (tourB) tourB.addEventListener("click", function () {
+      tourOpen = !tourOpen; render();
+      var again = document.getElementById("tourFold"); if (again) again.focus({ preventScroll: true });
+    });
     var dismiss = document.getElementById("dismissWelcome");
     if (dismiss) {
       dismiss.addEventListener("click", function () {
@@ -16885,6 +17363,7 @@
         '<p>Estimates from your weight, not medical advice.</p></div>';
     h += bcUpHtml(cp, g) + bcOfferHtml(cp, g);
     if (g.kind === "steps") return h + change + '</div>';
+    if (gpWaits(key)) return h + '<p class="wp-today-k">Starts with your plan, ' + dayWords(store.gymPlan.at) + '</p><p class="set-hint">Any you do before then is a head start: log it below.</p>' + change + '</div>';
     // Workouts with no days of their own (b126): cardio goes by the workout,
     // not by the day of the week.
     var flex = gpFlex(), nd = days.length + (days.length === 1 ? ' day' : ' days') + ' a week';
@@ -17722,7 +18201,14 @@
     var gp = store.gymPlan;
     return !!(gp && gp.at && weekStart(key) === weekStart(gp.at) && gp.at > weekStart(gp.at));
   }
+  // A week that was over before the plan's first day, with the plan already
+  // made (b128): it asked for nothing.
+  function gymWeekIdle(key) {
+    var gp = store.gymPlan, end = addDays(weekStart(key), 6);
+    return !!(gp && gp.set && gp.days && end < gp.at && end >= gp.set) && isBeginner();
+  }
   function gymWeekTarget(key, g) {
+    if (gymWeekIdle(key)) return 0;
     if (!gymWeekFirst(key)) return g;
     var gp = store.gymPlan, dt = parseYmd(weekStart(key)), n = 0;
     for (var i = 0; i < 7; i++) {
@@ -17737,11 +18223,12 @@
     if (!(g > 0)) return "";
     var full = g;
     g = gymWeekTarget(key, g);
+    if (!g) return "";
     var n = gymWeekCount(key), met = n >= g;
     return '<p class="wb-goal' + (met ? ' is-met' : '') + '" id="gymGoal">' +
       (weekStart(key) === weekStart(TODAY) ? 'This week: ' : 'That week: ') + n + ' of ' + g + (g === 1 ? ' workout' : ' workouts') +
       (met ? ' · done' : ' · ' + (g - n) + ' to go') +
-      (g < full ? ' · your plan began ' + WEEK_DAYS[parseYmd(store.gymPlan.at).getDay()] : '') + '</p>';
+      (g < full ? ' · your plan ' + (gpWaits(TODAY) ? 'starts ' : 'began ') + WEEK_DAYS[parseYmd(store.gymPlan.at).getDay()] : '') + '</p>';
   }
 
   function renderGym(key, d) {
@@ -17837,7 +18324,8 @@
               return '<button class="cat" data-setnext="' + x.id + '" aria-pressed="' + (pnow === x.id) + '" style="--catcolor:' + x.color + '"><span class="tag">' + x.tag + '</span>' + esc(x.short) + '</button>';
             }).join("") + '</div>'
           : '<p class="set-hint">' + (weekPick > TODAY ? 'Nothing is set for a day. Your next workout waits for whenever you train.' : fToday ? 'Today’s workout is under way.' : 'Your workouts go in order, whenever you train.') + '</p>')
-        : (pWas ? '<p class="set-hint" id="wbMoved">' + (pWas.c ? esc(gpShort(pWas.c.name)) + ' is on this one' : 'This one is a rest day') + ' because a missed workout moved your week along.</p>' : '') +
+        : (gpWaits(weekPick) && weekPick >= TODAY ? '<p class="set-hint" id="wbWaits">Your plan starts ' + dayWords(store.gymPlan.at) + ', so nothing is planned for this one yet.</p>' : '') +
+        (pWas ? '<p class="set-hint" id="wbMoved">' + (pWas.c ? esc(gpShort(pWas.c.name)) + ' is on this one' : 'This one is a rest day') + ' because a missed workout moved your week along.</p>' : '') +
         '<span class="wb-q">Every ' + WEEK_DAYS[pdow] + '</span>' +
         '<div class="cats">' +
           live.map(function (x) {
@@ -18029,13 +18517,7 @@
       h += '<div class="bc-btns"><button class="bc-how" data-bchow="' + i + '" aria-expanded="' + how + '">How to do it <span aria-hidden="true">' + (how ? '▴' : '▾') + '</span></button>' +
         (!l.sets.length ? '<button class="bc-swap" data-swaplift="' + i + '" aria-label="Swap ' + esc(l.movement) + '">Swap</button>' : '') + '</div>';
       if (how) {
-        var steps = mi.steps.split(/\.\s+(?=[A-Z])/).map(function (x, k, all) { return k < all.length - 1 ? x + '.' : x; });
-        h += '<div class="bc-howto"><ol>' + steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' +
-          '<p><b>Where you should feel it:</b> ' + esc(mi.feel) + '</p>' +
-          '<p><b>Watch for:</b> ' + esc(mi.watch) + '</p>' +
-          (/^(Back Squat|Front Squat|Bench Press|Incline Bench Press|Decline Bench Press|Close-Grip Bench|JM Press)$/.test(mi.n)
-            ? '<p class="bc-safe"><b>Alone with the bar?</b> Set the rack’s safety bars just under your lowest point, or ask someone to spot you.</p>' : '') +
-          '<p class="bc-small">Not sure how to set it up? Ask the staff. Showing you is part of their job.</p></div>';
+        h += howToHtml(mi);
       }
       return h;
     }
@@ -18836,6 +19318,8 @@
     // Beginner's plan line (b114)
     var gpB = document.getElementById("gpBuild"), gpC = document.getElementById("gpChange"), gpIb = document.getElementById("gpI");
     var gpW = document.getElementById("gpWhere"), gpWn = document.getElementById("gpWhereNo");
+    var gpSn = document.getElementById("gpStartNow");
+    if (gpSn) gpSn.addEventListener("click", gpStartNow);
     if (gpW) gpW.addEventListener("click", function () { showProfile("where"); });
     if (gpWn) gpWn.addEventListener("click", function () {
       store.whereAsked = true; save(); render();
@@ -21194,12 +21678,16 @@
     });
   }
 
+  // A day's waist, in the unit weights are shown in: inches with pounds,
+  // centimetres with kilograms (b128). "" for none.
+  function dayWaist(k) { var d = store.days[k]; return d && typeof d.waist === "number" ? waistShow(d.waist, bwUnit() === "kg") : ""; }
+  function waistAsked(k) { return isBeginner() || Object.keys(store.days).some(function (x) { return typeof store.days[x].waist === "number"; }); }
   // One check-in a day. New check-in opens today's; if today already has one
   // it opens that, says so, and Change day goes to any earlier day instead.
   function newCheckin() {
     var w = dayBw(TODAY), p = store.days[TODAY] && store.days[TODAY].prog;
     progView = progCmp = null;
-    progEdit = { k: TODAY, isNew: !p, note: p && p.note || "", w: w !== null ? bwShow(w) : "",
+    progEdit = { k: TODAY, isNew: !p, note: p && p.note || "", w: w !== null ? bwShow(w) : "", waist: dayWaist(TODAY),
                  photo: p && p.photo || null, blob: null, shown: null, base: p ? { note: p.note || "", photo: p.photo || null } : null,
                  said: p ? "Today already has a check-in, so saving changes it. Change day for an earlier one." : null };
     render();
@@ -21209,7 +21697,7 @@
     if (!p) return;
     var w = dayBw(k);
     progView = progCmp = null;
-    progEdit = { k: k, isNew: false, note: p.note || "", w: w !== null ? bwShow(w) : "", photo: p.photo || null, blob: null, shown: null,
+    progEdit = { k: k, isNew: false, note: p.note || "", w: w !== null ? bwShow(w) : "", waist: dayWaist(k), photo: p.photo || null, blob: null, shown: null,
                  base: { note: p.note || "", photo: p.photo || null }, fixed: true };
     render();
   }
@@ -21225,6 +21713,7 @@
     var dr = progEdit;
     if (!dr || !/^\d{4}-\d\d-\d\d$/.test(k || "") || k > TODAY) { if (dr) { dr.dayOpen = false; render(); } return; }
     if (k === dr.k) { dr.dayOpen = false; render(); return; }
+    var wasWaist = dayWaist(dr.k);
     if (dr.base) {
       if (dr.note === dr.base.note) dr.note = "";
       if (dr.photo === dr.base.photo) dr.photo = null;
@@ -21241,6 +21730,8 @@
       dr.isNew = true;
     }
     dr.w = w !== null ? bwShow(w) : "";
+    // A waist typed here comes along; the other day's own stays with it.
+    if (dr.waist === wasWaist || dayWaist(k)) dr.waist = dayWaist(k);
     render();
   }
   function takePhoto(file) {
@@ -21276,7 +21767,11 @@
       lb = Math.round(x * 10) / 10;
     }
     var hasW = lb === undefined ? had !== null : lb !== null;
-    if (!dr.blob && !dr.photo && !note && !hasW) { progErr("Add a photo, a note or a weight first."); return; }
+    // cm: undefined = as it was, null = taken off
+    var wst = String(dr.waist == null ? "" : dr.waist).trim(), cm = wst === dayWaist(dr.k) ? undefined : waistCm(wst, bwUnit() === "kg");
+    if (cm !== cm && cm !== undefined) { progErr("That doesn’t look like a waist. Check it, or leave it empty.", "pgWaist"); return; }
+    dr.cm = cm;
+    if (!dr.blob && !dr.photo && !note && !hasW && !wst) { progErr("Add a photo, a note or a weight first."); return; }
     if (!dr.blob) { commitCheckin(dr, note, lb, dr.photo); return; }
     var id = uid() + uid();
     dr.busy = "Keeping the photo…"; dr.err = null; render();
@@ -21292,13 +21787,15 @@
   }
   function commitCheckin(dr, note, lb, photoId) {
     var k = dr.k, d = day(k);
-    var before = d.prog ? JSON.parse(JSON.stringify(d.prog)) : undefined, hadBw = d.bw;
-    var oldPhoto = before && before.photo || null;
+    var before = d.prog ? JSON.parse(JSON.stringify(d.prog)) : undefined, hadBw = d.bw, hadWaist = d.waist;
+    var oldPhoto = before && before.photo || null, waited = store.photoLater;
+    if (photoId) delete store.photoLater;      // the photo it was waiting for (b128)
     var p = { at: before && before.at || Date.now() };
     if (note) p.note = note;
     if (photoId) p.photo = photoId;
     d.prog = p;
     if (lb === null) { delete d.bw; delete d.bwBy; } else if (lb !== undefined) { d.bw = lb; delete d.bwBy; }
+    if (dr.cm === null) delete d.waist; else if (dr.cm !== undefined) d.waist = dr.cm;
     if (oldPhoto && oldPhoto !== photoId) binPhoto(oldPhoto);
     touch(k);
     var ok = save();
@@ -21320,6 +21817,8 @@
       var dd = day(k);
       if (before) dd.prog = before; else delete dd.prog;
       if (hadBw === undefined) delete dd.bw; else dd.bw = hadBw;
+      if (hadWaist === undefined) delete dd.waist; else dd.waist = hadWaist;
+      if (waited) store.photoLater = true;
       if (photoId && photoId !== oldPhoto) binPhoto(photoId);
       if (oldPhoto && oldPhoto !== photoId) unbinPhoto(oldPhoto);
       touch(k); save(); render();
@@ -21338,7 +21837,7 @@
     progView = null;
     render();
     if (!ok) return;
-    offerUndo("Removed " + progWhose(k) + " check-in" + (dayBw(k) !== null ? " · its weight stays" : ""), function () {
+    offerUndo("Removed " + progWhose(k) + " check-in" + (dayBw(k) !== null ? " · its weight " + (dayWaist(k) ? "and waist stay" : "stays") : dayWaist(k) ? " · its waist stays" : ""), function () {
       var dd = day(k);
       dd.prog = before;
       unbinPhoto(before.photo);
@@ -21354,6 +21853,14 @@
     render();
   }
 
+  // The starting photo put off in setup (b128): it waits here until there is
+  // one, or until they say no.
+  function photoWaits() { return isBeginner() && !!store.photoLater && photos.ok() && !progPhotoKeys().length; }
+  function photoWaitHtml() {
+    return !photoWaits() ? "" : '<section class="pg-card" id="pgWait"><span class="eyebrow">Your starting photo</span>' +
+      '<p>' + PHOTO_BEST + '</p>' +
+      '<div class="pg-two"><button class="btn" id="pgWaitGo">Add it now</button><button class="btn ghost" id="pgWaitNo">No thanks</button></div></section>';
+  }
   // A Beginner's Progress card (b120). Why the scale jumps, behind an i: the
   // thing that makes people starting out give up.
   function pgWhyHtml(id) {
@@ -21467,13 +21974,19 @@
           '<button id="pgPrevYear" aria-label="Previous year">' + LEFT_SVG + '</button>' +
           '<div class="yn-mid"><span class="y">' + progYear + '</span>' + (chip ? '<span class="yn-chip">' + chip + '</span>' : '') + '</div>' +
           '<button id="pgNextYear" aria-label="Next year">' + RIGHT_SVG + '</button>' +
-        '</div>' + top + months +
+        '</div>' + photoWaitHtml() + top + months +
       '</section>' + progSheet();
 
     setPlates(plateHtml('id="pgNew"', 'New check-in'));
     document.getElementById("pgNew").addEventListener("click", newCheckin);
     document.getElementById("pgPrevYear").addEventListener("click", function () { progYear--; render(); });
     document.getElementById("pgNextYear").addEventListener("click", function () { progYear++; render(); });
+    var pwg = document.getElementById("pgWaitGo"), pwn = document.getElementById("pgWaitNo");
+    if (pwg) pwg.addEventListener("click", newCheckin);
+    if (pwn) pwn.addEventListener("click", function () {
+      delete store.photoLater; save(); render();
+      offerUndo("No starting photo · add one any time with New check-in", function () { store.photoLater = true; save(); render(); });
+    });
     var pwi = document.getElementById("pgWhyI");
     if (pwi) pwi.addEventListener("click", function () {
       pgWhy = !pgWhy; render();
@@ -21514,6 +22027,7 @@
       (p.photo ? photoHtml(p.photo, "", "Progress photo, " + progLong(k)) : '<div class="pg-gone">' + CAM_SVG + '<span>No photo this day.</span></div>') +
       '<div class="pk-rows">' +
         '<div class="pk-row"><span class="pk-k">Weight</span><span class="pk-v">' + wLine + '</span></div>' +
+        (dayWaist(k) ? '<div class="pk-row"><span class="pk-k">Waist</span><span class="pk-v"><b>' + dayWaist(k) + (bwUnit() === "kg" ? ' cm' : ' in') + '</b></span></div>' : '') +
         (p.note ? '<div class="pk-row"><span class="pk-k">Note</span><span class="pk-v">“' + esc(p.note) + '”</span></div>' : '') +
       '</div>' +
       (p.photo && progPhotoKeys().length >= 2 ? '<button class="btn pk-open" id="pgCompare">Compare with another day</button>' : '') +
@@ -21539,7 +22053,11 @@
       slot = '<div class="pg-slot">' + CAM_SVG +
         '<p><b>Add a photo</b>Optional. A note or a weight on its own is a check-in too.</p>' +
         '<div class="pg-two"><button class="btn" id="pgShoot">Take photo</button><button class="btn ghost" id="pgPick">Choose one</button></div>' +
-        inputs + '</div>';
+        inputs + '</div>' +
+        // The tips setup used to open its last step with (b128): here, where
+        // every photo after the first is taken.
+        (isBeginner() ? '<div class="pf-fold"><button id="pgTips" aria-expanded="' + !!dr.tips + '"><span>Tips for photos you can compare</span>' + CHEV_SVG + '</button>' +
+          (dr.tips ? '<div class="pf-folded">' + startTipsHtml() + '</div>' : '') + '</div>' : '');
     }
     var had = dayBw(dr.k);
     return '<div class="sh-head"><h2>' + (dr.isNew ? 'New check-in' : 'Edit check-in') + '</h2>' +
@@ -21553,6 +22071,10 @@
         '<small>' + (had !== null
           ? 'Already on Body weight for this day. It’s the same number, so changing it here changes it there.'
           : 'Goes on Body weight on the Log too, so the trend line keeps it.') + '</small></label>' +
+      (waistAsked(dr.k) ? '<label class="pg-lab"><span class="pk-k">Waist</span>' +
+        '<span class="pg-wrow"><input id="pgWaist" inputmode="decimal" autocomplete="off" maxlength="5" value="' + esc(dr.waist || "") + '" placeholder="optional" aria-label="Waist in ' +
+          (bwUnit() === "kg" ? "centimetres" : "inches") + '"><span>' + (bwUnit() === "kg" ? "cm" : "in") + '</span></span>' +
+        '<small>At your belly button, relaxed. The scale can stand still while you lose fat and build muscle; a tape measure shows it.</small></label>' : '') +
       '<label class="pg-lab"><span class="pk-k">Note</span>' +
         '<textarea id="pgNote" maxlength="600" placeholder="How you feel, what changed, what you’re trying…" aria-label="Note">' + esc(dr.note || "") + '</textarea></label>' +
       (dr.err ? '<p class="pg-err" role="alert">' + esc(dr.err) + '</p>' : '') +
@@ -21612,6 +22134,8 @@
     // the editor: what is typed is kept, so a redraw never loses it
     on("pgNote", "input", function () { if (progEdit) progEdit.note = this.value; });
     on("pgW", "input", function () { if (progEdit) progEdit.w = this.value; });
+    on("pgWaist", "input", function () { if (progEdit) progEdit.waist = this.value; });
+    on("pgTips", "click", function () { if (progEdit) { progEdit.tips = !progEdit.tips; render(); var t = document.getElementById("pgTips"); if (t) t.focus({ preventScroll: true }); } });
     on("pgW", "keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); saveCheckin(); } });
     on("pgDayBtn", "click", function () { if (progEdit) { progEdit.dayOpen = true; render(); var f = document.getElementById("pgDay"); if (f) f.focus(); } });
     on("pgDay", "change", function () { progMoveDay(this.value); });

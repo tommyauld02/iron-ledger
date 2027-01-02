@@ -31,7 +31,7 @@ without a migration and Tommy's say-so.
 
 ## The rules, in order of how much damage breaking them does
 
-**1. Nothing ships without `./verify.sh` passing.** 42 suites, ~3,890 checks, 35
+**1. Nothing ships without `./verify.sh` passing.** 43 suites, ~4,020 checks, 36
 of which can fail the build (see Testing — the rest are diagnostics). Run
 it after every change, including cosmetic ones — a colour token change once
 broke WCAG contrast on every muted label in the app, in both themes.
@@ -93,7 +93,7 @@ tools/make-screenshots.py   the App Store screenshots, from the app itself on a
 tools/make-icons.py renders the icons from the app's own colour tokens
 build.sh            generates dist/ for publishing (never hand-edit dist/)
 verify.sh           runs every suite
-tests/              41 Playwright suites, and relay.py, which runs the relay in Node
+tests/              42 Playwright suites, and relay.py, which runs the relay in Node
 .github/workflows/  verifies, then deploys to GitHub Pages on push to main
 ```
 
@@ -218,6 +218,12 @@ Everything else:
   week's plan, what a movement works and the recovery body map, a lift's
   history and Your lifts on the Log (b108) →
   `docs/gym.md`
+- **Your plan changed a day at a time, and when it starts** (b128) — a day's
+  time, swaps, additions and moves kept as what was done (`gymPlan.ed`), a plan
+  that waits for its first day → `docs/gym.md` (*Your plan, a day at a time*,
+  *When the plan starts*); the starting photo for later and a waist on
+  check-ins → `docs/progress.md` (*The starting point, gone over*); What to do
+  first → `docs/architecture.md` (*What to do first*); tested by `starting`
 - **Pounds or kilograms** (b127) — one preference for every weight, typing in
   either one on a card, lifts from before asked about once → `docs/gym.md`
   (*Pounds or kilograms*); nothing reads a set's `w` directly, always `setW()`
@@ -303,7 +309,7 @@ is fixed, and it is worth keeping straight:
   `handoff`, `finder`, `relay`, `label`, `hittest`, `share`, `native`, `live`,
   `agecheck`, `profile`, `legal`, `keys`, `muscles`, `progress`, `weekwrap`,
   `burn`, `calc`, `history`, `remind`, `serving`, `goalplan`, `beginner`,
-  `gyms`, `routine`, `units`.
+  `gyms`, `routine`, `units`, `starting`.
 - **Diagnostics** (print only, always exit 0): `probe`, `commit`, `noclaude`,
   `yourwords`, `firstrun`, `photo2`, `taborder`. These are read by a human.
   Converting them needs judgement about what counts as a failure — `probe`'s

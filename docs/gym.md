@@ -502,9 +502,9 @@ off Shoulders, since pressing covers them and counting them would cut the
 raises. Lose fat keeps the full workouts, said so: lifting keeps the muscle,
 and the weight comes off through what you eat.
 
-Your plan shows the week as rows (a day opens on its sets × reps), the sets
-each week as bars with marks at 10 and 20, and why in a few sentences, all
-worded as information ("from published training guidelines", "not medical
+Your plan shows the week as rows (*Your plan, a day at a time*, below), the sets
+each week as bars with marks at 10 and 20, and why in a few sentences, both
+folded since b128, all worded as information ("from published training guidelines", "not medical
 advice"). It says which splits it replaces. **Use this plan** (`gpApply()`)
 makes each workout a split with its movements on its list, the week's plan
 (`store.week`, the other days Rest), `gymGoal` the days, and keeps the sets,
@@ -519,6 +519,38 @@ with *Change my plan*; with no plan, *Build my plan*, both opening the two
 steps alone (`showProfile("plan")`). Pro sees none of it. The plan travels in
 a backup with the routine and the week. Swaps and the movement list came in
 b115 and the card in b116 (below).
+
+**Your plan, a day at a time (b128).** Agreed on 2026-12-24 as pictures. Each
+row says what the day works in plain words (`gpDayWords()`, read from its
+movements, so a swap changes them; "heavier" said nothing to someone new), the
+gym when there is more than one, and about how long with that day's cardio
+(`pfPlanCardio()`; calories show as the longest they can take). A day opens on
+everything in it: *Where*, *How long* for that day alone (`gpBuild()`'s third
+argument, a budget of its own), each name opening its how-to (`howToHtml()`,
+the card's own words), *Swap* in place with what that gym has, *Take it off*,
+*+ Add a movement* by what it works or typed, and *Move to another day*, where
+a day that has a workout trades with it. Two alike back to back are said,
+never stopped.
+
+Changes are kept as what was done, not as a finished plan: `pf.ed` holds a
+day's time and a list of swaps, additions and removals, and `pfPlan()` builds
+the plan from the answers and makes them again. So another gym or another
+length for that day keeps them, and one that no longer fits (the gym can't do
+it) is passed over. They belong to the answers (`pfEdSig()`): different answers
+are a different plan and start clean. They are saved as `gymPlan.ed`, so
+*Change my plan* opens on the plan as it is, days included. A swap made on the
+Gym tab later isn't in there; using the plan again builds without it, as
+before, with Undo.
+
+**When the plan starts (b128).** Today, Monday or a day within 60, asked where
+the plan isn't under way. It is `gymPlan.at`, and a later one also keeps the
+day it was made (`set`). Until then `gpWaits()` is true and `plannedFor()` of a
+date gives nothing, which is what keeps every screen from calling a day before
+the start missed or behind: the Gym tab says when it starts with *Start today
+instead* (today gets its workout, or the first one if it would rest), Cardio
+starts with it (`cardioPlan.at`), a week wholly before it has no goal
+(`gymWeekIdle()`), and the week it starts in counts from that day. Asked with a
+weekday number, `plannedFor()` still answers, because the board is the plan.
 
 **The movement list (b115).** Asked for by the owner on 2026-12-08: assume
 a beginner knows little to nothing about movements, so the app keeps its own

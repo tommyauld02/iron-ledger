@@ -232,6 +232,14 @@ You for a Beginner shows their own questions in place of the calculator
 the weeks left), and Save works the numbers out again when an answer, the
 weight, height or age changed (`pfBegSig()`). How active and the gym box are
 not shown to a Beginner there: Your day and Days in the gym answer them.
+**What to do first (b128).** The first screen after a Beginner's setup opened
+on a tour of five tabs, which is a lot to read before doing anything. It is now
+a day, a thing to do and one line on how (`firstHtml()`): today's food with the
+numbers, the starting photo if it was put off, and the first workout on its day
+and at its gym. Their own routine gets *add your days, or Build my plan*, and no
+gym days gets their first cardio. The tour is folded under it, whole, as *Where
+everything is*. It goes when something is logged or on *Got it*, as before.
+
 **Beginner is tested with made-up people (b113).** The owner isn't a
 beginner and follows his own schedule, so seven test subjects were walked
 through setup and Macros on a phone (2026-12-15): an office worker, a

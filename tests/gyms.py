@@ -177,7 +177,7 @@ with sync_playwright() as pw:
     w = SRC.index("  function worksOf(name)"); w = SRC.index("\n  }\n", w) + 4
     c = SRC.index("  // ----- Beginner's gym plan (b114) -----")
     d = SRC.index("  // The training answers on screen", SRC.index("  var GP_TIMES", c))
-    got = p.evaluate("() => { var store = {}; " + SRC[a:w] + SRC[c:d] + """
+    got = p.evaluate("() => { var store = {}, pf = null; " + SRC[a:w] + SRC[c:d] + """
       var keys = GEAR.map(function (g) { return g[0]; }), all = Object.keys(MOVE_INFO), used = {}, badKeys = [];
       Object.keys(GEAR_MOVES).forEach(function (k) { if (k) k.split(" ").forEach(function (x) { used[x] = 1; if (keys.indexOf(x) < 0) badKeys.push(x); }); });
       var r = { moves: all.length, noGear: all.filter(function (n) { return !MOVE_GEAR[n]; }), extra: Object.keys(MOVE_GEAR).filter(function (n) { return !MOVE_INFO[n]; }),
@@ -270,7 +270,8 @@ with sync_playwright() as pw:
     p.click('[data-gpday="0"]'); p.wait_for_timeout(100)
     where_now = p.evaluate("() => [...document.querySelectorAll('.wp-gym')].map(e => e.innerText)")
     check("Your plan: each day says its gym, and both are used", len(where_now) == 5 and set(where_now) == {"24 Hour Fitness", "Apartment"}, where_now)
-    check("and says what it did about it", "Built around what your gyms have" in text(p, "#profCard"))
+    p.click("#pfFoldWhy"); p.wait_for_timeout(80)
+    check("and says what it did about it", "Built around what your gyms have" in text(p, "#profCard") and ("Fitted to" in text(p, ".wp-fit") or "has everything" in text(p, ".wp-fit")), text(p, ".wp-fit"))
     was = text(p, ".wp-moves")
     pressed = p.get_attribute('[data-pfgat^="0|"]:has-text("Apartment")', "aria-pressed")
     p.click('[data-pfgat^="0|"][aria-pressed="false"]'); p.wait_for_timeout(150)
@@ -278,7 +279,7 @@ with sync_playwright() as pw:
     targets(p, "#profCard button", "Your plan with gyms")
     contrast(p, "#profCard *", "Your plan with gyms, light")
     p.click('[data-pfgat^="0|"][aria-pressed="false"]'); p.wait_for_timeout(150)
-    p.click("#pfPlanUse"); p.wait_for_timeout(200); p.click("#pfStartSkip"); p.wait_for_timeout(600)
+    p.click("#pfPlanUse"); p.wait_for_timeout(200); p.click("#pfStartSave"); p.wait_for_timeout(600)
     base = saved(p); APT, BIG = at(base, "Apartment"), at(base, "24 Hour Fitness")
     check("saved: both gyms and what's there", BIG["kind"] == "big" and APT["kind"] == "small" and "legext" in APT["have"] and APT.get("own") == ["Belt squat thing"], base["gyms"])
     check("saved: what their machine works", base["muscles"]["belt squat thing"]["p"] == ["quads"], base.get("muscles"))
