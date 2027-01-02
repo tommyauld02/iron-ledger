@@ -148,6 +148,19 @@ as it is typed and `pfStartNums()` sets them on Save and on Skip. A weight the
 pace isn't safe at saves nothing and offers *Pick another pace*, back to Your
 numbers.
 
+**The starting point, gone over (b128).** Agreed on 2026-12-28 ("give the
+option to take the starting photo later"). The weight from About you is shown
+with *Change*, not asked a second time. A waist is asked for, optional, in the
+unit of the weight (`waistCm()`; the tape's own on About you is already in it),
+because the scale can stand still while fat goes and muscle comes, and a check-in
+on the Progress tab has the same field, or the first would have nothing to be
+compared with (a Beginner, or anyone with a waist on record). The photo has
+*Later* first: `store.photoLater`, and *Your starting photo* waits at the top of
+Progress until there is a photo or *No thanks*, which can be undone. The four
+tips moved to the check-in, folded, where every photo after the first is taken.
+There is one button, *Save and start*, and it always makes the first check-in;
+*Skip for now* went, since everything on the page is optional.
+
 **A check-in reminder, every 2 or 4 weeks (b120).** Asked on the starting
 point in the iPhone app only, Off chosen, and in Settings → Reminders as *Check
 in, every* Off / 2 weeks / 4 weeks. It is the morning (8:00) a check-in falls

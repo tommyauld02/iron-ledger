@@ -3833,9 +3833,9 @@ with sync_playwright() as pw:
     titles=q.evaluate(NEWS)
     check("news: after an update it shows what changed since, newest first",
           q.is_visible("#newsSheet") and len(titles)==4 and titles[0]=="A new welcome"
-          and titles[1]=="Pounds or kilograms"
-          and titles[2]=="Your days, your way"
-          and titles[3]=="Your plan fits your gym", str(titles))
+          and titles[1]=="Your plan, your way"
+          and titles[2]=="Pounds or kilograms"
+          and titles[3]=="Your days, your way", str(titles))
     check("news: and not what this phone already had", "Cardio" not in titles, str(titles))
     # b69's walkthrough aged out of the newest four at b73, like every entry
     # before it. Its checks (inline, preload none, Got it pauses it) ran from
