@@ -109,6 +109,32 @@ has a daily line of its own, so the suite looks for the burn line by what it
 says rather than for any line. `darkcheck` measures the profile and each of
 body fat's ways in both themes and every accent.
 
+**`gyms` covers where you train (b125).** It runs the app's own plan builder,
+cut out of the source, over 1,872 plans at 13 kinds of gym, and fails on a
+movement the gym can't do, one twice in a workout, the hardest level for
+someone new, or a thin workout. Then setup with two gyms, and one saved log
+used for everything after it, with today's split put on whatever day the suite
+runs. Every change is followed by its Undo and compared with the log before it,
+whole, because a refit touches the split's list, the plan, today's cards and
+the gym at once. `beginner`'s setup walks go through the step at a commercial
+gym, which changes nothing, so its plan checks still mean what they did.
+
+**`units` covers pounds and kilograms (b127).** A set typed in kilograms is
+saved in pounds with the kilograms beside it, and reads right in the card, *To
+beat*, history, compare, totals and the plates; the switch is kept per movement
+and gym; switching the preference there and back leaves every logged number as
+it was; lifts from before are asked about once; and an old backup comes in the
+way that was answered. Each was checked against the app with the fault put in.
+
+**`routine` covers the plan questions and cardio (b126).** It builds 2,016
+plans with extra sets and fails on one over its time, a movement twice, or a
+part that was promised about 10 sets and didn't get them. That last check was
+added after the suite passed with the extra sets switched off: being trimmed
+last had already given the part a set or two, enough for *more than before*.
+Every phone in it is set to a date (`now=`), so a missed Monday is always a
+Monday; the week wrap-up opens on some of them and is closed first. When a
+rule here changes, break it on purpose once and see that the suite notices.
+
 **`beginner` covers Pro or Beginner (b112).** Setup opens on the two cards
 (1 of 3) and Skip still gets in with no mode, which is Pro; a phone from before
 b112 is Pro and is not asked again. Beginner's About you has no *How active*;
@@ -172,6 +198,12 @@ weigh-ins, says so, saves where it came from; 5 days can't tell; no Health
 says so; the web shows none of it. Macros offers On your feet at 11,000 with
 the target it gives; Make it, Undo, Keep. 5,000 steps above a 4,300 day
 count toward a calorie goal, and the i says so; Pro doesn't count them.
+From b124 the faults found designing setup again: every plan's movements under
+the hardest level for someone new, and the 1-day plans in the same sweep; 90
+weeks of cardio none over 45 minutes; 7 days arriving as 6 and 1 as 1; a
+weight on the last step changing the numbers saved, and one the pace isn't safe
+at saving nothing, with the way back; a plan made 20 days ago in week 1, 2 or 3
+by its first set logged; Got it clear of the plate at 393 and 320px.
 From b120 every Beginner setup goes through Your starting point (6 of 6, or 4
 of 4 with no gym days): the tips, today's weight, Back to where it came from,
 a photo picked shown and kept in IndexedDB with the check-in (never in the
@@ -234,7 +266,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119), Progress (b120) and the Log (b121) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119), Progress (b120), the Log (b121) and the walk-through's fixes (b122) · `gyms` where you train and a gym for each day (b125) · `routine` which days, missed workouts, extra sets and cardio's own step (b126) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine
@@ -255,7 +287,7 @@ asked) · `live` the iPhone app's live updates against a
 stand-in updater and manifest: what is taken and when, the shell-version and
 downgrade guards, a build that failed to start, an updater that never
 answers, the manifest Pages publishes, and that the shell's version was raised
-if the shell changed · `agecheck` the welcome (b123), the age check and Ask an agent's
+if the shell changed · `agecheck` the welcome (b129), the age check and Ask an agent's
 permission, answered as a person would: under 18, 18 or older, an incomplete
 check, a relaunch, an existing install with a log, the web build and the
 iPhone app; Not now, Allow and ask, Find it again, Tap to estimate,
@@ -292,7 +324,7 @@ the same for Ask an agent's permission (`IRON_LEDGER_AI`) unless
 `allowed=False`. A new suite that opens the app imports `answered` too, or it
 will time out on the age check. `darkcheck` measures both screens while hidden,
 since none of its pages ever shows them; `agecheck` measures them on screen.
-A first open's welcome (b123) comes before the age check; `profile` and
+A first open's welcome (b129) comes before the age check; `profile` and
 `beginner`, which answer the check themselves, step past it with Get started
 (`past_welcome()`), and `agecheck` is the suite that checks it.
 
@@ -321,6 +353,16 @@ best list use it for what a status code cannot show: that a silent model
 gives the next a head start instead of using the whole wait, that it is told
 to stop once there is an answer, and that the lookups after it do not ask it
 again. They measure time, so their waits are a few seconds of real clock.
+
+**A suite that looks back a few days can cross a year.** `days` walks forward
+from three days ago and reads the Log's year, which on 1 January 2027 held none
+of them: two calendar checks failed with nothing wrong, and every deploy would
+have been blocked until the 4th. In the first three days of January it now runs
+as if it were the week before (`SHIFT`). `coach`, `progress` and `probe` did
+the same with the Log's calendar and Progress's list, for up to a month:
+`tests/sameyear.py` gives a suite a clock on 28 December whenever the days it
+logs would otherwise fall in two years. `days` still tests the year turning
+over on purpose.
 
 **A suite that moves its clock can cross a week (found on PR #72).** `days`
 opens three days back and walks to today. From b104 that failed on any

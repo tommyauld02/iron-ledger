@@ -31,7 +31,7 @@ without a migration and Tommy's say-so.
 
 ## The rules, in order of how much damage breaking them does
 
-**1. Nothing ships without `./verify.sh` passing.** 39 suites, ~2,710 checks, 32
+**1. Nothing ships without `./verify.sh` passing.** 42 suites, ~3,890 checks, 35
 of which can fail the build (see Testing — the rest are diagnostics). Run
 it after every change, including cosmetic ones — a colour token change once
 broke WCAG contrast on every muted label in the app, in both themes.
@@ -94,7 +94,7 @@ tools/make-screenshots.py   the App Store screenshots, from the app itself on a
 tools/make-icons.py renders the icons from the app's own colour tokens
 build.sh            generates dist/ for publishing (never hand-edit dist/)
 verify.sh           runs every suite
-tests/              37 Playwright suites, and relay.py, which runs the relay in Node
+tests/              41 Playwright suites, and relay.py, which runs the relay in Node
 .github/workflows/  verifies, then deploys to GitHub Pages on push to main
 ```
 
@@ -133,7 +133,7 @@ The areas `TEAM.md` keeps for Nick, because a slip there loses someone's log:
 
 Everything else:
 
-- **The welcome** (b123) — a first open's MNTL screen on Tommy's wallpaper,
+- **The welcome** (b129) — a first open's MNTL screen on Tommy's wallpaper,
   then its spotlight behind the age check and profile →
   `docs/architecture.md` (*A first open starts on the welcome*)
 - **The age check and Ask an agent's permission** — 18+ before anything
@@ -147,11 +147,23 @@ Everything else:
 - **Pro or Beginner** (b112) — setup's first question; Beginner works out the
   numbers from plain questions, offers only safe paces, and explains each
   number behind an i; built a tab at a time → `docs/architecture.md` (*Pro or
-  Beginner*); the gym plan it builds from setup's training questions (b114) →
+  Beginner*); the end-of-build walk-through and its fixes (b122) →
+  `docs/architecture.md` (*The end-of-build walk-through*); the gym plan it builds from setup's training questions (b114) →
   `docs/gym.md` (*A plan for a Beginner*); the movement list (~150, with
   how-tos), Swap and finding a movement by what it works (b115) →
   `docs/gym.md` (*The movement list*, *Swap*); the card with its plan line,
   how-to and time to go up (b116) → `docs/gym.md` (*A Beginner's card*)
+- **Where you train, and a gym for each day** (b125) — what each gym has, the
+  plan fitted to it, Choose gym and Swap following it, a gym learning from what
+  is logged → `docs/gym.md` (*Where you train*, *A gym for each day*); tested by
+  `gyms`
+- **Which days, missed workouts and extra sets** (b126) — the days they pick
+  or Whenever I can, a missed workout done today or skipped, more of one or two
+  parts, I already have a routine → `docs/gym.md` (*Which days*, *Whenever I
+  can*, *A missed workout*, *Something specific*); cardio on its own step,
+  started from what they do now, and Change my cardio → `docs/cardio.md`
+  (*Cardio starts from what they do now*, *Change my cardio*); tested by
+  `routine`
 - **What's new and `NEWS`** — an entry with every build a person would notice
   → `docs/architecture.md`
 - **Rendering** — the full redraw into `#view`, delegated handlers →
@@ -210,6 +222,9 @@ Everything else:
   week's plan, what a movement works and the recovery body map, a lift's
   history and Your lifts on the Log (b108) →
   `docs/gym.md`
+- **Pounds or kilograms** (b127) — one preference for every weight, typing in
+  either one on a card, lifts from before asked about once → `docs/gym.md`
+  (*Pounds or kilograms*); nothing reads a set's `w` directly, always `setW()`
 - **Targets** — compare with last time, special day, notes, the set to beat,
   five pounds a rep, gyms, last time set by set → `docs/gym.md`
 - **Cardio tab and cardio goals**, steps typed in or from Apple Health →
@@ -218,7 +233,8 @@ Everything else:
   the goal building up and the two-short-weeks offer (b118) → `docs/cardio.md`
   (*The goal follows what they do*); the usual day from Apple Health and
   steps toward a calorie goal (b119) → `docs/cardio.md` (*Your day from Apple
-  Health*)
+  Health*); 0 gym days gets the cardio questions (b122) → `docs/cardio.md`
+  (*No gym days still gets the cardio questions*)
 - **Calories burned** (b106) — an estimate for the gym, each cardio session
   and the day's steps, shown only and never added to the food target; how
   hard a cardio name the app doesn't know is → `docs/cardio.md` (*Calories
@@ -290,7 +306,8 @@ is fixed, and it is worth keeping straight:
   `days`, `week`, `coach`, `meals`, `estmeal`, `touch`, `mobile`, `darkcheck`, `pwa`,
   `handoff`, `finder`, `relay`, `label`, `hittest`, `share`, `native`, `live`,
   `agecheck`, `profile`, `legal`, `keys`, `muscles`, `progress`, `weekwrap`,
-  `burn`, `calc`, `history`, `remind`, `serving`, `goalplan`, `beginner`.
+  `burn`, `calc`, `history`, `remind`, `serving`, `goalplan`, `beginner`,
+  `gyms`, `routine`, `units`.
 - **Diagnostics** (print only, always exit 0): `probe`, `commit`, `noclaude`,
   `yourwords`, `firstrun`, `photo2`, `taborder`. These are read by a human.
   Converting them needs judgement about what counts as a failure — `probe`'s

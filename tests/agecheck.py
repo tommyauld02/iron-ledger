@@ -6,7 +6,7 @@ adults, and Ask an agent asks before it first sends anything to Google's AI
 fakeai.phone); this one is the suite that answers them, on a phone.
 
 It checks that:
-- a first open starts on the welcome (b123): Tommy's wallpaper, MNTL and its
+- a first open starts on the welcome (b129): Tommy's wallpaper, MNTL and its
   line, and Get started, which goes to the age check; it comes back until the
   check is answered, and never for a phone with a log or an answer on it
 - after the welcome, the age check and the profile keep the spotlight from the
@@ -219,7 +219,7 @@ def tap(p, sel, wait=300):
 
 
 def hello(p):
-    """Past the welcome (b123), with Get started, when it is the screen up."""
+    """Past the welcome (b129), with Get started, when it is the screen up."""
     if shown(p, "#ageHello"):
         p.click("#helloGo"); p.wait_for_timeout(300)
 

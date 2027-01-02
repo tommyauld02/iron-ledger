@@ -114,7 +114,7 @@ def shown(p, sel):
 def saved(p):
     return p.evaluate("k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }", KEY) or {}
 def past_welcome(p):
-    """Past the welcome (b123), which tests/agecheck.py checks; this suite
+    """Past the welcome (b129), which tests/agecheck.py checks; this suite
     starts at the question after it."""
     if shown(p, "#ageHello"):
         p.click("#helloGo"); p.wait_for_timeout(300)

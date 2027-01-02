@@ -28,6 +28,7 @@ showing which days have one. This suite plays all of it as a phone would:
 Exits non-zero on any failure or page error: it is a gate.
 """
 import answered   # every page has said 18 or older: tests/answered.py
+import sameyear   # in January, a clock in December: tests/sameyear.py
 import rooms      # Pantry is a section of Macros since b99: tests/rooms.py
 from playwright.sync_api import sync_playwright
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -48,7 +49,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = "http://127.0.0.1:%d/mntl-dt.html" % srv.server_address[1]
 KEY = "iron-ledger-v1"
 
-T = datetime.date.today()
+T = sameyear.today(30)
 Ts = T.isoformat()
 def ago(n): return (T - datetime.timedelta(days=n)).isoformat()
 def md(k):  # "Oct 21", as the app writes a day

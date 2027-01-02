@@ -114,8 +114,8 @@ its own permission.
   at the next look. A log that says yes on a phone iOS never asked (the log
   came over in the phone's own backup) gets the card again.
 
-**Cardio for a Beginner (b117).** Setup's training step ends with the
-cardio questions (setup only; *Build my plan* from the Gym tab leaves cardio
+**Cardio for a Beginner (b117).** Setup's training step ended with the
+cardio questions until b126 gave them a step of their own (setup only; *Build my plan* from the Gym tab leaves cardio
 be). *Count it in*: Minutes, Steps, Calories or No cardio, nothing chosen for
 them (the owner, 2026-12-14), each explained behind an i. The goal comes from
 published guidelines: 150 minutes a week of moderate cardio (WHO, ACSM) for
@@ -132,6 +132,25 @@ is `store.cardioPlan` `{count, likes, when, at, none?}`, the goal is the
 ordinary `store.cardioGoal`, so the lap and the Log count it as they always
 have, and the kinds join `store.cardioTypes`.
 
+
+**No session over 45 minutes (b124).** *On rest days* with 5 gym days left one
+day (the other rest day is kept free), and the app asked for all 150 minutes on
+it. `bcDays()` now takes the goal: when the days they picked would make a
+session longer than `BC_MOST`, other days join, the furthest from the ones it
+has first, and the free rest day stays free. For calories the length is that of
+the gentlest cardio they like (`bcMins()`). Setup says how many sessions, how
+long, and where the others went (`#pfCShare`); the i on the Cardio tab says the
+other days share it. Past six days there is nowhere left, so a goal set by hand
+well over 250 minutes can still go over.
+
+**No gym days still gets the cardio questions (b122).** Found by the
+end-of-build walk-through (2026-12-17): a Beginner who answered None for gym
+days went straight to Your starting point and never set any cardio, though
+for someone small at a desk, moving more is the only thing that makes room.
+Setup now has a step 4 of 5, *Your cardio*, with the same questions and no
+*When suits you?* (every day is a rest day, so `cWhen` is `rest`). A Beginner
+who chose No cardio sees no lap on the Cardio tab until they log a session
+that week, so nothing counts down a goal they didn't take on.
 **No cardio while losing.** The owner's point (2026-12-12): cardio is an
 alternative to eating less. Picked with *Lose* on Your numbers, No cardio
 says what 150 minutes would have burned and offers *Eat a little less* (the
@@ -148,6 +167,38 @@ that day's share — minutes, or about so many kcal — and a row for each kind
 they like with its minutes and, on today, a *Start* that runs the clock
 straight away, with the same toast as the plate's. On a day without, *no
 cardio planned*. Steps show the goal alone. Pro sees none of it.
+
+**Cardio starts from what they do now (b126).** The questions left the
+training step for one of their own, *Your cardio* (`PF_CARDIO`), after it. The
+new one is *How much do you do now?* (`BC_NOW`): little or none starts at 60
+minutes a week, about an hour at 90, most days at 150 (`bcGoalFor()`; calories
+the same share of the 150's), and the build-up (*The goal follows what they
+do*, below) takes it on to the 150 in published guidelines, 20 a week. Asking
+all 150 of someone who does none was a goal to fail in week one. The starting
+amounts are the app's own choice, not a guideline's, and the words say only
+that 150 is. While losing, the i on *Count it in* says how much slower the
+weight may come off until then. Steps are as they were. *When suits you?* now
+shows what each choice comes to before it is picked.
+
+**Something else (b126).** The eight kinds stay on the step; *+ Something else*
+opens sports, classes, outside and sitting down (`BC_MORE`), and one of their
+own with how hard it is, which goes into `store.cardioTypes` and
+`store.cardioEffort` like one added on the Cardio tab. A name the list already
+has is picked, not added twice. The wheelchair uses the arm bike's cost: no
+published figure for everyday pushing was found when this was written.
+
+**Cardio follows a workout that moved (b126).** With *After workouts* or
+*Both*, a missed workout done today brings its cardio, and a day that gave its
+workout up drops it (`gymPlan.on`). Found on the last walk-through: Upper was
+today, and the Cardio tab said no cardio was planned.
+
+**Change my cardio (b126).** On Your cardio, the step alone
+(`showProfile("cardio")`). The goal they have built up to stays, and so does
+its history, unless they pick *Start over* or count it another way. Going to
+No cardio while losing asks for the same food choice as setup, and coming back
+gives the food back; the toast says so, and one Undo puts back the goal, the
+kinds, how hard and the target together. A Beginner from before b117 sees
+*Set up my cardio* there.
 
 **The goal follows what they do (b118).** Approved 2026-12-14. Once a
 week, at the first look at the Cardio tab after the week starts

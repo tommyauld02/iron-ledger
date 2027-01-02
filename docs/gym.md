@@ -246,8 +246,8 @@ goes in as the next one done, and pairs as any other would.
 
 On a barbell lift the set sheet's *On the bar* picture (`barHtml()`) sits under
 the rows for the next row's weight, and follows what is typed into it. The
-sheet still shows it for a set being changed. Every row is one line on every
-phone: below 360px wide the columns narrow so the weight and reps boxes keep
+sheet still shows it for a set being changed. Every row to do is one line on every
+phone (a logged one grows when what was typed and how it was done don't fit beside it, b127): below 360px wide the columns narrow so the weight and reps boxes keep
 room for a three-digit number (`mobile` checks both). The sheet's *Edit* still
 changes the movement for a set being changed. The card's own ▾ does it for
 everything else, and both go through `changeMovement()`. The suites log a set
@@ -462,8 +462,8 @@ for training anyway.
 2026-12-12, who checked the framework against four people of his own and
 said it "matched me completely": a beginner is assumed to know close to
 nothing, so the app builds the week and they change it after. Beginner setup
-goes on from Your numbers to two steps (unless no gym days): the training
-questions, and Your plan. The questions start with **how many days**, which
+goes on from Your numbers to three steps (unless no gym days): *Where you
+train* (b125, below), the training questions, and Your plan. The questions start with **how many days**, which
 decides the shape, and that answer is the same `bGym` as days in the gym on
 Your numbers, so the two never disagree; then how long (30 min to 2 hours, or
 Not sure: 3 days, an hour), what they want most (Build muscle, Keep my
@@ -491,7 +491,10 @@ time: about 3 minutes a set and 5 to warm up, at most 20 hard sets a workout,
 18 for someone new; what they want least and the small movements go first,
 and a movement for what they want to grow keeps 2 sets. Someone new also gets
 a machine for a barbell lift (`GP_NEW`), the heavy reps lighter, and 2
-learning weeks of 2 sets each. Reps and rest come from the movement's kind
+learning weeks of 2 sets each. Nothing at the hardest level goes to someone
+new: Hanging Leg Raise was missing from `GP_NEW` until b124 and was in 69 of
+their 225 plans, so `beginner` now checks the level of every movement in every
+plan. A plan already in use keeps it; Swap changes it. Reps and rest come from the movement's kind
 (`GP_KIND`) and the goal: Get stronger is heavier for fewer reps. The bars
 count sets the way the recovery map does, from `worksOf()`, helpers half, in
 ten groups a beginner knows (`GP_GROUPS`); a press's front shoulders are left
@@ -580,6 +583,158 @@ smallest steps most gyms have. One set short of the top, and it waits. **The
 rest timer starts on its own** for a Beginner (`restAutoOn()`) until they
 choose in Settings; Pro's default stays off. Pro's card is unchanged.
 
+
+**The learning weeks start with the first workout (b124).** `gpWeekNo()`
+counted from `gymPlan.at`, the day of setup, so someone who set up and went
+to the gym two weeks later was in week 3, on the full sets, having had no
+learning weeks. It now counts from the first day on or after `at` with a set
+logged, worked out from the log each time (so Undo needs nothing), and is week
+1 until then. A row put on with no set is not a workout.
+
+**Where you train (b125).** Asked for by the owner on 2026-12-21, setting
+himself up as the example Beginner: he goes to 24 Hour Fitness and to an
+apartment gym with dumbbells, a barbell and a cable, and a plan of machines
+the second doesn't have *may cause more harm than good, because I'll spend a
+lot of time switching*. So setup has a step before the training questions
+(`PF_WHERE`, `pfWhereHtml()`): lifted before or not (moved here, because it
+decides whether a squat rack is worth asking about), then every place they go.
+A commercial gym is taken to have everything, his call, with *Missing
+something here?* for the one that doesn't. A small one is ticked: dumbbells,
+barbell, pull-up bar, bands, the bench, the cable, five machines, and *+
+Something else*, a page with search, the rest by body part, and a machine of
+their own with what it works. That page exists because of his question *what
+if my apartment has a machine, like a leg extension?* — **a trimmed list always
+keeps a way to add what's missing**. Only things that change a plan are asked;
+a spotter, a straight bar and *some machines* were cut for changing nothing.
+No equipment at all is a later build: for now it says to skip the plan.
+
+A gym in `store.gyms` gains `kind` (`big` or `small`), `have` (a small one's
+ticks), `no` (what a big one lacks) and `own` (names, their muscles in
+`store.muscles`). A gym with no `kind` has never said, and is treated exactly
+as before b125. `GEAR` names the equipment, and `MOVE_GEAR` says what each
+movement needs: a list of alternatives, each a set of keys, so a goblet squat
+is a dumbbell *or* a kettlebell. `gymHas(g, name)` answers for any name; one
+the list doesn't know is taken as possible, unless it is another gym's own
+machine. **A tick never blocks logging anything.** `beginner` and `gyms` fail
+if a new movement is added to `MOVE_INFO` without its gear.
+
+`gymFit()` finds the stand-in: the same pattern first, then a near one
+(`GEAR_NEAR`), weighted before bodyweight, never the hardest level for someone
+new, never one already in the workout. `gpFitDay()` fits a day and keeps what
+the plan meant in `x.o`, so moving the day to a gym that has it brings it back.
+A movement nothing there can stand in for leaves, and its sets go to one that
+trains the same muscle; a workout left with one or two movements is filled
+(`gpFillDay()`). When some muscle can't be worked at all, Your plan says which,
+and what would. Five movements were added for gyms without the machines:
+Dumbbell Floor Press, Bent-Over DB Row, Cable Leg Curl, Dumbbell Leg Curl and
+Hanging Knee Raise.
+
+**A gym for each day (b125).** With two gyms, `gpSpots()` puts each day where it
+changes least, the small one getting a day when fewer than half its movements
+would be swapped, and every gym at least one. `gymPlan.gyms` maps split id to
+gym id; `planGym(key)` reads it, and `dayGym(TODAY)` asks it before
+`store.gymLast`, so today's targets come from the gym the plan has it at. It
+is changed on Your plan and on the week's board (*Lower is at*): `gpMoveDay()`
+refits the day for good.
+
+**Choose gym on a planned day** swaps, for that day only, what the gym can't
+do (`dayRefit()`), through the same `d.swaps` as *Just today*. `d.gymSwaps`
+remembers which ones the gym changed, so going back removes those and keeps a
+swap they made themselves. A movement with a set logged stays as it is, and so
+does a workout under way when the *plan* is changed (`todayGoing()`), both
+rule 7. *From now on* in Swap drops `x.o`: that movement is theirs, and no gym
+puts the old one back.
+
+**What's there** in Edit gyms (`showProfile("gear", null, gid)`) opens one gym's
+list, for Pro too. Saving it refits the plan's days there. Logging a movement
+the gym hadn't said it could do adds the fewest ticks that explain it
+(`gymLearn()`), said, with an Undo that keeps the set. For Pro nothing changes
+until a gym says what it has; then Swap appears on an empty card there.
+`swapOptions()` and *find one by what it works* put what's there first, their
+own machines among it, and mark the rest *Not at Apartment* rather than hide
+them. A plan from before b125 is asked once, on its card (`#gpWhereAsk`);
+*Not now* sets `store.whereAsked`. Saying where then fits the plan as it is,
+edits and all, and never rebuilds it.
+
+Removing a gym the plan uses moves its days to one that's left and refits them
+(`gpLeaveGym()`), in the same Undo.
+
+Barbell squats and bench presses say in their how-to to set the safety bars or
+ask for a spot. The training questions end with a line to check with a doctor
+when pregnant, with a heart condition, or after an injury or surgery.
+
+**Which days (b126).** The plan questions were gone over with the owner on
+2026-12-21 for *different possibilities*: a nurse on shifts, someone with a
+routine already, one part wanted most. How many days comes from *Your
+numbers* and is said, not asked again (`#pfGSays`, *Change* opens 1 to 6);
+under it are the seven days with the usual ones picked. Tapping one changes
+the count too (`pfDayTap()`), one at least and six at most, and says why at
+either end. Two workouts for a lot of the same muscles on days in a row
+(`gpTight()`, `gpShare()`) are said, never blocked, with *Space them out*. Six
+upper-body days are alike in a row whichever six they are, so nothing is said
+when the usual week has the same trouble. The answers are `ans.when` and
+`ans.on`, and `gpInOrder()` puts the workouts on the days in their order.
+
+**Whenever I can (b126).** No days at all: `gymPlan.flex`, an all-null
+`store.week`, and `plannedFor()` answers for today alone with the split
+trained longest ago (`gpNext()`), so one done out of turn doesn't lose the one
+that was owed. The board says *In order, whenever you train*; a tap on today
+picks another as next (`[data-setnext]`, kept in `gymPlan.on` for that date).
+Nothing is ever missed, cardio goes *After each workout*, and the week's count
+is still theirs. The day after a workout it says resting first is fine.
+
+**A missed workout (b126).** `gpMissed()` looks back three days (`GP_BACK`)
+for a planned day with nothing logged, oldest first, and *Your plan* asks
+once: **Do it today** or **Skip it**, both with Undo. Do it today
+(`gpCarry()`) puts it on today, moves what today had to tomorrow and so on
+until a rest day takes the last of them; two alike keep a day between when
+there is room. It is written as dates in `gymPlan.on`, never into
+`store.week`, so the next week starts as planned, and the board says why a
+date differs (`#wbMoved`). Not asked: once today has begun, when it was
+trained since or something else was logged that day, before the plan began, a
+day whose split was changed by hand (`setPlan()` puts recent ones in
+`gymPlan.skip`), or a second one the same day. Pro is never asked. Both lists
+drop dates older than four weeks.
+
+**Something specific (b126).** *What do you want to work on most?* has
+*Something specific*: one or two of six parts (`GP_EXTRA`: chest, back, shoulders, arms, glutes, abs), kept in
+`ans.extra` with a whole-body plan. `gpAddExtra()` aims each at half as many
+sets again and at least 10 a week, 20 at most, turn about between the two,
+adding no more than a quarter of a workout and giving them no more than half
+of one; the trims for time then take from the rest first. The words
+(`pfExtraSay()`) read the real before and after off the built plan, so when a
+short workout can't hold two parts it says which one gets less. The first
+version gave biceps nearly every added set and halved other muscles at 30
+minutes; `routine` builds 2,016 of these plans. Abs say they show more as body
+fat comes down, because no number of sets does that.
+
+**I already have a routine (b126).** Folded under the plan questions: no plan
+is built, cardio is still asked, and the Gym tab's tour says how to add their
+own days or load a routine code.
+
+**Goals and time, trimmed (b126).** *Lose fat* and *Keep my muscle* made the
+same workouts as others, so the goals are Build muscle, Get stronger and Stay
+fit and healthy (`keep`); 90 minutes and 2 hours became *1 hour or more*. A
+plan saved with an old answer still reads, and `pfTimeFix()` maps it when the
+questions open again.
+
+**One gym day, and seven (b124).** *Your numbers* offers None to 7 days and the
+training questions offered 2 to 6, so 1 or 7 arrived with nothing picked. One
+day is now a plan (`GP_T[focus][1]`, the whole body in one workout, saying a
+second day is the first thing to add); 7 arrives as 6 with a line on why there
+is a rest day. The two questions are one answer, so a change on *Your numbers*
+comes along too.
+
+**Start workout puts the plan's day on (b122).** From the end-of-build
+walk-through: a Beginner's plan card listed today's movements, but logging
+them meant Add movement five times, and the hint under it was Pro's *Pick a
+split above*. Now, on a planned day with nothing logged, the hint says to tap
+Start workout, and Start workout puts the day's movements on
+(`gpDayMoves()`, the day's own swaps kept), each card with a row for every
+planned set, said on the bar with Undo. Learning weeks are 2 sets of every
+movement, as setup says, even one the plan gives 1. A plan started midweek
+counts only its days left that week (`gymWeekTarget()`), on the Gym tab and
+in the week wrap-up, and says the day it began.
 **A special day is outside the routine on purpose.** Asked for from home:
 two pairs of dumbbells and no machines, so no Back / Bi / Tri day — biceps and
 shoulders instead — and the same for yoga, or a friend's workout. `SPECIAL` is
@@ -637,6 +792,49 @@ more reps for at least the same weight, and anything else was a trade it
 would not call either way. He answered that with the exchange rate, which is
 the better rule because it decides every case.
 
+**Pounds or kilograms (b127).** Asked for by the owner on 2027-01-01: a
+preference in Settings, and a weight typed in the other one turning into it on
+the way in. (He also asked for a converter; it waits for later, his call the
+same day.) Settings → *Weights* is `store.bwUnit`, the switch the Log's weight
+card and the profile already had, so there is one preference and not three;
+`setUnit()` is behind Settings and the Log's.
+
+A set's `w` is **always pounds**, like `d.bw`. One typed in kilograms also keeps
+the number typed, as `s.kg`, so 82.5 kg is never 82.4 after a trip through
+pounds. Everything that shows, adds up or compares a set's weight goes through
+`setW()`, its weight in the preference; nothing reads `s.w` directly but the
+code beside it. Comparing the number *shown* is on purpose: 63.5 kg is
+139.99 lb, and a card that reads 140 against 140 has to say *Matched*. In
+kilograms `perRep()` is 2.5 kg, the same step of plates as five pounds.
+
+**What a card is typed in** is its own switch, *lb / kg* beside *Today*:
+`typeUnit(movement, gym)`, because a stack marked in kilograms stays marked in
+kilograms whatever anyone prefers. `store.typeIn` holds only the ones that
+differ from the preference, by gym and movement, so a card nobody touched
+follows the setting. Typing in the other unit puts *65 kg = 143.3 lb* under the
+row (`.teq`) as it is typed. Tapping the switch keeps a number already typed and
+reads it the new way: it came off the machine, and only its unit was wrong. The
+profile's switch converts instead, because there the weight is the person's own.
+The set sheet has the same switch, for a set logged in the wrong one. *On the
+bar* follows what the card is typed in (a 20 kg bar and `KG_PLATES`), and so
+does a Beginner's *go up*: 2.5 or 5 kg, and a weight typed in the other unit
+lands on the nearest real step rather than on 148.3.
+
+Every box for a weight reads a comma as a decimal point (`numW()`): a phone set
+to one types 82,5, and `parseFloat` alone makes that 82.
+
+**Lifts from before had no unit.** The box said lb, and someone who thinks in
+kilograms may have typed kilograms into it. So the first time the app is in
+kilograms with such a lift in the log, a sheet shows a few of them and asks
+which they were (`maybeLiftAsk()`): once, with Undo, and only an answer closes
+it. *Kilograms* keeps every number as typed and gives it its unit
+(`setsToKg()`'s rule); *Pounds* changes nothing. `store.liftsIn` is the answer,
+and from then on a set with no `kg` is pounds. Nobody in pounds is ever asked.
+`mergeInto()` reads a backup with no `liftsIn` the way this phone answered, or
+an old backup would bring kilograms back in as pounds. A phone in kilograms with
+no lifts of its own settles the question by itself, so a backup like that
+brought onto one is asked about then. `units` covers all of it.
+
 **Every way past it counts — but it is no longer spelled out.** One number was
 not enough: a light, high-rep day at home made the gym's target 25×20, and
 "beat that" read as "outdo it with heavier dumbbells". The owner's answer was
@@ -665,7 +863,8 @@ nothing where it was not: *To beat* with nothing left to do about it is a nag.
 **The target is from the same gym.** The owner trains in two places, and the
 same movement on different machines is a different number: the fly goes 150
 for reps at the apartment gym and 110 at 24 Hour Fitness, so one target was
-wrong at both. `store.gyms` holds `{id, name, tag}`, chosen under the clock
+wrong at both. `store.gyms` holds `{id, name, tag}` (and from b125 what is
+there, *Where you train*), chosen under the clock
 (*Training at*), and a day carries `d.gym`. `lastTime(movement, before, gym)`
 then counts only days trained there. Today with nothing chosen is wherever he
 trained last (`store.gymLast`, via `dayGym()`), and `stampGym()` writes it onto
