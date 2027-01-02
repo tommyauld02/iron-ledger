@@ -135,6 +135,12 @@ Every phone in it is set to a date (`now=`), so a missed Monday is always a
 Monday; the week wrap-up opens on some of them and is closed first. When a
 rule here changes, break it on purpose once and see that the suite notices.
 
+**`starting` covers the end of setup and the days after it (b128).** It changes
+a day every way the page allows and then checks that what is saved is exactly
+what was on screen; starts a plan on a Monday and a Wednesday and opens the app
+before, on and after that day; and puts the photo off and takes it. The phone
+is set to a Friday.
+
 **`beginner` covers Pro or Beginner (b112).** Setup opens on the two cards
 (1 of 3) and Skip still gets in with no mode, which is Pro; a phone from before
 b112 is Pro and is not asked again. Beginner's About you has no *How active*;
@@ -207,7 +213,7 @@ by its first set logged; Got it clear of the plate at 393 and 320px.
 From b120 every Beginner setup goes through Your starting point (6 of 6, or 4
 of 4 with no gym days): the tips, today's weight, Back to where it came from,
 a photo picked shown and kept in IndexedDB with the check-in (never in the
-log), the bar naming the starting point; Skip for now saving no check-in. In
+log), the bar naming the starting point; no photo saving the weight alone as the check-in. In
 the stand-in shell, now with LocalNotifications, the reminder question (Off to
 start), Every 2 weeks asking iOS and booking the morning two weeks on, and
 Settings → Reminders turning it off. Progress for a Beginner: the i on why the
@@ -266,7 +272,7 @@ one machine, and a suite whose exit code is discarded is not a test.
 Suites: `sweep` features · `days` date rollover and month/year boundaries · `weekwrap`
 the day weeks start on and the week wrap-up (b104) · `burn` calories burned
 (b106) · `calc` the calculator, body fat and the real burn (b107) · `goalplan` get there
-by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119), Progress (b120), the Log (b121) and the walk-through's fixes (b122) · `gyms` where you train and a gym for each day (b125) · `routine` which days, missed workouts, extra sets and cardio's own step (b126) · `week` the
+by a date (b111) · `beginner` Pro or Beginner (b112), its gym plan (b114), Swap (b115), card (b116), cardio (b117), its build-up (b118), Apple Health's day (b119), Progress (b120), the Log (b121) and the walk-through's fixes (b122) · `gyms` where you train and a gym for each day (b125) · `routine` which days, missed workouts, extra sets and cardio's own step (b126) · `starting` a plan changed a day at a time, when it starts, the starting point and what to do first (b128) · `week` the
 planned week split: what each tile says, locking in, logging a day later,
 Rest at midnight, a removed split, the pick on opening · `probe` clicks every tappable and asserts something changed · `darkcheck` WCAG
 contrast in both themes · `coach` routine
