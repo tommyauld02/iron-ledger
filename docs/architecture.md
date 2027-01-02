@@ -144,6 +144,27 @@ allowed), `terms` and `termsAt`, nothing else — under the same key. Like
 `lastBackupAt`, `mergeInto()` does not carry them across a restore: they were
 answered on this phone.
 
+**A first open starts on the welcome (b129).** Tommy's wallpaper, which he
+had made for MNTL (2026-12-17): a bodybuilder under a gym spotlight, chalk
+dust in the light. It is `#ageHello`, the first card of the age check, so it
+gets the check's handling for free: over everything, `.app` inert, nothing
+saved, and back on the next open until the check is answered. MNTL and *Mind.
+Nutrition. Training. Lifestyle.* are set in the app's own letters (Tommy:
+keep MNTL, not MNTL D&T), and *Get started* goes to the birth date. Only on a
+first open: not from Settings, not for a phone with a log on it (someone who
+already knows the app, asked once as before), not over the sorry screen or
+changed Terms. After it, the age check and the profile keep only the top of
+the picture, the spotlight and the dust, fading into black behind their cards
+(`.agegate::before`); the profile has room above its card for it. The gates
+are black in both themes now, because the photo is.
+
+The picture is `art/welcome.jpg`, made from the wallpaper by
+`tools/make-welcome.py`, which paints the wallpaper's own lettering out under
+the floor's black (about 215 KB; the 2.5 MB original is not in the repo). The
+service worker keeps it with the shell, `make-www.mjs` ships `art/` in the
+iPhone app and Pages deploys it, so a first open works offline in both. The
+artifact builds have no `art/` and show plain black.
+
 **It asks for a birth date, and gives a second chance (b81).** b79's two
 buttons meant one wrong tap on *I'm under 18* shut a phone out for good, and
 the only way back was clearing the app, log and all. Tommy chose the birth

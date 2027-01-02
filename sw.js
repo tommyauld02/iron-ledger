@@ -34,6 +34,7 @@ const SHELL = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./art/welcome.jpg",
   "./fonts/Archivo-latin.woff2",
   "./fonts/Archivo-latin-ext.woff2",
   "./fonts/IBMPlexMono-400-latin.woff2",

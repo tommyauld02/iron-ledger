@@ -77,7 +77,15 @@ def bar(p):
     return p.evaluate("() => document.getElementById('undobar').hidden ? '' : document.getElementById('undoLabel').textContent")
 
 
+def past_welcome(p):
+    """Past the welcome (b129), which tests/agecheck.py checks; this suite
+    starts at the question after it."""
+    if p.evaluate("() => { const e = document.getElementById('ageHello'); return !!e && e.getClientRects().length > 0 }"):
+        p.click("#helloGo"); p.wait_for_timeout(300)
+
+
 def born(p, y="1992", m="3", dd="14"):
+    past_welcome(p)
     p.select_option("#dobM", m); p.fill("#dobD", dd); p.fill("#dobY", y)
     p.click("#ageGo"); p.wait_for_timeout(400)
 

@@ -6,6 +6,11 @@ adults, and Ask an agent asks before it first sends anything to Google's AI
 fakeai.phone); this one is the suite that answers them, on a phone.
 
 It checks that:
+- a first open starts on the welcome (b129): Tommy's wallpaper, MNTL and its
+  line, and Get started, which goes to the age check; it comes back until the
+  check is answered, and never for a phone with a log or an answer on it
+- after the welcome, the age check and the profile keep the spotlight from the
+  top of the wallpaper behind them
 - a first open shows the age check before anything else, with the approved
   words, the links to the terms, privacy policy and support, and nothing of
   the app reachable behind it; nothing is saved until it is answered. Since
@@ -213,8 +218,15 @@ def tap(p, sel, wait=300):
         p.click(sel); p.wait_for_timeout(wait)
 
 
+def hello(p):
+    """Past the welcome (b129), with Get started, when it is the screen up."""
+    if shown(p, "#ageHello"):
+        p.click("#helloGo"); p.wait_for_timeout(300)
+
+
 def born(p, y="1992", m="3", d="14"):
     """Answers the age check with a birth date, the way a person would."""
+    hello(p)
     p.select_option("#dobM", m); p.fill("#dobD", d); p.fill("#dobY", y)
     p.click("#ageGo"); p.wait_for_timeout(400)
 
@@ -247,6 +259,30 @@ with sync_playwright() as pw:
 
     # ---- a first open, on the web build opened from disk ----
     ctx, p, hits = open_phone(b)
+    check("first open: the welcome comes first, and nothing else", shown(p, "#ageHello") and not shown(p, "#ageAsk"))
+    words = text(p, "#ageHello")
+    check("the welcome: MNTL, its line and Get started",
+          all(w in words for w in ("MNTL", "Mind. Nutrition. Training. Lifestyle.", "Get started")), words)
+    check("the welcome: on the wallpaper, and the picture loads", p.evaluate("""async () => {
+        const bg = getComputedStyle(document.getElementById('ageGate')).backgroundImage;
+        const m = /url\("?([^")]+)"?\)/.exec(bg);
+        if (!m || !/art\/welcome\.jpg$/.test(m[1])) return false;
+        const i = new Image(); i.src = m[1];
+        try { await i.decode(); } catch (e) { return false; }
+        return i.naturalWidth > 1000; }"""))
+    check("the welcome: named for a screen reader by its heading",
+          p.evaluate("() => document.getElementById('ageGate').getAttribute('aria-labelledby')") == "helloTitle")
+    check("the welcome: the app behind it can't be reached (inert)", p.evaluate("() => document.querySelector('.app').inert === true"))
+    targets(p, "#ageHello button", "the welcome")
+    contrast(p, "#ageHello *", "the welcome")
+    check("the welcome: nothing saved yet", saved(p) is None, saved(p))
+    p.click("#helloGo"); p.wait_for_timeout(300)
+    check("Get started: the age check, and the welcome gone", shown(p, "#ageAsk") and not shown(p, "#ageHello"))
+    check("Get started: the age check is named by its own heading",
+          p.evaluate("() => document.getElementById('ageGate').getAttribute('aria-labelledby')") == "ageTitle")
+    check("the age check: the spotlight from the wallpaper's top behind it", p.evaluate("""() => {
+        const s = getComputedStyle(document.getElementById('ageGate'), '::before');
+        return s.display !== 'none' && /art\/welcome\.jpg/.test(s.backgroundImage); }"""))
     check("first open: the age check is on screen", shown(p, "#ageAsk"))
     words = text(p, "#ageAsk")
     missing = [w for w in ASK_WORDS if w not in words]
@@ -267,6 +303,8 @@ with sync_playwright() as pw:
 
     # closed on the screen, opened again
     p.reload(); p.wait_for_timeout(700)
+    check("an incomplete check: the welcome again on the next open", shown(p, "#ageHello"))
+    hello(p)
     check("an incomplete check asks again on the next open", shown(p, "#ageAsk") and not shown(p, "#ageNo"))
     check("an incomplete check saved nothing", saved(p) is None, saved(p))
 
@@ -274,6 +312,9 @@ with sync_playwright() as pw:
     born(p)
     check("18 or older: the age check goes", not shown(p, "#ageGate"))
     check("18 or older: the profile follows a first yes, Pro or Beginner first (b112)", shown(p, "#profGate") and text(p, "#profTitle") == "How do you want to start?")
+    check("the profile: the spotlight behind it too", p.evaluate("""() => {
+        const s = getComputedStyle(document.getElementById('profGate'), '::before');
+        return s.display !== 'none' && /art\/welcome\.jpg/.test(s.backgroundImage); }"""))
     p.click("#pfSkip"); p.wait_for_timeout(300)
     check("18 or older: the app opens on the tour", shown(p, ".welcome") and shown(p, ".tabs"))
     check("18 or older: the app is reachable again", p.evaluate("() => document.querySelector('.app').inert === false"))
@@ -290,6 +331,8 @@ with sync_playwright() as pw:
 
     # dark, before answering
     ctx, p, hits = open_phone(b, scheme="dark")
+    contrast(p, "#ageHello *", "the welcome, dark")
+    hello(p)
     contrast(p, "#ageAsk *", "age check, dark")
     born(p, y="2012")
     contrast(p, "#ageCheck *", "Is that right?, dark")
@@ -299,6 +342,12 @@ with sync_playwright() as pw:
 
     # ---- under 18, on a first open ----
     ctx, p, hits = open_phone(b, size=SMALL)
+    targets(p, "#ageHello button", "the welcome at 320px")
+    check("the welcome at 320px: its line on one line, and no sideways scroll", p.evaluate("""() => {
+        const l = document.querySelector('.hello-line');
+        return l.getClientRects().length === 1 && l.scrollWidth <= l.clientWidth + 1
+          && document.documentElement.scrollWidth <= innerWidth; }"""))
+    hello(p)
     targets(p, "#ageAsk button, #ageAsk a", "age check at 320px")
     check("age check at 320px: no sideways scroll", p.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
     born(p, y="2012")
@@ -323,6 +372,7 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_timeout(700)
     check("under 18: a relaunch shows the same sorry screen, not the question",
           shown(p, "#ageNo") and not shown(p, "#ageAsk"))
+    check("under 18: and not the welcome", not shown(p, "#ageHello"))
     check("under 18: nothing went anywhere", not hits, hits)
     ctx.close()
 
@@ -330,6 +380,7 @@ with sync_playwright() as pw:
     old = fixture()
     ctx, p, hits = open_phone(b, stored=old)
     check("existing install: asked once, on the next open", shown(p, "#ageAsk"))
+    check("existing install: no welcome for a phone with a log on it", not shown(p, "#ageHello"))
     check("existing install: What's new waits behind the check", not shown(p, "#newsSheet"))
     check("existing install: nothing written before it is answered", saved(p) == old)
     born(p)
@@ -358,7 +409,9 @@ with sync_playwright() as pw:
 
     # ---- the web build, served over http as on Pages ----
     ctx, p, hits = open_phone(b, url=BASE)
-    check("web over http: the age check before anything else", shown(p, "#ageAsk"))
+    check("web over http: the welcome before anything else, then the age check", shown(p, "#ageHello"))
+    hello(p)
+    check("web over http: the age check after it", shown(p, "#ageAsk"))
     adult(p)
     check("web over http: the answer is in localStorage", agreed((saved(p) or {}).get("consent")))
     p.reload(); p.wait_for_timeout(700)
@@ -388,7 +441,9 @@ with sync_playwright() as pw:
         v = prefs.get("CapacitorStorage." + KEY)
         return json.loads(v) if v else None
     ctx, p, hits = open_phone(b, url=BASE, extra=native)
-    check("iPhone app: the age check on a first open", shown(p, "#ageAsk"))
+    check("iPhone app: the welcome on a first open, its picture shipped in the app", shown(p, "#ageHello"))
+    hello(p)
+    check("iPhone app: the age check after it", shown(p, "#ageAsk"))
     check("iPhone app: the live update is told the build started, with the check still up",
           ("CapacitorUpdater", "notifyAppReady") in calls, calls)
     check("iPhone app: nothing in native storage before it is answered", on_phone() is None)
@@ -485,7 +540,7 @@ with sync_playwright() as pw:
                    "I agree"]
     older = fixture(BUILD, {"adult": True, "terms": "2000-01-01", "termsAt": 1})
     ctx, p, hits = open_phone(b, stored=older)
-    check("Terms changed: asked before anything else", shown(p, "#termsAsk") and not shown(p, "#ageAsk") and not shown(p, "#ageNo"))
+    check("Terms changed: asked before anything else", shown(p, "#termsAsk") and not shown(p, "#ageAsk") and not shown(p, "#ageNo") and not shown(p, "#ageHello"))
     words = text(p, "#termsAsk")
     missing = [w for w in TERMS_WORDS if w not in words]
     check("Terms changed: the words, every one", not missing, missing)
@@ -508,7 +563,7 @@ with sync_playwright() as pw:
     check("Terms changed: not asked again", not shown(p, "#ageGate"))
     # the fixture goes in once: a reload that reads storage as empty must not get it back
     p.evaluate("k => localStorage.removeItem(k)", KEY); p.reload(); p.wait_for_timeout(700)
-    check("the test's starter log goes in once, never over a reload", not saved(p) and shown(p, "#ageAsk"))
+    check("the test's starter log goes in once, never over a reload", not saved(p) and shown(p, "#ageHello"))
     ctx.close()
     ctx, p, hits = open_phone(b, stored=older, scheme="dark")
     contrast(p, "#termsAsk *", "Terms changed, dark")

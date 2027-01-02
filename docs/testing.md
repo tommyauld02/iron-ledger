@@ -293,7 +293,7 @@ asked) · `live` the iPhone app's live updates against a
 stand-in updater and manifest: what is taken and when, the shell-version and
 downgrade guards, a build that failed to start, an updater that never
 answers, the manifest Pages publishes, and that the shell's version was raised
-if the shell changed · `agecheck` the age check and Ask an agent's
+if the shell changed · `agecheck` the welcome (b129), the age check and Ask an agent's
 permission, answered as a person would: under 18, 18 or older, an incomplete
 check, a relaunch, an existing install with a log, the web build and the
 iPhone app; Not now, Allow and ask, Find it again, Tap to estimate,
@@ -330,6 +330,9 @@ the same for Ask an agent's permission (`IRON_LEDGER_AI`) unless
 `allowed=False`. A new suite that opens the app imports `answered` too, or it
 will time out on the age check. `darkcheck` measures both screens while hidden,
 since none of its pages ever shows them; `agecheck` measures them on screen.
+A first open's welcome (b129) comes before the age check; `profile` and
+`beginner`, which answer the check themselves, step past it with Get started
+(`past_welcome()`), and `agecheck` is the suite that checks it.
 
 **A way to log food is reached through the plate (b98).** Macros' three ways
 are on the plate's sheet, so a press on `[data-logway]` alone waits for a
