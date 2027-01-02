@@ -78,6 +78,7 @@ vendor/zxing/       the barcode reader (zxing-wasm 3.1.4), downloaded, not writt
 fonts/              self-hosted Archivo + IBM Plex Mono, and the three display
                     faces of the Chalk and Iron look (see Fonts below)
 icons/              generated — run tools/make-icons.py, never hand-draw
+art/welcome.jpg     the welcome screen's picture (tools/make-welcome.py)
 ios/                the iPhone app's Capacitor shell (docs/ios.md); its web
                     files are copied from mntl-dt.html by tools/make-www.mjs
 package.json, capacitor.config.json   Capacitor, pinned; www/ is generated
@@ -132,6 +133,9 @@ The areas `TEAM.md` keeps for Nick, because a slip there loses someone's log:
 
 Everything else:
 
+- **The welcome** (b123) — a first open's MNTL screen on Tommy's wallpaper,
+  then its spotlight behind the age check and profile →
+  `docs/architecture.md` (*A first open starts on the welcome*)
 - **The age check and Ask an agent's permission** — 18+ before anything
   else, asked as a birth date with a second chance, `store.consent`, the
   suites' stand-in (`tests/answered.py`) →

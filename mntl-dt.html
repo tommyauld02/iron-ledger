@@ -802,7 +802,7 @@
     justify-content: center;
     padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
   }
-  .agegate[hidden], .agecard[hidden] { display: none !important; }
+  .agegate[hidden], .agecard[hidden], .hello[hidden] { display: none !important; }
   .agecard { width: 100%; max-width: 440px; margin: auto 0; padding: 20px 18px; gap: 12px; }
   .agegate h2 { font-size: 24px; font-weight: 800; font-stretch: 118%; line-height: 1.15; }
   .agegate p { font-size: 15px; }
@@ -829,6 +829,48 @@
   /* The birth date: month by name, so 03/04 can't be read either way round. */
   .ag-dob { display: grid; grid-template-columns: 1.5fr .8fr 1fr; gap: 10px; }
   .agegate p.ag-err { color: var(--miss); font-size: 14px; }
+
+  /* ---------- the welcome (b123) ---------- */
+  /* Tommy's wallpaper (art/welcome.jpg, 2026-12-17; tools/make-welcome.py).
+     A first open starts on all of it: MNTL and its line in the app's own
+     letters, and Get started, on the floor under his feet. The age check and
+     the setup questions after it keep only the spotlight and chalk dust from
+     its top, fading into black: the same room, without him. Black in both
+     themes, because the photo is; the cards keep their own colours. */
+  .agegate { background: #000; isolation: isolate; }
+  .agegate::before {
+    content: ""; position: fixed; z-index: -1; pointer-events: none;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: min(100vw, 560px); height: min(66vw, 370px);
+    background: url(art/welcome.jpg) center top / 100% auto no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  /* The setup questions are long and start at the top: room above them for
+     the light, which stays put while they scroll over it. */
+  .profgate { padding-top: calc(clamp(72px, 26vw, 150px) + env(safe-area-inset-top)); }
+  .agegate.is-hello {
+    padding: 0; align-items: stretch;
+    background: #000 url(art/welcome.jpg) center 40% / cover no-repeat;
+  }
+  .agegate.is-hello::before { display: none; }
+  .hello {
+    width: 100%; min-height: 100%;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    padding: 0 20px calc(28px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,.9) 84%);
+    text-align: center;
+  }
+  .agegate .hello-mark {
+    margin: 0; color: #F2F1EC;
+    font-family: 'Archivo', sans-serif; font-size: 42px; font-weight: 800; font-stretch: 125%;
+    letter-spacing: .12em; line-height: 1; padding-left: .12em;
+  }
+  .agegate .hello-line {
+    margin: 10px 0 24px; color: #CFCAC0; white-space: nowrap;
+    font-family: var(--font-num); font-size: clamp(10px, 2.9vw, 12px); letter-spacing: .14em; text-transform: uppercase;
+  }
+  .hello .btn { width: 100%; max-width: 440px; }
 
   /* ---------- the profile ---------- */
   /* The age check's card, taller: it scrolls inside the gate, top first. */
@@ -4886,6 +4928,14 @@
      adult's birth date is kept, on this phone, for the profile and the
      calorie estimate; for someone under 18 only the no is kept. -->
 <div class="agegate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" hidden>
+  <!-- The welcome (b123): the first thing a new phone sees, on Tommy's
+       wallpaper, before the birth date. Only on a first open; anyone already
+       answered, or with a log on the phone, goes straight to their question. -->
+  <section class="hello" id="ageHello" hidden>
+    <h2 class="hello-mark" id="helloTitle">MNTL</h2>
+    <p class="hello-line">Mind. Nutrition. Training. Lifestyle.</p>
+    <button class="btn" id="helloGo">Get started</button>
+  </section>
   <section class="agecard" id="ageAsk">
     <span class="ag-k">MNTL D&amp;T</span>
     <h2 id="ageTitle">When were you born?</h2>
@@ -5250,7 +5300,7 @@
   // name on purpose: renaming one strands every log already on a phone.
   // Nobody sees them. Leave them be.
   var KEY = "iron-ledger-v1";
-  var BUILD = "2026-12-17.121";
+  var BUILD = "2026-12-17.123";
   // Running inside the iPhone app (Capacitor, ios/) rather than a browser.
   // Capacitor's bridge defines window.Capacitor before this page runs; nothing
   // on the web does, so the web build never takes a native path.
@@ -6957,6 +7007,9 @@
   // b69 is the one entry with a video: the owner walking through the redesign,
   // asked for as a one-off. Entries after it go back to words only.
   var NEWS = [
+    { b: "2026-12-17.123", t: "A new welcome", items: [
+      "A new phone now opens on the MNTL welcome screen, with Get started.",
+      "The age check and the profile (Settings \u2192 You) sit under the gym\u2019s spotlight." ] },
     { b: "2026-12-17.121", t: "Easier to read Log", items: [
       "The week wrap-up says one thing that went well and one worth a look.",
       "Body weight has an i on why the scale jumps from day to day.",
@@ -8331,9 +8384,10 @@
   var ageGate = document.getElementById("ageGate");
   var ageThen = null;
   var setupNext = false;   // a first yes: the profile follows the age check
-  var AGE_CARDS = { ageAsk: "ageTitle", ageCheck: "checkTitle", ageNo: "noTitle", termsAsk: "termsTitle" };
+  var AGE_CARDS = { ageHello: "helloTitle", ageAsk: "ageTitle", ageCheck: "checkTitle", ageNo: "noTitle", termsAsk: "termsTitle" };
   function ageCard(which) {
     Object.keys(AGE_CARDS).forEach(function (id) { document.getElementById(id).hidden = id !== which; });
+    ageGate.classList.toggle("is-hello", which === "ageHello");
     ageGate.setAttribute("aria-labelledby", AGE_CARDS[which]);
     ageGate.scrollTop = 0;
   }
@@ -8342,13 +8396,15 @@
     var no = (store.consent || {}).adult === false, again = termsChanged();
     ageThen = then;
     document.getElementById("ageErr").hidden = true;
-    ageCard(again ? "termsAsk" : no ? "ageNo" : "ageAsk");
     // Said as approved for a first open. A phone that already has a log keeps
     // it, so it doesn't claim nothing was saved.
     var kept = Object.keys(store.days).some(function (k) {
       var dd = store.days[k];
       return (dd.food && dd.food.length) || (dd.lifts && dd.lifts.length);
     }) || (store.pantry || []).length;
+    // The welcome only on a first open: not from Settings, and not for a
+    // phone with a log already on it, which is someone who knows the app.
+    ageCard(again ? "termsAsk" : no ? "ageNo" : then && !kept ? "ageHello" : "ageAsk");
     document.getElementById("ageNoSaid").textContent = "You need to be 18 or older to use it. " + (kept
       ? "What you logged before stays on this phone, and nothing was sent anywhere."
       : "Nothing has been saved about you, and nothing was sent anywhere.");
@@ -8395,6 +8451,7 @@
     ageCard("ageCheck");
   }
   document.getElementById("ageFix").addEventListener("click", function () { ageCard("ageAsk"); });
+  document.getElementById("helloGo").addEventListener("click", function () { ageCard("ageAsk"); });
   // Under 18, said twice: kept as a no. The date is not kept, nor anything
   // given before — Ask an agent's yes, the Terms, a birth date in the profile
   // — and a question on its way to the relay is called back.

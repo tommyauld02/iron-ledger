@@ -31,7 +31,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 cpSync(join(ROOT, "mntl-dt.html"), join(OUT, "index.html"));
 for (const f of ["manifest.webmanifest"]) cpSync(join(ROOT, f), join(OUT, f));
-for (const d of ["fonts", "icons", "vendor"]) cpSync(join(ROOT, d), join(OUT, d), { recursive: true });
+for (const d of ["art", "fonts", "icons", "vendor"]) cpSync(join(ROOT, d), join(OUT, d), { recursive: true });
 
 const build = /BUILD = "([^"]+)"/.exec(readFileSync(join(OUT, "index.html"), "utf8"))[1];
 const size = (p) => statSync(p).size;

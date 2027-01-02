@@ -135,6 +135,7 @@ def open_phone(b, stored=None, size=PHONE, scheme=None):
     p.on("pageerror", lambda e: errs.append(str(e)))
     p.goto(BASE)
     p.wait_for_timeout(700)
+    past_welcome(p)
     return ctx, p
 
 
@@ -144,11 +145,19 @@ def shown(p, sel):
     return p.evaluate("s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 }", sel)
 def saved(p):
     return p.evaluate("k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }", KEY) or {}
+def past_welcome(p):
+    """Past the welcome (b123), which tests/agecheck.py checks; this suite
+    starts at the question after it."""
+    if shown(p, "#ageHello"):
+        p.click("#helloGo"); p.wait_for_timeout(300)
+
+
 def bar(p):
     return p.evaluate("() => document.getElementById('undobar').hidden ? '' : document.getElementById('undoLabel').textContent")
 
 
 def born(p, y="1992", m="3", dd="14"):
+    past_welcome(p)
     p.select_option("#dobM", m); p.fill("#dobD", dd); p.fill("#dobY", y)
     p.click("#ageGo"); p.wait_for_timeout(400)
 

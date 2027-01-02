@@ -50,7 +50,7 @@ jobs:
           # the Privacy Policy and Support URLs in App Store Connect point here,
           # and Settings in the app links to the credits
           cp privacy.html support.html terms.html credits.html _site/
-          cp -r fonts icons vendor media _site/
+          cp -r art fonts icons vendor media _site/
           echo "built from $(grep -o 'BUILD = \"[^\"]*\"' mntl-dt.html | head -1)"
       # The iPhone app's live updates: the files it ships, each with its
       # SHA-256 and its address here, and the shell it needs (docs/ios.md,
