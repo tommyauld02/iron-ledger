@@ -1539,8 +1539,10 @@ with sync_playwright() as pw:
     ctx, p = open_phone(b, stored=fixture(days=ld, profile=begp, bwUnit="lb"))
     p.click('[data-tab="log"]'); p.wait_for_timeout(500)
     yc = p.text_content(".year-card") or ""   # all of it, drawn on screen or not
+    # The year card counts this year's days, so on January 2 it is one: "1 Day logged".
+    yn = sum(1 for k in ld if k != T and k[:4] == T[:4])
     check("a quieter start: in the first week only Gym days and Days logged", p.eval_on_selector_all(".year-card .yearstats div", "e => e.length") == 2
-          and "Days logged" in yc and "Avg session" not in yc and "fill in after your first week of logging" in yc, yc)
+          and "%dDay%s logged" % (yn, "" if yn == 1 else "s") in yc and "Avg session" not in yc and "fill in after your first week of logging" in yc, yc)
     check("Beginner: How to read it, shut to start, the key kept", shown(p, "#logHowI") and not shown(p, "#logHow") and shown(p, ".legend"))
     p.click("#logHowI"); p.wait_for_timeout(250)
     hw = text(p, "#logHow")
